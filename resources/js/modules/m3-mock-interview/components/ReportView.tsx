@@ -67,6 +67,8 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
   const tier = overallScore >= 80 ? r.tiers.ready : overallScore >= 65 ? r.tiers.competitive : r.tiers.developing
   const rates = scored.map((e) => e.speechMetrics?.speakingRateWordsPerMinute).filter((n): n is number => typeof n === "number" && n > 0)
   const avgRate = rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : null
+  const eyes = scored.map((e) => e.facialMetrics?.eyeContactPercent).filter((n): n is number => typeof n === "number")
+  const avgEyes = eyes.length ? Math.round(eyes.reduce((a, b) => a + b, 0) / eyes.length) : null
   const fillers = scored.reduce((sum, e) => sum + (e.speechMetrics?.fillerAnalysis.total ?? 0), 0)
   const starAnswers = answered.filter((a) => config.type !== "technical" && a.answerText)
   const starCoverage = starAnswers.length
@@ -79,6 +81,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
   const metrics = [
     { label: r.speakingRate, value: avgRate !== null ? r.wpmShort(avgRate) : "–" },
     { label: r.fillerWords, value: String(fillers) },
+    ...(avgEyes !== null ? [{ label: r.eyeContact, value: `${avgEyes}%` }] : []),
     { label: r.starCoverage, value: starCoverage !== null ? `${starCoverage}%` : "–" },
     { label: r.duration, value: duration > 0 ? formatClock(duration) : "–" },
   ]

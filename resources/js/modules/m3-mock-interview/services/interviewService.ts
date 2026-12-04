@@ -78,7 +78,13 @@ function answerPayload(created: CreatedSession, record: AnswerRecord) {
             dominant_expression: record.evaluation.facialMetrics.dominantExpression,
             nervous_percent: record.evaluation.facialMetrics.nervousPercent,
             confidence_score: Math.max(0, 100 - record.evaluation.facialMetrics.nervousPercent),
-            raw_metrics: { source: "browser-hud" },
+            eye_contact_score: record.evaluation.facialMetrics.eyeContactPercent ?? null,
+            raw_metrics: {
+              source: "mediapipe-face-landmarker",
+              smile_percent: record.evaluation.facialMetrics.smilePercent ?? null,
+              face_visible_percent: record.evaluation.facialMetrics.faceVisiblePercent ?? null,
+              samples: record.evaluation.facialMetrics.samples ?? null,
+            },
           }
         : null,
   }
@@ -121,6 +127,9 @@ export interface ResumeData {
     speaking_rate: number | null
     silence_count: number | null
     filler_total: number | null
+    eye_contact_score?: number | null
+    nervous_percent?: number | null
+    dominant_expression?: string | null
   }[]
 }
 

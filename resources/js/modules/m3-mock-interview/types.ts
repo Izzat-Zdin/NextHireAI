@@ -66,6 +66,14 @@ export interface SpeechMetrics {
 export interface FacialMetrics {
   nervousPercent: number
   dominantExpression: string
+  /** Share of the answer spent facing the camera (0-100). From the browser's face tracking. */
+  eyeContactPercent?: number | null
+  /** Share of the time the face was visible that it was smiling (0-100). */
+  smilePercent?: number | null
+  /** Share of the answer the face was in view of the camera (0-100). */
+  faceVisiblePercent?: number | null
+  /** Number of camera checks behind these numbers (about 5 a second). */
+  samples?: number | null
 }
 
 export interface EvaluationResult {

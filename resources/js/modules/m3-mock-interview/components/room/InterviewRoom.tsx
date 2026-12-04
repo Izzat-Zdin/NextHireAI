@@ -10,6 +10,7 @@ import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
 import { useSpeechRecognition } from "../../hooks/useSpeechRecognition"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useAnswerRecorder } from "../../hooks/useAnswerRecorder"
+import { useFaceTracking } from "../../hooks/useFaceTracking"
 import type { AvatarState } from "../avatar/InterviewerAvatar"
 import { ExitDialog, FlowBar, PageHeading, formatClock } from "./RoomParts"
 import { QuestionCard, VideoStage } from "./VideoStage"
@@ -119,6 +120,8 @@ export function InterviewRoom({
   }, [])
 
   const recording = !asking && mode === "speak" && speech.listening && !paused
+  // Eye contact and expression from the self-view, counted only while the answer is being recorded.
+  const face = useFaceTracking(media.getVideoElement, media.cameraOn && mode === "speak", recording)
   useEffect(() => {
     if (!recording) return
     const id = window.setInterval(() => setSeconds((n) => n + 1), 1000)
@@ -154,11 +157,12 @@ export function InterviewRoom({
     speech.abort()
     recorder.abort()
     speech.reset("")
+    face.reset()
     setSeconds(0)
     setPaused(false)
     setUpload(null)
     setError(null)
-  }, [speech, recorder])
+  }, [speech, recorder, face])
 
   // ---------------------------------------------------------------- asking a question
   /** Reads the question aloud (mic off), then opens the answer: recording starts by itself in Speak mode. */
@@ -281,6 +285,7 @@ export function InterviewRoom({
     let audio: Blob | null = null
     // Read before abort(): "um" / "uh" the browser showed while listening but left out of the final words.
     const heard = spoken ? speech.heardFillersNow(speech.interim) : {}
+    const facialMetrics = spoken ? face.snapshot() : null
     if (spoken) {
       speech.abort()
       audio = await recorder.stop().catch(() => null)
@@ -298,7 +303,7 @@ export function InterviewRoom({
         setScoring(false)
       }
     }
-    const evaluation = evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role: question.role, speechMetrics: metrics, isMalay })
+    const evaluation = evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role: question.role, speechMetrics: metrics, facialMetrics, isMalay })
     const record: AnswerRecord = {
       questionId: question.id,
       questionNumber: question.number,
@@ -430,6 +435,7 @@ export function InterviewRoom({
               paused={paused}
               setVideoElement={media.setVideoElement}
               cameraOn={media.cameraOn}
+              eyeContact={face.status === "ready" ? face.lookingNow : null}
               onCameraToggle={() => void media.setCameraOn(!media.cameraOn)}
               onMicToggle={togglePause}
               onRepeat={repeatQuestion}
