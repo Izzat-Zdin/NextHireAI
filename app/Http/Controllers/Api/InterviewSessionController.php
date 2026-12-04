@@ -170,7 +170,7 @@ class InterviewSessionController extends Controller
         }
 
         $questions = $session->questions()->get(['question_id', 'question_no', 'question_text', 'question_type']);
-        $answers = $session->answers()->with(['evaluation', 'audioAnalysis', 'attempts'])->get()
+        $answers = $session->answers()->with(['evaluation', 'audioAnalysis', 'facialAnalysis', 'attempts'])->get()
             ->groupBy('question_id')
             ->map(fn ($rows) => $rows->last())
             ->values()
@@ -183,6 +183,9 @@ class InterviewSessionController extends Controller
                 'speaking_rate' => $a->audioAnalysis?->speaking_rate,
                 'silence_count' => $a->audioAnalysis?->silence_count,
                 'filler_total' => $a->audioAnalysis?->filler_total,
+                'eye_contact_score' => $a->facialAnalysis?->eye_contact_score,
+                'nervous_percent' => $a->facialAnalysis?->nervous_percent,
+                'dominant_expression' => $a->facialAnalysis?->dominant_expression,
             ]);
 
         return response()->json([
@@ -284,6 +287,7 @@ class InterviewSessionController extends Controller
             "{$prefix}facial.dominant_expression" => ['nullable', 'string', 'max:40'],
             "{$prefix}facial.nervous_percent" => ['nullable', 'numeric', 'min:0', 'max:100'],
             "{$prefix}facial.confidence_score" => ['nullable', 'numeric', 'min:0', 'max:100'],
+            "{$prefix}facial.eye_contact_score" => ['nullable', 'numeric', 'min:0', 'max:100'],
             "{$prefix}facial.raw_metrics" => ['nullable', 'array', 'max:20'],
         ];
     }
@@ -369,6 +373,7 @@ class InterviewSessionController extends Controller
                 'dominant_expression' => $f['dominant_expression'] ?? null,
                 'nervous_percent' => $f['nervous_percent'] ?? null,
                 'confidence_score' => $f['confidence_score'] ?? null,
+                'eye_contact_score' => $f['eye_contact_score'] ?? null,
                 'raw_metrics' => $f['raw_metrics'] ?? null,
             ]);
         }

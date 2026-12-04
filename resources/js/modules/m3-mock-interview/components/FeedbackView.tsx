@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Minus, Plus, Sparkles } from "lucide-react"
+import { ArrowLeft, ArrowRight, EyeOff, Minus, Plus, Sparkles } from "lucide-react"
 import type { AnswerRecord, SetupConfig } from "../types"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { isSkippedAnswer } from "../services/answerStatus"
@@ -70,10 +70,12 @@ export function FeedbackView({ config, answers, initialIndex = 0, onContinue }: 
   const skipped = isSkippedAnswer(item)
   const ev = skipped ? null : (item.evaluation ?? null)
   const metrics = ev?.speechMetrics
+  const eyeContact = ev?.facialMetrics?.eyeContactPercent
   const meta = [
     item.durationSeconds > 0 ? formatClock(item.durationSeconds) : null,
     metrics?.speakingRateWordsPerMinute ? s.wpm(metrics.speakingRateWordsPerMinute) : null,
     metrics ? s.fillers(metrics.fillerAnalysis.total) : null,
+    typeof eyeContact === "number" ? s.eyeContact(eyeContact) : null,
   ]
     .filter(Boolean)
     .join(" · ")
@@ -232,6 +234,12 @@ export function FeedbackView({ config, answers, initialIndex = 0, onContinue }: 
                 {meta && <span className="text-xs text-muted-foreground tabular-nums">{meta}</span>}
               </div>
               <TranscriptText text={item.answerText} empty="" className="min-h-0 border-0 bg-muted/40 text-sm" />
+              {typeof eyeContact === "number" && eyeContact < 50 && (
+                <p className="flex items-start gap-1.5 text-xs text-[var(--iv-warn-fg)]">
+                  <EyeOff className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+                  {s.eyeContactTip}
+                </p>
+              )}
             </div>
           )}
 

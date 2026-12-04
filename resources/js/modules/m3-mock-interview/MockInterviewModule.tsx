@@ -92,6 +92,14 @@ function restoreSession(data: ResumeData) {
     const spoken = saved.answer_method !== "Text"
     const metrics = text ? analyzeTranscript(text, null, spoken ? saved.silence_count : null) : null
     if (metrics && spoken && saved.speaking_rate) metrics.speakingRateWordsPerMinute = Math.round(saved.speaking_rate)
+    const facialMetrics =
+      typeof saved.eye_contact_score === "number"
+        ? {
+            eyeContactPercent: Math.round(saved.eye_contact_score),
+            nervousPercent: Math.round(saved.nervous_percent ?? 0),
+            dominantExpression: saved.dominant_expression ?? "Neutral",
+          }
+        : null
     answers[question.id] = {
       questionId: question.id,
       questionNumber: question.number,
@@ -101,7 +109,7 @@ function restoreSession(data: ResumeData) {
       mediaKind: saved.answer_method === "Video" ? "video" : spoken ? "audio" : null,
       attempts: saved.attempt_no,
       evaluation: text
-        ? evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role, speechMetrics: metrics, isMalay: language === "ms-MY" })
+        ? evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role, speechMetrics: metrics, facialMetrics, isMalay: language === "ms-MY" })
         : null,
     }
   }
