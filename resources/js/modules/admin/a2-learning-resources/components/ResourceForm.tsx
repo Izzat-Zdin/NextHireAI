@@ -80,12 +80,9 @@ export function ResourceForm({
   onClose,
   onSubmit,
 }: {
-  /** Resource being edited; omit to create a new one. */
   resource?: LearningResource | null
-  /** Skill names already used in the catalogue, merged into the datalist suggestions. */
   skillNames?: string[]
   onClose: () => void
-  /** Persists the resource; throw to show an error inside the modal. */
   onSubmit: (input: ResourceInput) => Promise<void>
 }) {
   const [state, setState] = useState<FormState>(() => toState(resource))
@@ -114,20 +111,29 @@ export function ResourceForm({
   )
 
   const submit = async (event?: FormEvent) => {
-    event?.preventDefault()
-    setSubmitted(true)
-    setSubmitError(null)
-    const found = validate(state)
-    setErrors(found)
-    if (Object.keys(found).length) return
-    setSaving(true)
-    try {
-      await onSubmit(toInput(state))
-    } catch (err) {
-      setSubmitError(errorMessage(err, "Could not save the resource."))
-      setSaving(false)
-    }
+  alert("SUBMIT CLICKED")
+
+  event?.preventDefault()
+  setSubmitted(true)
+  setSubmitError(null)
+
+  const found = validate(state)
+
+  console.log(found)
+
+  setErrors(found)
+
+  if (Object.keys(found).length) return
+
+  setSaving(true)
+
+  try {
+    await onSubmit(toInput(state))
+  } catch (err) {
+    setSubmitError(errorMessage(err, "Could not save the resource."))
+    setSaving(false)
   }
+}
 
   const errorCount = Object.keys(errors).length
 
