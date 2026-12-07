@@ -4,25 +4,60 @@
 // TODO (Shafinaz): bina semula fail ini. Ikut corak resources/js/modules/m3-mock-interview/services/interviewService.ts.
 // Anda akan perlukan: import { api, qs } from "@/lib/api"
 // Constants asal: const MAX_STORED_TEXT = 20_000; const FEEDBACK_SUGGESTIONS = 3
+import { api, qs } from "@/lib/api";
 import type { ResumeRow } from "@/lib/types"
 import type { ResumeAnalysis } from "../types"
 
+
 /** Plain-text feedback stored in resume.feedback: the summary followed by the top suggestions. */
-export function buildFeedback(analysis: Pick<ResumeAnalysis, "summary" | "suggestions">): string {
-  // TODO (Shafinaz):
-  // 1. Ambil 3 suggestion pertama (FEEDBACK_SUGGESTIONS), setiap satu jadi baris `• ${title}: ${detail}`.
-  // 2. Gabung [summary.trim() (atau ""), ...baris] — buang yang kosong — dengan "\n".
-  void analysis
-  return ""
+const FEEDBACK_SUGGESTIONS = 3;
+const MAX_STORED_TEXT = 20_000;
+
+export function buildFeedback(
+  analysis: Pick<ResumeAnalysis, "summary" | "suggestions">
+): string {
+
+  const suggestions = analysis.suggestions
+    .slice(0, FEEDBACK_SUGGESTIONS)
+   .map(
+  (item) =>
+    `• ${item.title}: ${item.detail}`
+);
+
+  return [
+    analysis.summary?.trim() ?? "",
+    ...suggestions,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 export function sanitizeFileName(name: string) {
-  // TODO (Shafinaz): sama seperti sanitizeFileName dalam ResumeController.php:
-  // 1. dot = name.lastIndexOf("."); jika dot > 0: base = sebelum dot, ext = dari dot (lowercase, buang selain [a-z0-9.]).
-  // 2. base -> .normalize("NFKD") -> ganti run selain [a-zA-Z0-9._-] dengan "-" -> gabung "-" berulang
-  //    -> trim "-" / "." di awal & hujung -> slice(0, 80); jika kosong guna "resume".
-  // 3. return `${safeBase}${ext}`
-  return name
+
+  const dot = name.lastIndexOf(".");
+
+  const base =
+    dot > 0
+      ? name.substring(0, dot)
+      : name;
+
+  const ext =
+    dot > 0
+      ? name
+          .substring(dot)
+          .toLowerCase()
+          .replace(/[^a-z0-9.]/g, "")
+      : "";
+
+  const safeBase =
+    base
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^[-.]+|[-.]+$/g, "")
+      .slice(0, 80) || "resume";
+
+  return `${safeBase}${ext}`;
 }
 
 export interface SaveResumeInput {
@@ -42,47 +77,123 @@ export interface SaveResumeResult {
   warning: string | null
 }
 
-export async function uploadAndSave({ file, text, targetRole, jobDescription, analysis, analyzedAt }: SaveResumeInput): Promise<SaveResumeResult> {
-  // TODO (Shafinaz): bina FormData dan POST ke /api/resumes dengan api.postForm<SaveResumeResult>("/api/resumes", form):
-  //   "file"            -> file (jika ada), dengan nama sanitizeFileName(file.name)
-  //   "file_name"       -> file?.name ?? "Pasted resume.txt"
-  //   "file_size"       -> String(file?.size ?? new Blob([text]).size)
-  //   "target_role"     -> targetRole
-  //   "job_description" -> jobDescription yang di-trim, atau "" jika kosong
-  //   "extracted_text"  -> text.slice(0, MAX_STORED_TEXT)
-  //   "analysis"        -> JSON.stringify(analysis)
-  //   "feedback"        -> buildFeedback(analysis)
-  //   "analyzed_at"     -> analyzedAt ?? new Date().toISOString()
-  // Server pulangkan { row, warning } (201).
-  void [file, text, targetRole, jobDescription, analysis, analyzedAt]
-  throw new Error("Belum dibina (TODO)")
+export async function uploadAndSave({
+  file,
+  text,
+  targetRole,
+  jobDescription,
+  analysis,
+  analyzedAt,
+}: SaveResumeInput): Promise<SaveResumeResult> {
+
+  const form = new FormData();
+
+  if (file) {
+    form.append(
+      "file",
+      file,
+      sanitizeFileName(file.name)
+    );
+  }
+
+  form.append(
+    "file_name",
+    file?.name ?? "Pasted resume.txt"
+  );
+
+  form.append(
+    "file_size",
+    String(
+      file?.size ??
+      new Blob([text]).size
+    )
+  );
+
+  form.append(
+    "target_role",
+    targetRole
+  );
+
+  form.append(
+    "job_description",
+    jobDescription?.trim() ?? ""
+  );
+
+  form.append(
+    "extracted_text",
+    text.slice(0, MAX_STORED_TEXT)
+  );
+
+  form.append(
+    "analysis",
+    JSON.stringify(analysis)
+  );
+
+  form.append(
+    "feedback",
+    buildFeedback(analysis)
+  );
+
+  form.append(
+    "analyzed_at",
+    analyzedAt ??
+      new Date().toISOString()
+  );
+
+  return api.postForm<SaveResumeResult>(
+    "/api/resumes",
+    form
+  );
 }
 
-export async function getResume(id: string): Promise<ResumeRow | null> {
-  // TODO (Shafinaz):
-  // 1. Jika id bukan UUID (regex /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i) -> return null.
-  // 2. return api.getOrNull<ResumeRow>(`/api/resumes/${id}`)   (404 -> null)
-  void id
-  return null
+export async function getResume(
+  id: string
+): Promise<ResumeRow | null> {
+
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (!uuidRegex.test(id)) {
+    return null;
+  }
+
+ return api.getOrNull<ResumeRow>(
+  `/api/resumes/${id}`
+);
 }
 
-export function listResumes(_userId: string, limit = 50): Promise<ResumeRow[]> {
-  // TODO (Shafinaz): return api.get<ResumeRow[]>(`/api/resumes${qs({ limit })}`)   (terbaru dahulu)
-  void limit
-  return Promise.resolve([])
+export function listResumes(
+  _userId: string,
+  limit = 50
+): Promise<ResumeRow[]> {
+
+ return api.get<ResumeRow[]>(
+  `/api/resumes${qs({ limit })}`
+);
 }
 
-export async function deleteResume(row: Pick<ResumeRow, "analysis_id" | "file_path">): Promise<void> {
-  // TODO (Shafinaz): await api.delete(`/api/resumes/${row.analysis_id}`)   (server padam row + fail)
-  void row
-  throw new Error("Belum dibina (TODO)")
+export async function deleteResume(
+  row: Pick<ResumeRow, "analysis_id" | "file_path">
+): Promise<void> {
+
+  await api.delete(
+    `/api/resumes/${row.analysis_id}`
+  );
 }
 
 /** Signed, short-lived download link for the stored file (the backend streams it to the owner only). */
-export async function getDownloadUrl(path: string): Promise<string> {
-  // TODO (Shafinaz): const { url } = await api.get<{ url: string }>(`/api/resumes/download-url${qs({ path })}`); return url
-  void path
-  throw new Error("Belum dibina (TODO)")
+export async function getDownloadUrl(
+  path: string
+): Promise<string> {
+
+  const { url } =
+    await api.get<{ url: string }>(
+      `/api/resumes/download-url${qs({
+        path,
+      })}`
+    );
+
+  return url;
 }
 
 export const resumeService = { uploadAndSave, getResume, listResumes, deleteResume, getDownloadUrl }
