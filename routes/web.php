@@ -25,6 +25,7 @@ foreach (['resume', 'session', 'resource', 'user'] as $uuidParam) {
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
     Route::get('/profile', [PageController::class, 'profile'])->name('profile');
+    Route::get('/profile/photo/{user}', [ProfileController::class, 'photo']);
 
     // Module 2: AI Resume Analyzer
     Route::get('/resume', [PageController::class, 'resume']);
@@ -65,6 +66,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+        Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:20,1');
+        Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto']);
 
         // Module 2
         Route::get('/resumes', [ResumeController::class, 'index']);
