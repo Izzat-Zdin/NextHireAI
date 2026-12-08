@@ -27,6 +27,7 @@ import {
 import { evaluateAnswerLocally } from "./services/evaluation"
 import { analyzeTranscript } from "./services/speechAnalysis"
 import { SKIPPED_ANSWER_TEXT } from "./services/answerStatus"
+import { FOCUS, isFocusSkill } from "./services/focus"
 
 const DEFAULT_CONFIG: SetupConfig = {
   role: "",
@@ -156,6 +157,9 @@ export function MockInterviewModule() {
   const savedIds = useRef<Set<string>>(new Set())
   const [searchParams] = useSearchParams()
   const continueId = searchParams.get("continue")
+  const focusParam = searchParams.get("focus")
+  const focusFrom = Number(searchParams.get("from"))
+  const [lastLoaded, setLastLoaded] = useState(false)
   const fillerTranscription = Boolean((usePage().props as { features?: { fillerTranscription?: boolean } }).features?.fillerTranscription)
 
   const userId = profile?.user_id
@@ -167,6 +171,7 @@ export function MockInterviewModule() {
     fetchSessions(userId, 1)
       .then(([latest]) => !cancelled && setLastSession(latest ?? null))
       .catch(() => {})
+      .finally(() => !cancelled && setLastLoaded(true))
     fetchResumes(userId, 1)
       .then(([latest]) => {
         if (cancelled) return
@@ -211,6 +216,42 @@ export function MockInterviewModule() {
     // The ?continue= parameter stays in the address bar on purpose: reloading the page continues the same
     // session again. continuedFor stops it from reopening after the session is finished or left.
   }, [continueId])
+
+  // "Practise my weak spot" from the history page: a 3-question session set up for that skill,
+  // in the role and language of the latest session. Applied once; every choice can still be changed.
+  const focusedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!isFocusSkill(focusParam) || continueId || focusedFor.current === focusParam) return
+    focusedFor.current = focusParam
+    const info = FOCUS[focusParam]
+    setConfig({
+      ...DEFAULT_CONFIG,
+      type: info.type ?? DEFAULT_CONFIG.type,
+      persona: info.persona,
+      difficulty: "Medium",
+      questionCount: 3,
+      focus: focusParam,
+      focusBaseline: Number.isFinite(focusFrom) && focusFrom > 0 ? Math.min(10, focusFrom) : null,
+    })
+  }, [focusParam, focusFrom, continueId])
+
+  // Once the latest session is known, use its role and language (and its type when the focus keeps it).
+  const focusRoleFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!isFocusSkill(focusParam) || !lastLoaded || !lastSession || focusRoleFor.current === focusParam) return
+    focusRoleFor.current = focusParam
+    const info = FOCUS[focusParam]
+    setConfig((current) =>
+      current.focus !== focusParam
+        ? current
+        : {
+            ...current,
+            role: current.role || (lastSession.role !== "General" ? lastSession.role : ""),
+            language: lastSession.language === "Malay" ? "ms-MY" : "en-MY",
+            type: info.type ?? DB_TYPE_TO_UI[lastSession.interview_type] ?? current.type,
+          },
+    )
+  }, [focusParam, lastLoaded, lastSession])
 
   const repeatLastSetup = () => {
     if (!lastSession) return
