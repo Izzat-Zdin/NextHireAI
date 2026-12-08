@@ -1,10 +1,11 @@
 import { useId, type ReactNode } from "react"
 import { Link } from "@/lib/router"
-import { ClipboardList, FileText, History, Mic, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
+import { Check, ClipboardList, FileText, History, ListRestart, Mic, Plus, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
 import { ROLE_CHIPS } from "../../services/questions"
 import { PERSONAS, personaInfo } from "../../services/personas"
 import { FOCUS } from "../../services/focus"
+import type { ReviewQuestion } from "../../services/interviewService"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
 import { useVoiceInfo } from "../../hooks/interviewerVoices"
@@ -28,6 +29,8 @@ interface SetupPageProps {
   resume: ResumeContext | null | undefined
   canRepeat: boolean
   onRepeat: () => void
+  /** Low-scored questions that fit the chosen type and language. */
+  review?: ReviewQuestion[]
 }
 
 const TYPES: { id: InterviewType; label: string; desc: string }[] = [
@@ -58,7 +61,7 @@ function SectionCard({ step, title, optional, children }: { step: number; title:
   )
 }
 
-export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat }: SetupPageProps) {
+export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat, review = [] }: SetupPageProps) {
   const ids = useId()
   const media = useMediaPreview()
   const voice = useInterviewerVoice(config.persona, config.language)
@@ -68,6 +71,10 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   const isMalay = config.language === "ms-MY"
   const role = config.role.trim()
   const roleIsChip = (ROLE_CHIPS as readonly string[]).includes(role)
+
+  const strings = getInterviewStrings("en-MY")
+  const added = (config.reviewQuestions ?? []).filter((text) => review.some((q) => q.question_text === text))
+  const toggleReview = () => set({ reviewQuestions: added.length ? [] : review.slice(0, 2).map((q) => q.question_text) })
 
   const toggleSource = (source: "resume" | "jobAd") => set({ source: config.source === source ? "none" : source })
 
@@ -118,6 +125,34 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
           <Button type="button" variant="outline" size="sm" className="min-h-9" onClick={() => set({ focus: null, focusBaseline: null })}>
             <X aria-hidden="true" /> Clear focus
           </Button>
+        </section>
+      )}
+
+      {review.length > 0 && (
+        <section aria-label={strings.reviewTitle(review.length)} className="mt-4 flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground sm:mt-6 sm:p-5">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--iv-selected)] text-primary" aria-hidden="true">
+              <ListRestart className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1 basis-64">
+              <h2 className="text-[15px] font-semibold">{strings.reviewTitle(review.length)}</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">{strings.reviewHint}</p>
+            </div>
+            <Button type="button" variant={added.length ? "default" : "outline"} size="sm" className="min-h-9" onClick={toggleReview} aria-pressed={added.length > 0}>
+              {added.length ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />} {added.length ? strings.reviewAdded : strings.reviewAdd}
+            </Button>
+          </div>
+          <ul className="flex flex-col divide-y rounded-xl border">
+            {review.slice(0, 3).map((q) => (
+              <li key={q.question_text} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
+                <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", added.includes(q.question_text) && "font-medium")}>
+                  {added.includes(q.question_text) && <Check className="mr-1.5 inline size-3.5 text-primary" aria-hidden="true" />}
+                  {q.question_text}
+                </span>
+                <span className="shrink-0 text-xs font-semibold text-[var(--iv-warn-fg)] tabular-nums">{strings.reviewLastScore(q.score)}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
