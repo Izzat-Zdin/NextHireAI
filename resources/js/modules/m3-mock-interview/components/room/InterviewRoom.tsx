@@ -591,6 +591,7 @@ export function InterviewRoom({
             onReRecord={reRecord}
             onNext={() => void next()}
             suggestion={suggestion}
+            starGuide={question.type !== "technical" && !followUp}
           />
         </div>
 

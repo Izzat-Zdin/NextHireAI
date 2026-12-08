@@ -32,13 +32,25 @@ class InterviewSessionController extends Controller
     /** New sessions one user may start per hour. */
     public const MAX_SESSIONS_PER_HOUR = 20;
 
+    /** An open session with no answers is cancelled after this many days. */
+    public const STALE_DAYS = 7;
+
     private const DB_TYPE_TO_ENGINE = ['HR' => 'hr', 'Tech' => 'technical', 'Behaviour' => 'behavioral'];
 
     /** GET /api/interview/sessions?limit= : rows from the interview_session_summaries VIEW, newest first. */
     public function index(Request $request): JsonResponse
     {
         $limit = min(500, max(1, (int) $request->query('limit', 100)));
-        $rows = InterviewSessionSummary::where('user_id', $request->user()->user_id)
+
+        // Tidy up: sessions left open for more than STALE_DAYS without a single answer are marked cancelled,
+        // so the history page does not offer dozens of empty sessions to continue. Sessions with answers stay.
+        InterviewSession::where('user_id', $request->user()->user_id)
+            ->whereIn('status', ['Active', 'Pause'])
+            ->where('created_at', '<', now()->subDays(self::STALE_DAYS))
+            ->whereDoesntHave('answers')
+            ->update(['status' => 'Cancel']);
+
+        $rows =InterviewSessionSummary::where('user_id', $request->user()->user_id)
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get();
@@ -258,6 +270,42 @@ class InterviewSessionController extends Controller
         }
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * GET /api/interview/review : questions whose latest answer scored under 60, newest first, so the
+     * setup page can offer them again. A question drops off once it is answered again with 60 or more.
+     */
+    public function review(Request $request): JsonResponse
+    {
+        $answers = InterviewAnswer::query()
+            ->whereHas('session', fn ($q) => $q->where('user_id', $request->user()->user_id)->where('status', '!=', 'Cancel'))
+            ->whereHas('evaluation')
+            ->with(['evaluation', 'question', 'session'])
+            ->orderByDesc('created_at')
+            ->limit(400)
+            ->get();
+
+        $latest = [];
+        foreach ($answers as $answer) {
+            if (! $answer->question || ! $answer->session) {
+                continue;
+            }
+            $key = $answer->session->language.'|'.mb_strtolower(trim($answer->question->question_text));
+            // Newest first: the first answer seen for a question is its latest one.
+            $latest[$key] ??= [
+                'question_text' => $answer->question->question_text,
+                'question_type' => $answer->question->question_type,
+                'language' => $answer->session->language,
+                'role' => $answer->session->role,
+                'score' => (int) round((float) $answer->evaluation->overall_score),
+                'answered_at' => $answer->created_at?->toIso8601String(),
+            ];
+        }
+
+        $due = array_values(array_filter($latest, fn ($item) => $item['score'] < 60));
+
+        return response()->json(array_slice($due, 0, 20));
     }
 
     /**

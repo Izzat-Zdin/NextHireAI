@@ -4,6 +4,7 @@ import type { InterviewStrings } from "../../i18n/interviewStrings"
 import { countWords } from "../../services/speechAnalysis"
 import { formatClock } from "./RoomParts"
 import { TranscriptText } from "./TranscriptText"
+import { AnswerGuide, LENGTH_BANDS } from "./AnswerGuide"
 import { SuggestedAnswer } from "./SuggestedAnswer"
 import { Button } from "@/components/shadcn/button"
 import { Textarea } from "@/components/shadcn/textarea"
@@ -99,6 +100,8 @@ export function AnswerCard(props: {
   onNext: () => void
   /** Test account only: sample answer to read aloud or paste. */
   suggestion?: string | null
+  /** Show the live STAR checklist (behavioural and HR questions). */
+  starGuide?: boolean
 }) {
   const { s, mode, transcript } = props
   const ids = useId()
@@ -171,6 +174,7 @@ export function AnswerCard(props: {
               />
               <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${Math.min(100, (props.seconds / BAR_MAX) * 100)}%` }} />
             </div>
+            <AnswerGuide s={s} text={live} star={Boolean(props.starGuide)} length={{ value: props.seconds, ...LENGTH_BANDS.speak }} />
           </>
         ))}
 
@@ -187,6 +191,20 @@ export function AnswerCard(props: {
             maxLength={6000}
             className="min-h-44 bg-background text-[15px] leading-relaxed focus-visible:border-primary"
           />
+          <div className="relative h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <div
+              className="absolute inset-y-0 bg-[var(--iv-step-done)]"
+              style={{
+                left: `${(LENGTH_BANDS.type.min / LENGTH_BANDS.type.barMax) * 100}%`,
+                width: `${((LENGTH_BANDS.type.max - LENGTH_BANDS.type.min) / LENGTH_BANDS.type.barMax) * 100}%`,
+              }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-primary"
+              style={{ width: `${Math.min(100, (countWords(transcript) / LENGTH_BANDS.type.barMax) * 100)}%` }}
+            />
+          </div>
+          <AnswerGuide s={s} text={transcript} star={Boolean(props.starGuide)} length={{ value: countWords(transcript), ...LENGTH_BANDS.type }} />
         </div>
       )}
 

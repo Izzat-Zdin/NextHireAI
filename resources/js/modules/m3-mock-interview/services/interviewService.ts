@@ -115,6 +115,25 @@ export async function completeSession(input: { created: CreatedSession; answers:
   await api.post(`/api/interview/sessions/${created.sessionId}/finish`, { answers: payloadAnswers })
 }
 
+/** A question whose latest answer scored under 60 (GET /api/interview/review). */
+export interface ReviewQuestion {
+  question_text: string
+  question_type: InterviewTypeDb
+  language: InterviewLanguageDb
+  role: string
+  score: number
+  answered_at: string | null
+}
+
+export async function fetchReviewQuestions(): Promise<ReviewQuestion[]> {
+  return api.get<ReviewQuestion[]>("/api/interview/review")
+}
+
+/** Review questions that fit a setup: same interview type and language. */
+export function reviewFor(list: ReviewQuestion[], type: InterviewType, language: Language) {
+  return list.filter((q) => q.question_type === TYPE_TO_DB[type] && q.language === toDbLanguage(language))
+}
+
 export interface ResumeData {
   session: { session_id: string; role: string; interview_type: InterviewTypeDb; language: InterviewLanguageDb; persona: string; status: string }
   questions: { question_id: string; question_no: number; question_text: string; question_type: InterviewTypeDb }[]

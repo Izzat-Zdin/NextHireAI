@@ -26,6 +26,8 @@ export interface SetupConfig {
   /** "Practise my weak spot": the skill this session drills, and its recent 0-10 average. Never saved. */
   focus?: FocusSkill | null
   focusBaseline?: number | null
+  /** Low-scored questions from earlier sessions to ask again in this one (at most 2). Never saved. */
+  reviewQuestions?: string[]
 }
 
 /** The parts of the user's latest analysed resume used for resume-based questions. */

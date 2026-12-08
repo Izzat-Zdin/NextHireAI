@@ -1,8 +1,9 @@
 import { useState } from "react"
-import { ArrowRight, Mic, RotateCcw, Sparkles, Square } from "lucide-react"
+import { ArrowRight, BookOpen, Mic, RotateCcw, Sparkles, Square } from "lucide-react"
 import type { EvaluationResult, InterviewType, Language } from "../types"
 import type { InterviewStrings } from "../i18n/interviewStrings"
 import { evaluateAnswerLocally } from "../services/evaluation"
+import { starSentences } from "../services/starCheck"
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition"
 import { improvementPoints, scoreTextClass } from "./room/RoomParts"
 import { Button } from "@/components/shadcn/button"
@@ -31,6 +32,8 @@ export function RetryPractice({ s, question, type, role, language, previousScore
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<EvaluationResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [scoredText, setScoredText] = useState("")
+  const [compare, setCompare] = useState(false)
 
   const text = speech.listening && speech.interim ? `${speech.transcript} ${speech.interim}`.trim() : speech.transcript
 
@@ -39,6 +42,8 @@ export function RetryPractice({ s, question, type, role, language, previousScore
     const answer = text.replace(/\s+/g, " ").trim()
     if (!answer) return setError(s.retryEmpty)
     setError(null)
+    setScoredText(answer)
+    setCompare(false)
     setResult(evaluateAnswerLocally({ question, answer, type, role, isMalay: language === "ms-MY" }))
   }
 
@@ -147,12 +152,54 @@ export function RetryPractice({ s, question, type, role, language, previousScore
             </p>
           )}
 
-          <Button type="button" variant="outline" className="min-h-10 self-start" onClick={() => setResult(null)}>
-            <RotateCcw aria-hidden="true" /> {s.retryAgain}
-          </Button>
+          {compare && result.exampleAnswer && (
+            <div className="flex flex-col gap-2">
+              <div className="grid gap-3 md:grid-cols-2">
+                <StarAnnotated s={s} title={s.yourRetry} text={scoredText} star={type !== "technical"} />
+                <StarAnnotated s={s} title={s.exampleAnswer} text={result.exampleAnswer} star={type !== "technical"} />
+              </div>
+              {type !== "technical" && <p className="text-xs text-muted-foreground">{s.starLegend}</p>}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2 [&>*]:max-sm:flex-1">
+            <Button type="button" variant="outline" className="min-h-10" onClick={() => setResult(null)}>
+              <RotateCcw aria-hidden="true" /> {s.retryAgain}
+            </Button>
+            {result.exampleAnswer && (
+              <Button type="button" variant="outline" className="min-h-10" onClick={() => setCompare((v) => !v)} aria-expanded={compare}>
+                <BookOpen aria-hidden="true" /> {compare ? s.hideExample : s.compareExample}
+              </Button>
+            )}
+          </div>
         </>
       )}
     </section>
+  )
+}
+
+/** An answer split into sentences, each labelled with the STAR parts it covers. */
+function StarAnnotated({ s, title, text, star }: { s: InterviewStrings; title: string; text: string; star: boolean }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2 rounded-lg border bg-muted/30 p-3">
+      <h4 className="text-xs font-semibold text-muted-foreground">{title}</h4>
+      {star ? (
+        <ol className="flex flex-col gap-2 text-sm leading-relaxed">
+          {starSentences(text).map((sentence, i) => (
+            <li key={i} className="[overflow-wrap:anywhere]">
+              {sentence.parts.map((part) => (
+                <span key={part} className="mr-1.5 inline-flex h-5 items-center rounded bg-[var(--iv-selected)] px-1.5 align-[1px] text-[11px] font-semibold text-primary">
+                  {s.starParts[part]}
+                </span>
+              ))}
+              {sentence.text}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm leading-relaxed [overflow-wrap:anywhere]">{text}</p>
+      )}
+    </div>
   )
 }
 
