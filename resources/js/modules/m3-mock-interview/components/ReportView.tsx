@@ -1,9 +1,12 @@
 import React from "react"
-import { ArrowLeft, ChevronRight, Download, FileText, Minus, Plus, RotateCcw } from "lucide-react"
+import { ArrowLeft, ChevronRight, Download, FileText, Minus, Plus, RotateCcw, Target } from "lucide-react"
 import type { AnswerRecord, SetupConfig } from "../types"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { isSkippedAnswer } from "../services/answerStatus"
 import { checkStar } from "../services/starCheck"
+import { splitFollowUp, stripFollowUp } from "../services/followUp"
+import { FollowUpNote } from "./FollowUpNote"
+import { FOCUS, sessionSkillValue } from "../services/focus"
 import { personaInfo } from "../services/personas"
 import { FlowBar, PageHeading, formatClock, improvementPoints, scoreBarClass, scoreTextClass } from "./room/RoomParts"
 import { Button } from "@/components/shadcn/button"
@@ -72,7 +75,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
   const fillers = scored.reduce((sum, e) => sum + (e.speechMetrics?.fillerAnalysis.total ?? 0), 0)
   const starAnswers = answered.filter((a) => config.type !== "technical" && a.answerText)
   const starCoverage = starAnswers.length
-    ? Math.round((starAnswers.reduce((sum, a) => sum + (4 - checkStar(a.answerText).missing.length), 0) / (starAnswers.length * 4)) * 100)
+    ? Math.round((starAnswers.reduce((sum, a) => sum + (4 - checkStar(stripFollowUp(a.answerText)).missing.length), 0) / (starAnswers.length * 4)) * 100)
     : null
   const duration = sessionSeconds || list.reduce((sum, a) => sum + a.durationSeconds, 0)
 
@@ -85,6 +88,18 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
     { label: r.starCoverage, value: starCoverage !== null ? `${starCoverage}%` : "–" },
     { label: r.duration, value: duration > 0 ? formatClock(duration) : "–" },
   ]
+  const focusNow = config.focus ? sessionSkillValue(scored, config.focus) : null
+  const focusBefore = config.focusBaseline ?? null
+  const focusText =
+    focusNow === null
+      ? null
+      : focusBefore === null
+        ? s.focusOnly(focusNow.toFixed(1))
+        : Math.abs(focusNow - focusBefore) < 0.1
+          ? s.focusSame(focusNow.toFixed(1))
+          : focusNow > focusBefore
+            ? s.focusUp(focusNow.toFixed(1), focusBefore.toFixed(1))
+            : s.focusDown(focusNow.toFixed(1), focusBefore.toFixed(1))
   const date = new Date().toLocaleDateString(config.language === "ms-MY" ? "ms-MY" : "en-GB", { day: "numeric", month: "short", year: "numeric" })
 
   return (
@@ -128,6 +143,16 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
           </dl>
         </div>
       </section>
+
+      {config.focus && focusText && (
+        <section className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-[var(--iv-selected)] p-4 sm:p-5">
+          <Target className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold">{s.focusResult(FOCUS[config.focus].label)}</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">{focusText}</p>
+          </div>
+        </section>
+      )}
 
       <div className="grid min-w-0 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* Questions */}
@@ -195,12 +220,21 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
         {list.map((a, i) => {
           const skipped = isSkippedAnswer(a)
           const ev = skipped ? null : a.evaluation
+          const parts = splitFollowUp(a.answerText)
           return (
             <article key={a.questionId} className="break-inside-avoid rounded-xl border p-4">
               <h3 className="text-sm font-semibold">
                 {i + 1}. {a.questionText} {ev ? `· ${ev.overallScore}/100` : ""}
               </h3>
-              <p className="mt-2 text-sm">{skipped ? r.skippedNote : a.answerText}</p>
+              <p className="mt-2 text-sm">{skipped ? r.skippedNote : parts.main}</p>
+              {!skipped && parts.followUp && (
+                <FollowUpNote
+                  className="mt-2"
+                  label={s.followUpAnswered}
+                  question={parts.followUp.question}
+                  answer={parts.followUp.answer}
+                />
+              )}
               {ev && (
                 <div className="mt-2 grid grid-cols-2 gap-4 text-sm">
                   <div>

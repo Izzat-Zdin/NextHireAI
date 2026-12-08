@@ -260,6 +260,82 @@ class InterviewSessionController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /**
+     * GET /api/interview/trends : per-skill averages for the user's latest finished sessions, oldest first.
+     * Only the overall score is stored per answer, so the rubric scores (relevance, clarity, specificity,
+     * technical) are recomputed from the stored answer text with the same scorer that saved it.
+     */
+    public function trends(Request $request): JsonResponse
+    {
+        $limit = min(30, max(2, (int) $request->query('limit', 12)));
+        $sessions = InterviewSession::where('user_id', $request->user()->user_id)
+            ->where('status', 'Finish')
+            ->with(['questions', 'answers.evaluation', 'answers.audioAnalysis', 'answers.facialAnalysis', 'report'])
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+
+        $points = [];
+        foreach ($sessions->reverse() as $session) {
+            $questions = $session->questions->keyBy('question_id');
+            $scores = ['overall' => [], 'relevance' => [], 'clarity' => [], 'specificity' => [], 'technical' => [], 'wpm' => [], 'eye' => []];
+            $words = 0;
+            $fillers = 0;
+            foreach ($session->answers as $answer) {
+                $question = $questions->get($answer->question_id);
+                $text = trim((string) $answer->answer_text);
+                if (! $question || $text === '' || ! $answer->evaluation) {
+                    continue;
+                }
+                $audio = $answer->audioAnalysis;
+                $spoken = $answer->answer_method !== 'Text';
+                $result = AnswerEvaluator::evaluate(
+                    $question->question_text,
+                    $text,
+                    self::DB_TYPE_TO_ENGINE[$question->question_type] ?? (self::DB_TYPE_TO_ENGINE[$session->interview_type] ?? 'behavioral'),
+                    $session->role === 'General' ? '' : $session->role,
+                    $session->language === 'Malay',
+                    $audio?->filler_total !== null ? (int) $audio?->filler_total : null,
+                    $spoken && $audio?->speaking_rate ? (float) $audio->speaking_rate : null,
+                );
+                $scores['overall'][] = (float) $answer->evaluation->overall_score;
+                $scores['relevance'][] = $result['scores']['relevance'];
+                $scores['clarity'][] = $result['scores']['clarity'];
+                $scores['specificity'][] = $result['scores']['specificity'];
+                $scores['technical'][] = $result['scores']['technicalAccuracy'];
+                if ($spoken && $audio?->speaking_rate) {
+                    $scores['wpm'][] = (float) $audio->speaking_rate;
+                }
+                if ($answer->facialAnalysis?->eye_contact_score !== null) {
+                    $scores['eye'][] = (float) $answer->facialAnalysis->eye_contact_score;
+                }
+                $words += $audio?->word_count ?? count(preg_split('/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY));
+                $fillers += $result['fillerTotal'];
+            }
+            if (! $scores['overall']) {
+                continue;
+            }
+            $avg = fn (array $list, int $places = 1) => $list ? round(array_sum($list) / count($list), $places) : null;
+            $points[] = [
+                'session_id' => $session->session_id,
+                'date' => ($session->report?->generated_at ?? $session->created_at)?->toIso8601String(),
+                'role' => $session->role,
+                'interview_type' => $session->interview_type,
+                'answers' => count($scores['overall']),
+                'overall' => $avg($scores['overall'], 0),
+                'relevance' => $avg($scores['relevance']),
+                'clarity' => $avg($scores['clarity']),
+                'specificity' => $avg($scores['specificity']),
+                'technical' => $avg($scores['technical']),
+                'filler_rate' => $words > 0 ? round($fillers / $words * 100, 1) : null,
+                'speaking_rate' => $avg($scores['wpm'], 0),
+                'eye_contact' => $avg($scores['eye'], 0),
+            ];
+        }
+
+        return response()->json($points);
+    }
+
     /** DELETE /api/interview/sessions/{session} : cascades to questions, answers, scores, report. */
     public function destroy(Request $request, InterviewSession $session): JsonResponse
     {

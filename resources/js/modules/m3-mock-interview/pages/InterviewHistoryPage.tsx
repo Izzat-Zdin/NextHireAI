@@ -8,6 +8,7 @@ import type { InterviewSessionSummary, InterviewTypeDb, SessionStatus } from "@/
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { deleteSession } from "../services/interviewService"
 import { INTERVIEW_TYPE_LABEL, SESSION_STATUS_BADGE } from "../labels"
+import { SkillTrend } from "../components/SkillTrend"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
 import { cn } from "@/lib/utils"
@@ -22,6 +23,7 @@ export default function InterviewHistoryPage() {
   const [confirmDelete, setConfirmDelete] = useState<InterviewSessionSummary | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [redirecting, setRedirecting] = useState(false)
+  const [showAllUnfinished, setShowAllUnfinished] = useState(false)
 
   useEffect(() => {
     if (!profile) return
@@ -109,7 +111,7 @@ export default function InterviewHistoryPage() {
       {unfinished.length > 0 && (
         <Card title={unfinished.length === 1 ? "Pick up where you left off" : `${unfinished.length} unfinished sessions`} className="mb-6">
           <ul className="-my-1 flex flex-col divide-y">
-            {unfinished.map((session) => (
+            {(showAllUnfinished ? unfinished : unfinished.slice(0, 3)).map((session) => (
               <li key={session.session_id} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -126,6 +128,15 @@ export default function InterviewHistoryPage() {
               </li>
             ))}
           </ul>
+          {unfinished.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAllUnfinished((v) => !v)}
+              className="mt-2 self-start text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {showAllUnfinished ? "Show fewer" : `Show all ${unfinished.length}`}
+            </button>
+          )}
         </Card>
       )}
 
@@ -140,6 +151,8 @@ export default function InterviewHistoryPage() {
         <Card title="Score trend (last 10 sessions)">
           <TrendChart values={chronological.map((s) => Number(s.average_score))} labels={chronological.map((s) => formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short" }))} />
         </Card>
+
+        <SkillTrend refreshKey={finished.length} />
 
         <Card
           title="Sessions"

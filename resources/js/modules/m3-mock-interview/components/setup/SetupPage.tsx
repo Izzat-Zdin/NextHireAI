@@ -1,9 +1,10 @@
 import { useId, type ReactNode } from "react"
 import { Link } from "@/lib/router"
-import { ClipboardList, FileText, History, Mic, RotateCcw, UserRound, Video, VideoOff, Volume2 } from "lucide-react"
+import { ClipboardList, FileText, History, Mic, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
 import { ROLE_CHIPS } from "../../services/questions"
 import { PERSONAS, personaInfo } from "../../services/personas"
+import { FOCUS } from "../../services/focus"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
 import { useVoiceInfo } from "../../hooks/interviewerVoices"
@@ -94,6 +95,31 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
       />
 
       <FlowBar step="setup" s={getInterviewStrings("en-MY")} />
+
+      {config.focus && (
+        <section
+          aria-label="Focus practice"
+          className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-3 rounded-2xl border border-primary/30 bg-[var(--iv-selected)] p-4 sm:mt-6 sm:p-5"
+        >
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+            <Target className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="text-[15px] font-semibold">
+              Focus practice: {FOCUS[config.focus].label}
+              {typeof config.focusBaseline === "number" && (
+                <span className="font-normal text-muted-foreground"> · now {config.focusBaseline.toFixed(1)}/10</span>
+              )}
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              3 questions. {FOCUS[config.focus].plan} You can still change anything below.
+            </p>
+          </div>
+          <Button type="button" variant="outline" size="sm" className="min-h-9" onClick={() => set({ focus: null, focusBaseline: null })}>
+            <X aria-hidden="true" /> Clear focus
+          </Button>
+        </section>
+      )}
 
       <div className="mt-4 grid min-w-0 items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
         <div className="flex min-w-0 flex-col gap-4 sm:gap-6">

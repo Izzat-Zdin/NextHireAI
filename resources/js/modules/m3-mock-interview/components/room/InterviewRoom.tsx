@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Pause, Play } from "lucide-react"
-import type { AnswerRecord, QuestionItem, SetupConfig } from "../../types"
+import { CornerDownRight, Pause, Play } from "lucide-react"
+import type { AnswerRecord, FacialMetrics, QuestionItem, SetupConfig, SpeechMetrics } from "../../types"
 import { getInterviewStrings } from "../../i18n/interviewStrings"
 import { personaInfo } from "../../services/personas"
-import { addHeardFillers, analyzeTranscript, mergeVocalFillers } from "../../services/speechAnalysis"
+import { addHeardFillers, analyzeTranscript, combineMetrics, mergeVocalFillers } from "../../services/speechAnalysis"
+import { pickFollowUp, withFollowUp } from "../../services/followUp"
+import { FOCUS } from "../../services/focus"
 import { evaluateAnswerLocally } from "../../services/evaluation"
 import { SKIPPED_ANSWER_TEXT } from "../../services/answerStatus"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
@@ -23,6 +25,27 @@ import { cn } from "@/lib/utils"
 
 /** Hosting body limit for the transcription request (the server checks the same 4 MB). */
 const UPLOAD_LIMIT_BYTES = 4 * 1024 * 1024
+
+/** The main answer, held while the candidate answers the interviewer's follow-up question. */
+interface PendingFollowUp {
+  question: string
+  text: string
+  metrics: SpeechMetrics
+  facialMetrics: FacialMetrics | null
+  seconds: number
+  spoken: boolean
+}
+
+/** One answer ready to score and save: the main answer, plus the follow-up when there was one. */
+interface AnswerParts {
+  text: string
+  metrics: SpeechMetrics
+  facialMetrics: FacialMetrics | null
+  seconds: number
+  mediaKind: AnswerRecord["mediaKind"]
+  mediaFileName: string | null
+  followUp?: { question: string; answer: string } | null
+}
 
 interface InterviewRoomProps {
   config: SetupConfig
@@ -90,6 +113,7 @@ export function InterviewRoom({
   const [scoring, setScoring] = useState(false)
   const [showExit, setShowExit] = useState(false)
   const [sessionSeconds, setSessionSeconds] = useState(0)
+  const [followUp, setFollowUp] = useState<PendingFollowUp | null>(null)
 
   const question = questions[index]
   const isLast = index === total - 1
@@ -153,11 +177,12 @@ export function InterviewRoom({
     void recorder.start()
   }, [speech, recorder])
 
-  const resetAnswer = useCallback(() => {
+  /** Clears the answer box. keepFace keeps the eye-contact samples, so a follow-up counts with its main answer. */
+  const resetAnswer = useCallback((keepFace = false) => {
     speech.abort()
     recorder.abort()
     speech.reset("")
-    face.reset()
+    if (!keepFace) face.reset()
     setSeconds(0)
     setPaused(false)
     setUpload(null)
@@ -193,8 +218,8 @@ export function InterviewRoom({
   const answerNow = () => voice.cancel()
 
   const repeatQuestion = () => {
-    if (modeRef.current === "speak") resetAnswer()
-    ask(question.text)
+    if (modeRef.current === "speak") resetAnswer(Boolean(followUp))
+    ask(followUp?.question ?? question.text)
   }
 
   // ---------------------------------------------------------------- answer actions
@@ -303,22 +328,81 @@ export function InterviewRoom({
         setScoring(false)
       }
     }
-    const evaluation = evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role: question.role, speechMetrics: metrics, facialMetrics, isMalay })
-    const record: AnswerRecord = {
-      questionId: question.id,
-      questionNumber: question.number,
-      questionText: question.text,
-      answerText: text,
-      durationSeconds: spoken ? seconds : 0,
-      audioBlobUrl: null,
-      mediaFileName: mode === "upload" ? (upload?.name ?? null) : null,
-      mediaKind: spoken ? "audio" : mode === "upload" && upload ? (upload.isVideo ? "video" : "audio") : null,
-      attempts,
-      evaluation,
-      followUpQuestion: null,
+    const facial = facialMetrics ?? followUp?.facialMetrics ?? null
+
+    // Encik Faiz and Ms. Mei Ling may ask one follow-up on the biggest gap (not for uploaded files).
+    if (!followUp && mode !== "upload") {
+      const followUpQuestion = pickFollowUp({ persona: config.persona, type: question.type, answer: text, isMalay })
+      if (followUpQuestion) {
+        setFollowUp({ question: followUpQuestion, text, metrics, facialMetrics: facial, seconds: spoken ? seconds : 0, spoken })
+        resetAnswer(true)
+        ask(followUpQuestion)
+        busyRef.current = false
+        return
+      }
     }
+
+    const parts: AnswerParts = followUp
+      ? {
+          text: withFollowUp(followUp.text, followUp.question, text),
+          metrics: combineMetrics(followUp.metrics, metrics),
+          facialMetrics: facial,
+          seconds: followUp.seconds + (spoken ? seconds : 0),
+          mediaKind: followUp.spoken || spoken ? "audio" : null,
+          mediaFileName: null,
+          followUp: { question: followUp.question, answer: text },
+        }
+      : {
+          text,
+          metrics,
+          facialMetrics: facial,
+          seconds: spoken ? seconds : 0,
+          mediaKind: spoken ? "audio" : mode === "upload" && upload ? (upload.isVideo ? "video" : "audio") : null,
+          mediaFileName: mode === "upload" ? (upload?.name ?? null) : null,
+        }
+    await submit(parts)
+  }
+
+  /** Scores one answer the same way the server will. */
+  const buildRecord = (parts: AnswerParts): AnswerRecord => ({
+    questionId: question.id,
+    questionNumber: question.number,
+    questionText: question.text,
+    answerText: parts.text,
+    durationSeconds: parts.seconds,
+    audioBlobUrl: null,
+    mediaFileName: parts.mediaFileName,
+    mediaKind: parts.mediaKind,
+    attempts,
+    evaluation: evaluateAnswerLocally({
+      question: question.text,
+      answer: parts.text,
+      type: question.type,
+      role: question.role,
+      speechMetrics: parts.metrics,
+      facialMetrics: parts.facialMetrics,
+      isMalay,
+    }),
+    followUpQuestion: parts.followUp?.question ?? null,
+    followUpAnswer: parts.followUp?.answer ?? null,
+  })
+
+  /** The main answer alone, for when a follow-up is skipped or the interview stops during one. */
+  const mainOnly = (pending: PendingFollowUp): AnswerParts => ({
+    text: pending.text,
+    metrics: pending.metrics,
+    facialMetrics: pending.facialMetrics,
+    seconds: pending.seconds,
+    mediaKind: pending.spoken ? "audio" : null,
+    mediaFileName: null,
+  })
+
+  /** Keeps and saves the answer, then moves to the next question (or to the feedback after the last one). */
+  const submit = async (parts: AnswerParts) => {
+    const record = buildRecord(parts)
     const updated = { ...answers, [question.id]: record }
     setAnswers(updated)
+    setFollowUp(null)
     onAnswerSubmitted?.(record)
 
     if (isLast) {
@@ -331,13 +415,33 @@ export function InterviewRoom({
     busyRef.current = false
   }
 
+  /** Skips the follow-up: the main answer is scored and saved on its own. */
+  const skipFollowUp = async () => {
+    if (!followUp || busyRef.current || scoring) return
+    busyRef.current = true
+    askToken.current++
+    voice.cancel()
+    speech.abort()
+    recorder.abort()
+    await submit(mainOnly(followUp))
+  }
+
+  /** A main answer given before an unanswered follow-up still counts when the interview stops. */
+  const keepPendingAnswer = (current: Record<string, AnswerRecord>) => {
+    if (!followUp) return current
+    const record = buildRecord(mainOnly(followUp))
+    onAnswerSubmitted?.(record)
+    setFollowUp(null)
+    return { ...current, [question.id]: record }
+  }
+
   // ---------------------------------------------------------------- end early
   const answeredCount = Object.keys(answers).length
   const finishEarly = () => {
     if (busyRef.current) return
     busyRef.current = true
     setShowExit(false)
-    const finalAnswers = { ...answers }
+    const finalAnswers = keepPendingAnswer({ ...answers })
     for (const q of questions) {
       if (finalAnswers[q.id]) continue
       finalAnswers[q.id] = {
@@ -371,14 +475,16 @@ export function InterviewRoom({
     setShowExit(false)
     stopEverything()
     media.stopMic()
+    setAnswers(keepPendingAnswer(answers))
     onSaveForLater()
   }
 
   // ---------------------------------------------------------------- render
   const avatarState: AvatarState = saving || scoring ? "thinking" : voice.speaking ? "speaking" : !asking && mode === "speak" ? "listening" : "idle"
   const roleTitle = config.role.trim() || s.generalRole
-  const questionLabel = s.questionXofY(index + 1, total)
-  const tip = question.type !== "technical" ? s.starTip : null
+  const questionLabel = followUp ? `${s.questionXofY(index + 1, total)} · ${s.followUpTag}` : s.questionXofY(index + 1, total)
+  const questionText = followUp?.question ?? question.text
+  const tip = followUp ? null : config.focus ? FOCUS[config.focus].tip[isMalay ? "ms" : "en"] : question.type !== "technical" ? s.starTip : null
   const panelProps = { s, questions, answers, index, seconds, recording }
 
   return (
@@ -428,7 +534,7 @@ export function InterviewRoom({
               state={avatarState}
               mouthOpen={voice.mouthOpen}
               questionLabel={questionLabel}
-              questionText={question.text}
+              questionText={questionText}
               tip={tip}
               asking={asking}
               recording={recording}
@@ -443,7 +549,19 @@ export function InterviewRoom({
               onEnd={() => setShowExit(true)}
             />
           ) : (
-            <QuestionCard s={s} persona={config.persona} state={avatarState} questionLabel={questionLabel} questionText={question.text} tip={tip} onRepeat={repeatQuestion} />
+            <QuestionCard s={s} persona={config.persona} state={avatarState} questionLabel={questionLabel} questionText={questionText} tip={tip} onRepeat={repeatQuestion} />
+          )}
+
+          {followUp && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-primary/30 bg-[var(--iv-selected)] px-4 py-3">
+              <CornerDownRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              <p className="min-w-0 flex-1 basis-56 text-sm" role="status">
+                {s.followUpIntro(persona.name)}
+              </p>
+              <Button type="button" variant="outline" size="sm" className="min-h-9" onClick={() => void skipFollowUp()} disabled={scoring || saving}>
+                {s.skipFollowUp}
+              </Button>
+            </div>
           )}
 
           <AnswerCard

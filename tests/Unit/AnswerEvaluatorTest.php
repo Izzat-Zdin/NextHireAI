@@ -35,6 +35,23 @@ class AnswerEvaluatorTest extends TestCase
         $this->assertSame($expected, AnswerEvaluator::evaluate($question, $answer, $type, $role, $malay)['overallScore']);
     }
 
+    public function test_follow_up_question_is_not_scored_as_the_candidates_words(): void
+    {
+        $main = 'At my internship our weekly sales report was slow, so I wrote a Python script to build it automatically.';
+        $followUp = 'As a result the report took 20 minutes instead of two days, and my supervisor used it every week.';
+        $stored = $main."\n\n[Follow-up: What was the result in the end, and how did you know it worked?]\n".$followUp;
+
+        // Same score as the browser scorer gives the stored text (services/followUp.ts format).
+        $this->assertSame(75, AnswerEvaluator::evaluate(self::PROBLEM, $stored, 'behavioral', 'Software Engineer', false)['overallScore']);
+        // The bracketed question is dropped: identical to the two answers without it.
+        $this->assertSame(
+            AnswerEvaluator::evaluate(self::PROBLEM, $main.' '.$followUp, 'behavioral', 'Software Engineer', false),
+            AnswerEvaluator::evaluate(self::PROBLEM, $stored, 'behavioral', 'Software Engineer', false),
+        );
+        // A follow-up made of the question alone is still an empty answer.
+        $this->assertSame(0, AnswerEvaluator::evaluate(self::PROBLEM, "[Follow-up: Can you put a number on that result?]\n", 'behavioral', '', false)['overallScore']);
+    }
+
     public function test_empty_answer_scores_zero(): void
     {
         $this->assertSame(0, AnswerEvaluator::evaluate(self::PROBLEM, '   ', 'behavioral', '', false)['overallScore']);

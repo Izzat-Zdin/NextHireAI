@@ -207,3 +207,23 @@ export function analyzeTranscript(transcript: string, durationSeconds: number | 
     longPauses,
   }
 }
+
+/** Metrics for a main answer and its follow-up together: words, time, fillers and pauses add up, rates are recomputed. */
+export function combineMetrics(first: SpeechMetrics, second: SpeechMetrics): SpeechMetrics {
+  const wordCount = first.wordCount + second.wordCount
+  const perWord = { ...first.fillerAnalysis.perWord }
+  for (const [word, n] of Object.entries(second.fillerAnalysis.perWord)) perWord[word] = (perWord[word] ?? 0) + n
+  const total = first.fillerAnalysis.total + second.fillerAnalysis.total
+  // Words per minute only counts the parts that were spoken and timed.
+  const spoken = [first, second].filter((m) => m.speakingRateWordsPerMinute !== null && m.durationSeconds > 0)
+  const spokenWords = spoken.reduce((sum, m) => sum + m.wordCount, 0)
+  const spokenSeconds = spoken.reduce((sum, m) => sum + m.durationSeconds, 0)
+  const pauses = first.longPauses == null && second.longPauses == null ? null : (first.longPauses ?? 0) + (second.longPauses ?? 0)
+  return {
+    wordCount,
+    durationSeconds: first.durationSeconds + second.durationSeconds,
+    speakingRateWordsPerMinute: spokenSeconds > 0 && spokenWords > 0 ? Math.round(spokenWords / (spokenSeconds / 60)) : null,
+    fillerAnalysis: { total, perWord, ratePer100Words: wordCount > 0 ? Number(((total / wordCount) * 100).toFixed(1)) : 0 },
+    longPauses: pauses,
+  }
+}

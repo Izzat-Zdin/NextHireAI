@@ -1,3 +1,4 @@
+import type { FocusSkill } from "./services/focus"
 export type InterviewType = "hr" | "behavioral" | "technical"
 
 export type Difficulty = "Easy" | "Medium" | "Hard"
@@ -22,6 +23,9 @@ export interface SetupConfig {
   source: QuestionSource
   /** Pasted job ad text. Used only to pick questions for this session; never saved. */
   jobAdText: string
+  /** "Practise my weak spot": the skill this session drills, and its recent 0-10 average. Never saved. */
+  focus?: FocusSkill | null
+  focusBaseline?: number | null
 }
 
 /** The parts of the user's latest analysed resume used for resume-based questions. */

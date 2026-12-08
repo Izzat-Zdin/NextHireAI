@@ -113,7 +113,8 @@ class AnswerEvaluator
     public static function evaluate(string $question, string $answer, string $type, string $role, bool $isMalay, ?int $clientFillers = null, ?float $wpm = null): array
     {
         $t = $isMalay ? self::ms() : self::en();
-        $clean = trim($answer);
+        // A stored follow-up question ("[Follow-up: ...]") is the interviewer's words, not the candidate's.
+        $clean = trim(preg_replace('/\[Follow-up:[^\]\n]*\]/', ' ', $answer));
 
         if ($clean === '') {
             return [

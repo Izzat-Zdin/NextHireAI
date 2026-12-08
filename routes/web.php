@@ -75,6 +75,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
         // Module 3
         Route::get('/interview/sessions', [InterviewSessionController::class, 'index']);
+        Route::get('/interview/trends', [InterviewSessionController::class, 'trends']);
         Route::post('/interview/sessions', [InterviewSessionController::class, 'store']);
         Route::get('/interview/sessions/{session}', [InterviewSessionController::class, 'show']);
         Route::post('/interview/sessions/{session}/answers', [InterviewSessionController::class, 'saveAnswer'])->middleware('throttle:120,1');
