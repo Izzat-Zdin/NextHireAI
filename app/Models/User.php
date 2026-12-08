@@ -104,8 +104,28 @@ class User extends Authenticatable implements MustVerifyEmail
             'role' => $this->role,
             'created_at' => optional($this->created_at)->toISOString(),
             'updated_at' => optional($this->updated_at)->toISOString(),
-            'avatar_url' => $this->avatar_url,
+            'avatar_url' => $this->avatarUrlForBrowser(),
             'google_id' => $this->google_id,
         ];
+    }
+
+    /** True when the user uploaded their own photo (stored inline in avatar_url as a data URL). */
+    public function hasUploadedPhoto(): bool
+    {
+        return is_string($this->avatar_url) && str_starts_with($this->avatar_url, 'data:image/');
+    }
+
+    /**
+     * Uploaded photos are served from /profile/photo/{user} so the page props stay small;
+     * the version suffix changes whenever the photo does, so browsers fetch the new one.
+     * Provider photos (Google) are already URLs and pass through unchanged.
+     */
+    public function avatarUrlForBrowser(): ?string
+    {
+        if (! $this->hasUploadedPhoto()) {
+            return $this->avatar_url;
+        }
+
+        return '/profile/photo/'.$this->user_id.'?v='.substr(md5($this->avatar_url), 0, 10);
     }
 }
