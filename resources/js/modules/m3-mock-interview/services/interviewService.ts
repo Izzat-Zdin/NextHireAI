@@ -78,7 +78,13 @@ function answerPayload(created: CreatedSession, record: AnswerRecord) {
             dominant_expression: record.evaluation.facialMetrics.dominantExpression,
             nervous_percent: record.evaluation.facialMetrics.nervousPercent,
             confidence_score: Math.max(0, 100 - record.evaluation.facialMetrics.nervousPercent),
-            raw_metrics: { source: "browser-hud" },
+            eye_contact_score: record.evaluation.facialMetrics.eyeContactPercent ?? null,
+            raw_metrics: {
+              source: "mediapipe-face-landmarker",
+              smile_percent: record.evaluation.facialMetrics.smilePercent ?? null,
+              face_visible_percent: record.evaluation.facialMetrics.faceVisiblePercent ?? null,
+              samples: record.evaluation.facialMetrics.samples ?? null,
+            },
           }
         : null,
   }
@@ -109,6 +115,25 @@ export async function completeSession(input: { created: CreatedSession; answers:
   await api.post(`/api/interview/sessions/${created.sessionId}/finish`, { answers: payloadAnswers })
 }
 
+/** A question whose latest answer scored under 60 (GET /api/interview/review). */
+export interface ReviewQuestion {
+  question_text: string
+  question_type: InterviewTypeDb
+  language: InterviewLanguageDb
+  role: string
+  score: number
+  answered_at: string | null
+}
+
+export async function fetchReviewQuestions(): Promise<ReviewQuestion[]> {
+  return api.get<ReviewQuestion[]>("/api/interview/review")
+}
+
+/** Review questions that fit a setup: same interview type and language. */
+export function reviewFor(list: ReviewQuestion[], type: InterviewType, language: Language) {
+  return list.filter((q) => q.question_type === TYPE_TO_DB[type] && q.language === toDbLanguage(language))
+}
+
 export interface ResumeData {
   session: { session_id: string; role: string; interview_type: InterviewTypeDb; language: InterviewLanguageDb; persona: string; status: string }
   questions: { question_id: string; question_no: number; question_text: string; question_type: InterviewTypeDb }[]
@@ -121,6 +146,9 @@ export interface ResumeData {
     speaking_rate: number | null
     silence_count: number | null
     filler_total: number | null
+    eye_contact_score?: number | null
+    nervous_percent?: number | null
+    dominant_expression?: string | null
   }[]
 }
 

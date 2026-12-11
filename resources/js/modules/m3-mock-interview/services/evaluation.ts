@@ -1,6 +1,7 @@
 import type { EvaluationResult, FacialMetrics, SpeechMetrics, InterviewType } from "../types"
 import { checkStar } from "./starCheck"
 import { getSuggestedAnswer } from "./suggestedAnswers"
+import { stripFollowUp } from "./followUp"
 
 // Rule-based answer scoring. The same rules run on the server (app/Services/Interview/AnswerEvaluator.php),
 // which recomputes and stores the score, so a score sent from the browser is never trusted.
@@ -122,7 +123,8 @@ export function evaluateAnswerLocally({
   facialMetrics,
   isMalay = false,
 }: EvaluateInput): EvaluationResult {
-  const cleanAnswer = (answer || "").trim()
+  // A stored follow-up question ("[Follow-up: ...]") is the interviewer's words, not the candidate's.
+  const cleanAnswer = stripFollowUp(answer || "").trim()
   const exampleAnswer = getSuggestedAnswer({ text: question, type, role, language: isMalay ? "ms-MY" : "en-MY" })
 
   if (!cleanAnswer) {

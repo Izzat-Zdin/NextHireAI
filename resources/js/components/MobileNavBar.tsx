@@ -56,10 +56,10 @@ export function MobileNavBar({
         className="fixed inset-x-0 bottom-0 z-40 grid gap-0.5 border-t bg-sidebar px-1.5 pt-1 pb-[max(env(safe-area-inset-bottom),0.375rem)] text-sidebar-foreground md:hidden"
       >
         {tabs.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={tabClass}>
+          <NavLink key={item.to} to={item.to} end={item.end} match={item.match} className={tabClass}>
             <span className="relative">
               <item.icon className="size-5" aria-hidden="true" />
-              {item.to === "/interview" && <PausedDot count={pausedCount} className="absolute -top-0.5 -right-1 size-1.5" />}
+              {item.match === "/interview" && <PausedDot count={pausedCount} className="absolute -top-0.5 -right-1 size-1.5" />}
             </span>
             {item.label}
           </NavLink>

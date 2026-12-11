@@ -1,3 +1,4 @@
+import type { FocusSkill } from "./services/focus"
 export type InterviewType = "hr" | "behavioral" | "technical"
 
 export type Difficulty = "Easy" | "Medium" | "Hard"
@@ -22,6 +23,11 @@ export interface SetupConfig {
   source: QuestionSource
   /** Pasted job ad text. Used only to pick questions for this session; never saved. */
   jobAdText: string
+  /** "Practise my weak spot": the skill this session drills, and its recent 0-10 average. Never saved. */
+  focus?: FocusSkill | null
+  focusBaseline?: number | null
+  /** Low-scored questions from earlier sessions to ask again in this one (at most 2). Never saved. */
+  reviewQuestions?: string[]
 }
 
 /** The parts of the user's latest analysed resume used for resume-based questions. */
@@ -66,6 +72,14 @@ export interface SpeechMetrics {
 export interface FacialMetrics {
   nervousPercent: number
   dominantExpression: string
+  /** Share of the answer spent facing the camera (0-100). From the browser's face tracking. */
+  eyeContactPercent?: number | null
+  /** Share of the time the face was visible that it was smiling (0-100). */
+  smilePercent?: number | null
+  /** Share of the answer the face was in view of the camera (0-100). */
+  faceVisiblePercent?: number | null
+  /** Number of camera checks behind these numbers (about 5 a second). */
+  samples?: number | null
 }
 
 export interface EvaluationResult {

@@ -1,9 +1,11 @@
 import { useId, type ReactNode } from "react"
 import { Link } from "@/lib/router"
-import { ClipboardList, FileText, History, Mic, RotateCcw, UserRound, Video, VideoOff, Volume2 } from "lucide-react"
+import { Check, ClipboardList, FileText, History, ListRestart, Mic, Plus, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
 import { ROLE_CHIPS } from "../../services/questions"
 import { PERSONAS, personaInfo } from "../../services/personas"
+import { FOCUS } from "../../services/focus"
+import type { ReviewQuestion } from "../../services/interviewService"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
 import { useVoiceInfo } from "../../hooks/interviewerVoices"
@@ -13,6 +15,7 @@ import { Button } from "@/components/shadcn/button"
 import { Textarea } from "@/components/shadcn/textarea"
 import { cn } from "@/lib/utils"
 import { moduleLabel } from "@/components/navigation"
+import { PageIntro } from "@/components/ui"
 import { getInterviewStrings } from "../../i18n/interviewStrings"
 import { FlowBar } from "../room/RoomParts"
 
@@ -26,6 +29,8 @@ interface SetupPageProps {
   resume: ResumeContext | null | undefined
   canRepeat: boolean
   onRepeat: () => void
+  /** Low-scored questions that fit the chosen type and language. */
+  review?: ReviewQuestion[]
 }
 
 const TYPES: { id: InterviewType; label: string; desc: string }[] = [
@@ -56,7 +61,7 @@ function SectionCard({ step, title, optional, children }: { step: number; title:
   )
 }
 
-export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat }: SetupPageProps) {
+export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat, review = [] }: SetupPageProps) {
   const ids = useId()
   const media = useMediaPreview()
   const voice = useInterviewerVoice(config.persona, config.language)
@@ -64,17 +69,12 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   const persona = personaInfo(config.persona)
   const voiceInfo = useVoiceInfo(config.language, persona.voice.prefer)
   const isMalay = config.language === "ms-MY"
-  const typeLabel = TYPES.find((t) => t.id === config.type)?.label ?? ""
   const role = config.role.trim()
   const roleIsChip = (ROLE_CHIPS as readonly string[]).includes(role)
-  const minutes = config.questionCount * 3
 
-  const sourceText =
-    config.source === "resume" && resume
-      ? "based on your resume"
-      : config.source === "jobAd" && config.jobAdText.trim()
-        ? "based on the job ad"
-        : null
+  const strings = getInterviewStrings("en-MY")
+  const added = (config.reviewQuestions ?? []).filter((text) => review.some((q) => q.question_text === text))
+  const toggleReview = () => set({ reviewQuestions: added.length ? [] : review.slice(0, 2).map((q) => q.question_text) })
 
   const toggleSource = (source: "resume" | "jobAd") => set({ source: config.source === source ? "none" : source })
 
@@ -82,28 +82,82 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   const micReady = media.micOn && !media.micProblem
 
   return (
-    <div className="interview-theme mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="mb-1.5 text-sm font-medium text-muted-foreground">{moduleLabel(3)}</p>
-          <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">New mock interview</h1>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Button type="button" variant="outline" className="min-h-11" onClick={onRepeat} disabled={!canRepeat}>
-            <RotateCcw aria-hidden="true" /> Repeat last setup
-          </Button>
-          <Button asChild variant="ghost" className="min-h-11 text-primary hover:text-primary">
-            <Link to="/interview/history">
-              <History aria-hidden="true" /> Past sessions
-            </Link>
-          </Button>
-        </div>
-      </header>
+    <div className="interview-theme flex w-full min-w-0 flex-col">
+      <PageIntro
+        eyebrow={moduleLabel(3)}
+        title="New mock interview"
+        description="Pick the interview type and interviewer, check your camera and mic, then answer every question before you see your feedback."
+        action={
+          <>
+            <Button type="button" variant="outline" className="pointer-coarse:min-h-11" onClick={onRepeat} disabled={!canRepeat}>
+              <RotateCcw aria-hidden="true" /> Repeat last setup
+            </Button>
+            <Button asChild variant="outline" className="pointer-coarse:min-h-11">
+              <Link to="/interview/history">
+                <History aria-hidden="true" /> Past sessions
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <FlowBar step="setup" s={getInterviewStrings("en-MY")} />
 
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-5">
+      {config.focus && (
+        <section
+          aria-label="Focus practice"
+          className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-3 rounded-2xl border border-primary/30 bg-[var(--iv-selected)] p-4 sm:mt-6 sm:p-5"
+        >
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+            <Target className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="text-[15px] font-semibold">
+              Focus practice: {FOCUS[config.focus].label}
+              {typeof config.focusBaseline === "number" && (
+                <span className="font-normal text-muted-foreground"> · now {config.focusBaseline.toFixed(1)}/10</span>
+              )}
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              3 questions. {FOCUS[config.focus].plan} You can still change anything below.
+            </p>
+          </div>
+          <Button type="button" variant="outline" size="sm" className="min-h-9" onClick={() => set({ focus: null, focusBaseline: null })}>
+            <X aria-hidden="true" /> Clear focus
+          </Button>
+        </section>
+      )}
+
+      {review.length > 0 && (
+        <section aria-label={strings.reviewTitle(review.length)} className="mt-4 flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground sm:mt-6 sm:p-5">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--iv-selected)] text-primary" aria-hidden="true">
+              <ListRestart className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1 basis-64">
+              <h2 className="text-[15px] font-semibold">{strings.reviewTitle(review.length)}</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">{strings.reviewHint}</p>
+            </div>
+            <Button type="button" variant={added.length ? "default" : "outline"} size="sm" className="min-h-9" onClick={toggleReview} aria-pressed={added.length > 0}>
+              {added.length ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />} {added.length ? strings.reviewAdded : strings.reviewAdd}
+            </Button>
+          </div>
+          <ul className="flex flex-col divide-y rounded-xl border">
+            {review.slice(0, 3).map((q) => (
+              <li key={q.question_text} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
+                <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", added.includes(q.question_text) && "font-medium")}>
+                  {added.includes(q.question_text) && <Check className="mr-1.5 inline size-3.5 text-primary" aria-hidden="true" />}
+                  {q.question_text}
+                </span>
+                <span className="shrink-0 text-xs font-semibold text-[var(--iv-warn-fg)] tabular-nums">{strings.reviewLastScore(q.score)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-4 grid min-w-0 items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           {/* 1. Job */}
           <SectionCard step={1} title="Which job are you practising for?" optional>
             <div role="group" aria-label="Common roles" className="flex flex-wrap gap-2">
@@ -294,7 +348,7 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
         </div>
 
         {/* Camera check and session summary */}
-        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6">
+        <aside className="flex min-w-0 flex-col gap-4 sm:gap-6 lg:sticky lg:top-20">
           <section aria-labelledby={`${ids}-check`} className="flex flex-col gap-4 rounded-2xl border bg-card p-5 text-card-foreground">
             <div className="flex items-center justify-between gap-3">
               <h2 id={`${ids}-check`} className="text-base font-semibold">
@@ -359,12 +413,12 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
               <p className="text-sm text-[var(--iv-warn-fg)]">The browser blocked the microphone. Allow it from the lock icon in the address bar, or type your answers.</p>
             )}
 
-            <div className="flex flex-wrap gap-2 [&>*]:flex-1">
+            <div className="grid grid-cols-2 gap-2 [&>*:only-child]:col-span-2">
               {!media.micOn && (
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-11"
+                  className="h-auto min-h-11 min-w-0 whitespace-normal px-2 leading-tight"
                   onClick={() => {
                     void media.startMic()
                     void media.setCameraOn(true)
@@ -376,7 +430,7 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
+                className="h-auto min-h-11 min-w-0 whitespace-normal px-2 leading-tight"
                 onClick={() => (voice.speaking ? voice.cancel() : void voice.speak(isMalay ? persona.greeting.ms : persona.greeting.en))}
                 disabled={!voiceInfo.supported}
               >
@@ -394,48 +448,26 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
                     ? `This browser has no Malay voice, so questions are read with ${voiceInfo.name}. Open NextHire in Microsoft Edge for a natural Malay voice.`
                     : `Questions are read aloud with ${voiceInfo.name}. Headphones help so ${persona.name}'s voice isn't picked up by your mic.`}
             </p>
-          </section>
 
-          <section aria-labelledby={`${ids}-ready`} className="flex flex-col gap-3 rounded-2xl border bg-card p-5 text-card-foreground">
-            <h2 id={`${ids}-ready`} className="text-base font-semibold">
-              Session summary
-            </h2>
-            <dl className="flex flex-col gap-2 text-sm" aria-live="polite">
-              {[
-                ["Job", role || "General questions"],
-                ["Interviewer", persona.name],
-                ["Type", `${typeLabel} · ${config.difficulty}`],
-                ["Questions", `${config.questionCount} · about ${minutes} min`],
-                ["Language", isMalay ? "Bahasa Melayu" : "English"],
-              ].map(([term, value]) => (
-                <div key={term} className="flex items-baseline justify-between gap-3">
-                  <dt className="text-muted-foreground">{term}</dt>
-                  <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {sourceText && <p className="text-xs text-muted-foreground">Questions {sourceText}.</p>}
-            <div className="border-t" />
-            <Button
-              type="button"
-              size="lg"
-              className="min-h-12 text-[15px] font-semibold"
-              onClick={() => {
-                const cameraOn = media.cameraOn
-                media.stopMic()
-                voice.cancel()
-                onStart({ cameraOn })
-              }}
-              disabled={loading || (config.source === "jobAd" && !config.jobAdText.trim())}
-            >
-              <Video aria-hidden="true" /> {loading ? "Preparing…" : "Start interview"}
-            </Button>
-            {config.source === "jobAd" && !config.jobAdText.trim() && (
-              <p className="text-sm text-[var(--iv-warn-fg)]">Paste the job ad, or turn off "Paste a job ad", to start.</p>
-            )}
-            <p className="text-center text-xs text-muted-foreground">
-              You answer every question first. Scores and feedback for all answers come after the last one.
-            </p>
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                size="lg"
+                className="min-h-12 text-[15px] font-semibold"
+                onClick={() => {
+                  const cameraOn = media.cameraOn
+                  media.stopMic()
+                  voice.cancel()
+                  onStart({ cameraOn })
+                }}
+                disabled={loading || (config.source === "jobAd" && !config.jobAdText.trim())}
+              >
+                <Video aria-hidden="true" /> {loading ? "Preparing…" : "Start interview"}
+              </Button>
+              {config.source === "jobAd" && !config.jobAdText.trim() && (
+                <p className="text-sm text-[var(--iv-warn-fg)]">Paste the job ad, or turn off "Paste a job ad", to start.</p>
+              )}
+            </div>
           </section>
         </aside>
       </div>

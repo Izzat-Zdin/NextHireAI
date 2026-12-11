@@ -7,12 +7,20 @@ import { errorMessage, formatDateTime, scoreLabel } from "@/lib/format"
 import type { InterviewLanguageDb, InterviewTypeDb } from "@/lib/types"
 import { deleteSession, getSessionDetail, type SessionDetail } from "../services/interviewService"
 import { personaInfo } from "../services/personas"
+import { splitFollowUp } from "../services/followUp"
+import { getInterviewStrings } from "../i18n/interviewStrings"
+import { FollowUpNote } from "../components/FollowUpNote"
+import { RetryPractice } from "../components/RetryPractice"
+import type { InterviewType } from "../types"
 import { scoreBarClass, scoreTextClass } from "../components/room/RoomParts"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { cn } from "@/lib/utils"
 
 const TYPE_LABEL: Record<InterviewTypeDb, string> = { HR: "HR", Tech: "Technical", Behaviour: "Behavioural" }
 const LANGUAGE_LABEL: Record<InterviewLanguageDb, string> = { BI: "English", Malay: "Malay" }
+const TYPE_TO_UI: Record<InterviewTypeDb, InterviewType> = { HR: "hr", Tech: "technical", Behaviour: "behavioral" }
+/** This page is in English; the retry is scored in the session's own language. */
+const strings = getInterviewStrings("en-MY")
 const lines = (value?: string | null) => (value ? value.split("\n").filter(Boolean) : [])
 
 function Points({ title, items, tone }: { title: string; items: string[]; tone: "good" | "improve" }) {
@@ -107,7 +115,7 @@ export default function InterviewSessionPage() {
   }
 
   return (
-    <div className="interview-theme mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 sm:gap-5">
+    <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5">
       {error && <Alert tone="error">{error}</Alert>}
 
       <header className="flex flex-wrap items-start gap-3">
@@ -199,6 +207,7 @@ export default function InterviewSessionPage() {
             const ev = item.evaluation
             const isOpen = open === item.questionNo
             const questionScore = ev ? Math.round(Number(ev.overall_score)) : null
+            const parts = splitFollowUp(item.answer)
             const meta = [
               item.audio?.word_count !== null && item.audio?.word_count !== undefined ? `${item.audio.word_count} words` : null,
               item.audio?.speaking_rate ? `${Math.round(Number(item.audio.speaking_rate))} wpm` : null,
@@ -238,7 +247,8 @@ export default function InterviewSessionPage() {
                         <span className="text-xs font-semibold text-muted-foreground">Your answer</span>
                         {meta.length > 0 && <span className="text-xs text-muted-foreground tabular-nums">{meta.join(" · ")}</span>}
                       </div>
-                      <p className="rounded-xl bg-card p-3.5 text-sm leading-relaxed [overflow-wrap:anywhere]">{item.answer || "No answer recorded."}</p>
+                      <p className="rounded-xl bg-card p-3.5 text-sm leading-relaxed [overflow-wrap:anywhere]">{parts.main || "No answer recorded."}</p>
+                      {parts.followUp && <FollowUpNote label="Follow-up" question={parts.followUp.question} answer={parts.followUp.answer} />}
                     </div>
                     {ev ? (
                       <>
@@ -255,6 +265,16 @@ export default function InterviewSessionPage() {
                       </>
                     ) : (
                       <p className="text-sm text-muted-foreground">{item.answer ? "Not evaluated." : "Skipped."}</p>
+                    )}
+                    {finished && (
+                      <RetryPractice
+                        s={strings}
+                        question={item.question}
+                        type={TYPE_TO_UI[session.interview_type]}
+                        role={session.role === "General" ? "" : session.role}
+                        language={session.language === "Malay" ? "ms-MY" : "en-MY"}
+                        previousScore={questionScore}
+                      />
                     )}
                   </div>
                 )}

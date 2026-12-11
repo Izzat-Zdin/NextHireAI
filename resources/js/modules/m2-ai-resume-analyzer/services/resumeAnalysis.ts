@@ -1,19 +1,12 @@
 // Rule-based resume analysis. Pure functions only: no network, no external AI.
 // Produces the analysis fields stored in public.resume.
 //
-// TODO (Shafinaz): bina semula LOGIC enjin skor ini. Semua kamus/regex di bawah ialah DATA dan sudah
-// disimpan (SCORE_WEIGHTS, STOPWORDS, ACTION_VERBS/ACTION_VERB_SET, WEAK_PHRASES, BUZZWORDS, SKILL_KEYWORD_SET,
-// HEADING_PATTERNS, SKILL_EVIDENCE, BULLET_RE, EMAIL_RE, LINK_RE, MONTHS_RE, PRIORITY_ORDER) — guna terus.
-// Helper lain yang anda perlukan (sudah siap dalam resources/js/lib, jangan ubah):
-//   import { clamp, scoreLabel } from "@/lib/format"
-//       clamp(v, min = 0, max = 100); scoreLabel: >=80 "Excellent", >=65 "Strong foundation", >=50 "Developing", else "Needs work"
-//   import { detectSkillTags, roleSkills, skillLabel } from "@/lib/skills"
-//       detectSkillTags(text) -> tag skill yang keyword-nya muncul (padanan perkataan penuh, ikut urutan SKILLS)
-//       roleSkills(role) -> senarai tag wajib untuk role (ROLE_SKILLS), default ["communication","problem-solving","leadership","excel"]
-//       skillLabel(tag) -> label paparan
+
 import { SKILLS } from "@/lib/skills"
 import type { ResumeScores, ResumeSuggestion } from "@/lib/types"
 import type { AnalyzeInput, ResumeAnalysis, SectionKey } from "../types"
+import { detectSkillTags, roleSkills, skillLabel, } from "@/lib/skills";
+import { clamp, scoreLabel, } from "@/lib/format";
 
 export const SCORE_WEIGHTS: ResumeScores = { keywords: 0.3, impact: 0.25, structure: 0.2, clarity: 0.15, ats: 0.1 }
 
@@ -139,47 +132,397 @@ const MONTHS_RE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]
 /** Suggestions are sorted High -> Medium -> Low (ties keep insertion order). */
 const PRIORITY_ORDER: Record<ResumeSuggestion["priority"], number> = { High: 0, Medium: 1, Low: 2 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-// TODO (Shafinaz): tulis semula helper berikut (private, tidak di-export):
-//   escapeRegex(v)            -> escape aksara regex khas  . * + ? ^ $ { } ( ) | [ ] \ /
-//   containsTerm(lower, term) -> RegExp(`(^|[^a-z0-9])${escapeRegex(term)}([^a-z0-9]|$)`, "i").test(lower)
-//   words(text)               -> text.split(/\s+/) yang mengandungi sekurang-kurangnya satu huruf/nombor (/[\p{L}\p{N}]/u)
-//   hasPhone(text)            -> ada padanan /\+?\d[\d\s().-]{7,16}\d/g yang mempunyai 9–15 digit DAN bukan julat tahun
-//                                seperti "2019 - 2023" (/^(19|20)\d{2}\s*[-–]\s*(19|20)\d{2}$/)
-//   normaliseHeading(line)    -> lowercase, buang bullet (BULLET_RE), ganti aksara selain huruf/space/&// dengan space
-//                                (/[^\p{L}\s&/]/gu), gabung space, trim
-//   headingKey(line)          -> null jika line.length > 50 atau heading ternormal kosong / > 6 perkataan;
-//                                selain itu key pertama dalam HEADING_PATTERNS yang padan
-//   stripBullet(line)         -> buang BULLET_RE di awal, trim
-//   isQuantified(line)        -> true jika /\d+(\.\d+)?\s?%|\bRM\s?\d|\$\s?\d|\b\d+(\.\d+)?\s?(k|m|x)\b/i padan;
-//                                selain itu buang tahun (\b(19|20)\d{2}\b), bulan (MONTHS_RE), nombor telefon
-//                                (/\+?\d[\d\s().-]{7,16}\d/g) dan "CGPA/GPA x.xx(/4.00)", kemudian true jika masih ada /\b\d+\b/
-//   firstWord(line)           -> perkataan pertama huruf a-z (lowercase) selepas stripBullet, atau ""
-//   truncate(v, max = 70)     -> jika lebih panjang: v.slice(0, max - 1).trimEnd() + "…"
-//   pct(part, total)          -> total ? part / total : 0
-//   termInResume(lower, term) -> containsTerm untuk term + varian:
-//                                  berakhir "s" & panjang > 4 -> tanpa "s"; selain itu + "s"
-//                                  berakhir "ing" & panjang > 6 -> tanpa "ing"
-//                                  berakhir "e" -> +"d", +"s", "e"->"ing"; selain itu jika tidak berakhir "s" -> +"ed", +"ing"
-//                                  berakhir "ysis" -> "yse", "ysed", "yze", "yzed"
+/** Escapes a string for use in a regular expression. */
+function escapeRegex(v: string) {
 
-/** Top meaningful terms of a job description (frequency, then first appearance). */
-export function extractJobTerms(jobDescription: string, limit = 15): string[] {
-  // TODO (Shafinaz):
-  // 1. tokens = jobDescription.toLowerCase().match(/[a-z][a-z0-9+#.]*[a-z0-9+#]/g) ?? []
-  // 2. Untuk setiap token (buang titik di hujung): abaikan jika panjang < 3, ada dalam STOPWORDS, atau nombor sahaja.
-  //    Kira count dan index kemunculan pertama.
-  // 3. Susun count menurun, kemudian kemunculan pertama menaik; ambil `limit` teratas; pulangkan term sahaja.
-  void [jobDescription, limit]
-  return []
+  return v.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
+  );
 }
 
-export function countWords(text?: string | null) {
-  // TODO (Shafinaz): return text ? words(text).length : 0
-  void text
-  return 0
+function containsTerm(
+  lower: string,
+  term: string
+) {
+
+  return new RegExp(
+    `(^|[^a-z0-9])${escapeRegex(term)}([^a-z0-9]|$)`,
+    "i"
+  ).test(lower);
+}
+
+function pct(
+  part: number,
+  total: number
+) {
+
+  return total
+    ? part / total
+    : 0;
+}
+
+function truncate(
+  value: string,
+  max = 70
+) {
+
+  return value.length > max
+    ? value
+        .slice(0, max - 1)
+        .trimEnd() + "…"
+    : value;
+}
+
+function stripBullet(
+  line: string
+) {
+
+  return line
+    .replace(BULLET_RE, "")
+    .trim();
+}
+
+function firstWord(
+  line: string
+) {
+
+  const match =
+    stripBullet(line)
+      .toLowerCase()
+      .match(/[a-z]+/);
+
+  return match?.[0] ?? "";
+}
+
+function hasPhone(
+  text: string
+) {
+
+  const matches =
+    text.match(
+      /\+?\d[\d\s().-]{7,16}\d/g
+    ) ?? [];
+
+  return matches.some(
+    (value) => {
+
+      const digits =
+        value.replace(
+          /\D/g,
+          ""
+        );
+
+      return (
+        digits.length >= 9 &&
+        digits.length <= 15 &&
+        !/^(19|20)\d{2}\s*[-–]\s*(19|20)\d{2}$/.test(
+          value.trim()
+        )
+      );
+    }
+  );
+}
+
+function normaliseHeading(
+  line: string
+) {
+
+  return line
+    .toLowerCase()
+    .replace(BULLET_RE, "")
+    .replace(
+      /[^\p{L}\s&/]/gu,
+      " "
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function headingKey(
+  line: string
+): Exclude<SectionKey, "contact"> | null {
+
+  if (
+    line.length > 50
+  ) {
+    return null;
+  }
+
+  const heading =
+    normaliseHeading(line);
+
+  if (!heading) {
+    return null;
+  }
+
+  if (
+    heading.split(/\s+/)
+      .length > 6
+  ) {
+    return null;
+  }
+
+  for (const [
+    key,
+    pattern,
+  ] of Object.entries(
+    HEADING_PATTERNS
+  )) {
+
+    if (
+      pattern.test(
+        heading
+      )
+    ) {
+      return key as Exclude<
+        SectionKey,
+        "contact"
+      >;
+    }
+  }
+
+  return null;
+}
+
+function isQuantified(
+  line: string
+) {
+
+  if (
+    /\d+(\.\d+)?\s?%|\bRM\s?\d|\$\s?\d|\b\d+(\.\d+)?\s?(k|m|x)\b/i.test(
+      line
+    )
+  ) {
+    return true;
+  }
+
+  const cleaned = line
+    .replace(
+      /\b(19|20)\d{2}\b/g,
+      ""
+    )
+    .replace(
+      MONTHS_RE,
+      ""
+    )
+    .replace(
+      /\+?\d[\d\s().-]{7,16}\d/g,
+      ""
+    )
+    .replace(
+      /\b(CGPA|GPA)\s*\d+(\.\d+)?(\/4\.00)?\b/gi,
+      ""
+    );
+
+  return /\b\d+\b/.test(
+    cleaned
+  );
+}
+
+function termInResume(
+  lower: string,
+  term: string
+) {
+
+  if (
+    containsTerm(
+      lower,
+      term
+    )
+  ) {
+    return true;
+  }
+
+  const variants =
+    new Set<string>();
+
+  variants.add(term + "s");
+
+  if (
+    term.endsWith("s") &&
+    term.length > 4
+  ) {
+    variants.add(
+      term.slice(
+        0,
+        -1
+      )
+    );
+  }
+
+  if (
+    term.endsWith(
+      "ing"
+    ) &&
+    term.length > 6
+  ) {
+    variants.add(
+      term.slice(
+        0,
+        -3
+      )
+    );
+  }
+
+  if (
+    term.endsWith("e")
+  ) {
+
+    variants.add(
+      term + "d"
+    );
+
+    variants.add(
+      term + "s"
+    );
+
+    variants.add(
+      term.slice(
+        0,
+        -1
+      ) + "ing"
+    );
+
+  } else if (
+    !term.endsWith(
+      "s"
+    )
+  ) {
+
+    variants.add(
+      term + "ed"
+    );
+
+    variants.add(
+      term + "ing"
+    );
+  }
+
+  if (
+    term.endsWith(
+      "ysis"
+    )
+  ) {
+
+    variants.add(
+      term.replace(
+        /ysis$/,
+        "yse"
+      )
+    );
+
+    variants.add(
+      term.replace(
+        /ysis$/,
+        "ysed"
+      )
+    );
+
+    variants.add(
+      term.replace(
+        /ysis$/,
+        "yze"
+      )
+    );
+
+    variants.add(
+      term.replace(
+        /ysis$/,
+        "yzed"
+      )
+    );
+  }
+
+  return [...variants].some(
+    (variant) =>
+      containsTerm(
+        lower,
+        variant
+      )
+  );
+}
+
+/** Top meaningful terms of a job description (frequency, then first appearance). */
+export function extractJobTerms(
+  jobDescription: string,
+  limit = 15
+): string[] {
+
+  const tokens =
+    jobDescription
+      .toLowerCase()
+      .match(
+        /[a-z][a-z0-9+#.]*[a-z0-9+#]/g
+      ) ?? [];
+
+  const map = new Map<
+    string,
+    {
+      count: number;
+      first: number;
+    }
+  >();
+
+  tokens.forEach(
+    (token, index) => {
+
+      const term =
+        token.replace(/\.+$/, "");
+
+      if (
+        term.length < 3 ||
+        STOPWORDS.has(term) ||
+        /^\d+$/.test(term)
+      ) {
+        return;
+      }
+
+      const current =
+        map.get(term);
+
+      if (current) {
+
+        current.count++;
+
+      } else {
+
+        map.set(term, {
+          count: 1,
+          first: index,
+        });
+
+      }
+    }
+  );
+
+  return [...map.entries()]
+    .sort(
+      (a, b) =>
+        b[1].count - a[1].count ||
+        a[1].first - b[1].first
+    )
+    .slice(0, limit)
+    .map(([term]) => term);
+}
+
+function words(text: string): string[] {
+
+  return text
+    .split(/\s+/)
+    .filter(
+      (word) =>
+        /[\p{L}\p{N}]/u.test(word)
+    );
+}
+
+export function countWords(
+  text?: string | null
+) {
+
+  return text
+    ? words(text).length
+    : 0;
 }
 
 export function analyzeResume({ text, targetRole, jobDescription }: AnalyzeInput): ResumeAnalysis {
@@ -324,7 +667,23 @@ export function analyzeResume({ text, targetRole, jobDescription }: AnalyzeInput
   //
   // 12. return { overall_score, scores: { ats, keywords, impact, structure, clarity }, detected_skills: detected,
   //     matched_keywords, missing_keywords, sections, strengths, weaknesses, suggestions, summary }
-  void [text, targetRole, jobDescription]
+const resume = text.trim();
+
+const lower = resume.toLowerCase();
+
+const jd =
+  (jobDescription ?? "").trim();
+
+const wordCount =
+  words(resume).length;
+
+const lines = resume
+  .split("\n")
+  .map((line) =>
+    line.replace(/\s+/g, " ").trim()
+  )
+  .filter(Boolean);
+
   const sections: Record<SectionKey, boolean> = {
     contact: false,
     summary: false,
@@ -334,17 +693,563 @@ export function analyzeResume({ text, targetRole, jobDescription }: AnalyzeInput
     projects: false,
     certifications: false,
   }
-  const scores: ResumeScores = { ats: 0, keywords: 0, impact: 0, structure: 0, clarity: 0 }
-  return {
-    overall_score: 0,
-    scores,
-    detected_skills: [],
-    matched_keywords: [],
-    missing_keywords: [],
-    sections,
-    strengths: [],
-    weaknesses: [],
-    suggestions: [],
-    summary: null,
+
+  const hasEmail =
+  EMAIL_RE.test(resume);
+
+const phone =
+  hasPhone(resume);
+
+const hasLink =
+  LINK_RE.test(resume);
+
+sections.contact =
+  hasEmail || phone;
+
+const headingLines =
+  new Map<
+    Exclude<
+      SectionKey,
+      "contact"
+    >,
+    number
+  >();
+
+lines.forEach(
+  (line, index) => {
+
+    const key =
+      headingKey(line);
+
+    if (!key) {
+      return;
+    }
+
+    sections[key] = true;
+
+    if (
+      !headingLines.has(key)
+    ) {
+      headingLines.set(
+        key,
+        index
+      );
+    }
   }
+  
+);
+
+const bulletLines =
+lines.filter(
+(line) =>
+BULLET_RE.test(line)
+);
+ 
+const contentLines =
+lines.filter((line) => {
+ 
+if (
+headingKey(line)
+) {
+return false;
+}
+ 
+if (
+EMAIL_RE.test(line)
+) {
+return false;
+}
+ 
+if (
+hasPhone(line)
+) {
+return false;
+}
+ 
+return (
+words(line).length >= 5
+);
+});
+
+const detected =
+  detectSkillTags(resume);
+
+const roleTags =
+  roleSkills(targetRole);
+
+const jdTags = jd
+  ? detectSkillTags(jd).filter(
+      (tag) =>
+        !roleTags.includes(tag)
+    )
+  : [];
+
+const requiredTags = [
+  ...roleTags,
+  ...jdTags,
+];
+
+const matchedTags =
+  requiredTags.filter(
+    (tag) =>
+      detected.includes(tag)
+  );
+
+const missingTags =
+  requiredTags.filter(
+    (tag) =>
+      !detected.includes(tag)
+  );
+
+let matchedWeight = 0;
+let totalWeight = 0;
+
+requiredTags.forEach(
+  (tag, index) => {
+
+    const weight =
+      index < 3 &&
+      roleTags.includes(tag)
+        ? 2
+        : 1;
+
+    totalWeight += weight;
+
+    if (
+      detected.includes(tag)
+    ) {
+      matchedWeight += weight;
+    }
+  }
+);
+
+const skillCoverage =
+  pct(
+    matchedWeight,
+    totalWeight
+  );
+
+const jdTerms =
+  jd
+    ? extractJobTerms(
+        jd,
+        15
+      )
+    : [];
+
+const matchedTerms =
+  jdTerms.filter(
+    (term) =>
+      termInResume(
+        lower,
+        term
+      )
+  );
+
+const missingTerms =
+  jdTerms.filter(
+    (term) =>
+      !termInResume(
+        lower,
+        term
+      )
+  );
+
+const termCoverage =
+  jdTerms.length
+    ? pct(
+        matchedTerms.length,
+        jdTerms.length
+      )
+    : skillCoverage;
+
+const keywordCoverage =
+  jd
+    ? skillCoverage * 0.6 +
+      termCoverage * 0.4
+    : skillCoverage;
+
+const keywordScore =
+  Math.round(
+    clamp(
+      10 +
+      90 *
+      keywordCoverage
+    )
+  );
+
+const matched_keywords = [
+  ...matchedTags.map(
+    skillLabel
+  ),
+  ...matchedTerms,
+];
+
+const missing_keywords = [
+  ...missingTags.map(
+    skillLabel
+  ),
+  ...missingTerms,
+];
+const impactLines =
+  contentLines.length
+    ? contentLines
+    : lines.filter(
+        (line) =>
+          words(line).length >= 3
+      );
+
+const quantifiedLines =
+  impactLines.filter(
+    isQuantified
+  );
+
+const actionStartLines =
+  impactLines.filter(
+    (line) =>
+      ACTION_VERB_SET.has(
+        firstWord(line)
+      )
+  );
+
+const actionAnywhere =
+  impactLines.filter(
+    (line) =>
+      words(line)
+        .map((v) =>
+          v.toLowerCase()
+            .replace(
+              /[^a-z]/g,
+              ""
+            )
+        )
+        .some(
+          (word) =>
+            ACTION_VERB_SET.has(
+              word
+            )
+        )
+  );
+
+const quantRatio =
+  pct(
+    quantifiedLines.length,
+    impactLines.length
+  );
+
+const actionRatio =
+  pct(
+    actionStartLines.length +
+      0.5 *
+        (
+          actionAnywhere.length -
+          actionStartLines.length
+        ),
+    impactLines.length
+  );
+
+const impactScore =
+  Math.round(
+    clamp(
+      25 +
+        Math.min(
+          1,
+          quantRatio / 0.35
+        ) *
+          35 +
+        Math.min(
+          1,
+          actionRatio / 0.5
+        ) *
+          30
+    )
+  );
+
+  let structureScore = 0;
+
+if (sections.contact) {
+  structureScore += 15;
+}
+
+if (sections.experience) {
+  structureScore += 15;
+} else if (sections.projects) {
+  structureScore += 8;
+}
+
+if (sections.education) {
+  structureScore += 15;
+}
+
+if (sections.skills) {
+  structureScore += 15;
+}
+
+if (sections.summary) {
+  structureScore += 8;
+}
+
+if (sections.projects) {
+  structureScore += 8;
+}
+
+if (sections.certifications) {
+  structureScore += 4;
+}
+
+if (
+  wordCount >= 300 &&
+  wordCount <= 900
+) {
+  structureScore += 12;
+} else if (
+  (wordCount >= 200 && wordCount < 300) ||
+  (wordCount > 900 && wordCount <= 1200)
+) {
+  structureScore += 6;
+} else if (
+  wordCount > 1200
+) {
+  structureScore += 2;
+}
+
+if (bulletLines.length >= 3) {
+  structureScore += 8;
+} else if (
+  bulletLines.length >= 1
+) {
+  structureScore += 4;
+}
+
+structureScore = Math.round(
+  clamp(structureScore)
+);
+
+const sentences = contentLines
+  .flatMap((line) =>
+    stripBullet(line)
+      .split(/(?<=[.!?])\s+/)
+  )
+  .filter(
+    (sentence) =>
+      words(sentence).length >= 3
+  );
+
+const avgSentence =
+  sentences.length
+    ? sentences.reduce(
+        (sum, sentence) =>
+          sum +
+          words(sentence).length,
+        0
+      ) / sentences.length
+    : 0;
+
+const firstPerson =
+  (
+    lower.match(
+      /\b(i|me|my|mine|myself|saya)\b/g
+    ) ?? []
+  ).length;
+
+const firstPersonRate =
+  pct(
+    firstPerson,
+    wordCount
+  ) * 100;
+
+const longLines =
+  lines.filter(
+    (line) =>
+      words(line).length > 40
+  ).length;
+
+const buzzwordsFound =
+  BUZZWORDS.filter(
+    (word) =>
+      lower.includes(word)
+  );
+
+let clarityScore = 100;
+
+if (avgSentence > 25) {
+  clarityScore -= Math.min(
+    25,
+    (avgSentence - 25) * 2
+  );
+}
+
+if (firstPersonRate > 1.5) {
+  clarityScore -= Math.min(
+    20,
+    (firstPersonRate - 1.5) * 6
+  );
+}
+
+clarityScore -= Math.min(
+  16,
+  longLines * 4
+);
+
+clarityScore -= Math.min(
+  12,
+  buzzwordsFound.length * 3
+);
+
+if (!sentences.length) {
+  clarityScore -= 20;
+}
+
+clarityScore = Math.round(
+  clamp(
+    clarityScore,
+    20,
+    100
+  )
+);
+
+const nonSpace =
+  resume.replace(/\s/g, "");
+
+const specialChars =
+  nonSpace.replace(
+    /[\p{L}\p{N}.,;:()'"’‘“”\-–—/&%+@#$|•●▪◦*!?_]/gu,
+    ""
+  );
+
+const specialRatio =
+  pct(
+    specialChars.length,
+    nonSpace.length
+  );
+
+const tableHints =
+  (
+    resume.match(/\|/g) ?? []
+  ).length +
+  (
+    text.match(/\t/g) ?? []
+  ).length;
+
+const tableLike =
+  tableHints > 15;
+
+const atsScore =
+  Math.round(
+    clamp(
+      (hasEmail ? 20 : 0) +
+      (phone ? 10 : 0) +
+      (
+        [
+          sections.experience ||
+          sections.projects,
+
+          sections.education,
+
+          sections.skills,
+        ].filter(Boolean)
+          .length * 12
+      ) +
+      (
+        specialRatio < 0.015
+          ? 20
+          : specialRatio < 0.04
+          ? 10
+          : 0
+      ) +
+      (
+        14 *
+        keywordCoverage
+      ) -
+      (
+        tableLike
+          ? 10
+          : 0
+      ) -
+      (
+        wordCount < 150
+          ? 10
+          : 0
+      )
+    )
+  );
+ const overallScore = Math.round(
+  clamp(
+    keywordScore *
+      SCORE_WEIGHTS.keywords +
+
+    impactScore *
+      SCORE_WEIGHTS.impact +
+
+    structureScore *
+      SCORE_WEIGHTS.structure +
+
+    clarityScore *
+      SCORE_WEIGHTS.clarity +
+
+    atsScore *
+      SCORE_WEIGHTS.ats
+  )
+);
+
+const scores: ResumeScores = {
+  ats: atsScore,
+  keywords: keywordScore,
+  impact: impactScore,
+  structure: structureScore,
+  clarity: clarityScore,
+};
+
+return {
+  overall_score: overallScore,
+
+  scores,
+
+  detected_skills: detected,
+
+  matched_keywords,
+
+  missing_keywords,
+
+  sections,
+
+  strengths: matchedTags.length
+    ? [
+        `Relevant skills present — ${matchedTags
+          .slice(0, 3)
+          .map(skillLabel)
+          .join(", ")} already match ${targetRole}.`,
+      ]
+    : [],
+
+  weaknesses: missingTags.length
+    ? [
+        `Missing key skills — no evidence of ${missingTags
+          .slice(0, 3)
+          .map(skillLabel)
+          .join(", ")}.`,
+      ]
+    : [],
+
+  suggestions: missingTags
+    .slice(0, 3)
+    .map((tag, index) => ({
+      title: `Show ${skillLabel(tag)} evidence`,
+      detail:
+        SKILL_EVIDENCE[tag] ??
+        `Add evidence of ${skillLabel(
+          tag
+        )}: describe a project, internship or course where you used it and the result.`,
+      priority:
+        index === 0
+          ? "High"
+          : "Medium",
+    })),
+
+  summary: `Your resume scores ${overallScore}/100 for ${targetRole} (${scoreLabel(
+    overallScore
+  ).toLowerCase()}). It shows ${matchedTags.length} of ${
+    requiredTags.length
+  } key skills required for the role.`,
+};
 }

@@ -25,6 +25,7 @@ foreach (['resume', 'session', 'resource', 'user'] as $uuidParam) {
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
     Route::get('/profile', [PageController::class, 'profile'])->name('profile');
+    Route::get('/profile/photo/{user}', [ProfileController::class, 'photo']);
 
     // Module 2: AI Resume Analyzer
     Route::get('/resume', [PageController::class, 'resume']);
@@ -65,6 +66,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+        Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:20,1');
+        Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto']);
 
         // Module 2
         Route::get('/resumes', [ResumeController::class, 'index']);
@@ -75,6 +78,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
         // Module 3
         Route::get('/interview/sessions', [InterviewSessionController::class, 'index']);
+        Route::get('/interview/trends', [InterviewSessionController::class, 'trends']);
+        Route::get('/interview/review', [InterviewSessionController::class, 'review']);
         Route::post('/interview/sessions', [InterviewSessionController::class, 'store']);
         Route::get('/interview/sessions/{session}', [InterviewSessionController::class, 'show']);
         Route::post('/interview/sessions/{session}/answers', [InterviewSessionController::class, 'saveAnswer'])->middleware('throttle:120,1');
