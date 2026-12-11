@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Minus, Plus, Sparkles } from "lucide-react"
+import { ArrowLeft, ArrowRight, EyeOff, Minus, Plus, Sparkles } from "lucide-react"
 import type { AnswerRecord, SetupConfig } from "../types"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { isSkippedAnswer } from "../services/answerStatus"
 import { FlowBar, PageHeading, formatClock, improvementPoints, scoreTextClass } from "./room/RoomParts"
 import { TranscriptText } from "./room/TranscriptText"
+import { FollowUpNote } from "./FollowUpNote"
+import { RetryPractice } from "./RetryPractice"
+import { splitFollowUp } from "../services/followUp"
 import { Button } from "@/components/shadcn/button"
 import { moduleLabel } from "@/components/navigation"
 import { cn } from "@/lib/utils"
@@ -70,10 +73,12 @@ export function FeedbackView({ config, answers, initialIndex = 0, onContinue }: 
   const skipped = isSkippedAnswer(item)
   const ev = skipped ? null : (item.evaluation ?? null)
   const metrics = ev?.speechMetrics
+  const eyeContact = ev?.facialMetrics?.eyeContactPercent
   const meta = [
     item.durationSeconds > 0 ? formatClock(item.durationSeconds) : null,
     metrics?.speakingRateWordsPerMinute ? s.wpm(metrics.speakingRateWordsPerMinute) : null,
     metrics ? s.fillers(metrics.fillerAnalysis.total) : null,
+    typeof eyeContact === "number" ? s.eyeContact(eyeContact) : null,
   ]
     .filter(Boolean)
     .join(" · ")
@@ -86,9 +91,10 @@ export function FeedbackView({ config, answers, initialIndex = 0, onContinue }: 
       ]
     : []
   const summary = ev ? ev.summary || ev.strengths[0] || "" : ""
+  const parts = splitFollowUp(item.answerText)
 
   return (
-    <div className="interview-theme mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-4 sm:gap-5" lang={config.language === "ms-MY" ? "ms" : "en"}>
+    <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5" lang={config.language === "ms-MY" ? "ms" : "en"}>
       <PageHeading eyebrow={moduleLabel(3)} title={s.feedbackTitle} subtitle={s.feedbackSub(answered, total)}>
         <Button type="button" className="min-h-10 font-semibold" onClick={onContinue}>
           {s.continueReport} <ArrowRight aria-hidden="true" />
@@ -231,9 +237,27 @@ export function FeedbackView({ config, answers, initialIndex = 0, onContinue }: 
                 <h3 className="text-sm font-semibold text-muted-foreground">{s.answerMeta}</h3>
                 {meta && <span className="text-xs text-muted-foreground tabular-nums">{meta}</span>}
               </div>
-              <TranscriptText text={item.answerText} empty="" className="min-h-0 border-0 bg-muted/40 text-sm" />
+              <TranscriptText text={parts.main} empty="" className="min-h-0 border-0 bg-muted/40 text-sm" />
+              {parts.followUp && <FollowUpNote label={s.followUpAnswered} question={parts.followUp.question} answer={parts.followUp.answer} />}
+              {typeof eyeContact === "number" && eyeContact < 50 && (
+                <p className="flex items-start gap-1.5 text-xs text-[var(--iv-warn-fg)]">
+                  <EyeOff className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+                  {s.eyeContactTip}
+                </p>
+              )}
             </div>
           )}
+
+          <RetryPractice
+            key={item.questionId}
+            s={s}
+            question={item.questionText}
+            type={config.type}
+            role={config.role}
+            language={config.language}
+            previousScore={ev?.overallScore ?? null}
+            previousScores={ev?.scores ?? null}
+          />
 
           <div className="flex gap-2 border-t pt-4 sm:justify-end [&>*]:max-sm:flex-1">
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setSelected((i) => i - 1)} disabled={selected === 0}>

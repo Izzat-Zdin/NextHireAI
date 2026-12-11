@@ -32,13 +32,25 @@ class InterviewSessionController extends Controller
     /** New sessions one user may start per hour. */
     public const MAX_SESSIONS_PER_HOUR = 20;
 
+    /** An open session with no answers is cancelled after this many days. */
+    public const STALE_DAYS = 7;
+
     private const DB_TYPE_TO_ENGINE = ['HR' => 'hr', 'Tech' => 'technical', 'Behaviour' => 'behavioral'];
 
     /** GET /api/interview/sessions?limit= : rows from the interview_session_summaries VIEW, newest first. */
     public function index(Request $request): JsonResponse
     {
         $limit = min(500, max(1, (int) $request->query('limit', 100)));
-        $rows = InterviewSessionSummary::where('user_id', $request->user()->user_id)
+
+        // Tidy up: sessions left open for more than STALE_DAYS without a single answer are marked cancelled,
+        // so the history page does not offer dozens of empty sessions to continue. Sessions with answers stay.
+        InterviewSession::where('user_id', $request->user()->user_id)
+            ->whereIn('status', ['Active', 'Pause'])
+            ->where('created_at', '<', now()->subDays(self::STALE_DAYS))
+            ->whereDoesntHave('answers')
+            ->update(['status' => 'Cancel']);
+
+        $rows =InterviewSessionSummary::where('user_id', $request->user()->user_id)
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get();
@@ -170,7 +182,7 @@ class InterviewSessionController extends Controller
         }
 
         $questions = $session->questions()->get(['question_id', 'question_no', 'question_text', 'question_type']);
-        $answers = $session->answers()->with(['evaluation', 'audioAnalysis', 'attempts'])->get()
+        $answers = $session->answers()->with(['evaluation', 'audioAnalysis', 'facialAnalysis', 'attempts'])->get()
             ->groupBy('question_id')
             ->map(fn ($rows) => $rows->last())
             ->values()
@@ -183,6 +195,9 @@ class InterviewSessionController extends Controller
                 'speaking_rate' => $a->audioAnalysis?->speaking_rate,
                 'silence_count' => $a->audioAnalysis?->silence_count,
                 'filler_total' => $a->audioAnalysis?->filler_total,
+                'eye_contact_score' => $a->facialAnalysis?->eye_contact_score,
+                'nervous_percent' => $a->facialAnalysis?->nervous_percent,
+                'dominant_expression' => $a->facialAnalysis?->dominant_expression,
             ]);
 
         return response()->json([
@@ -257,6 +272,118 @@ class InterviewSessionController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /**
+     * GET /api/interview/review : questions whose latest answer scored under 60, newest first, so the
+     * setup page can offer them again. A question drops off once it is answered again with 60 or more.
+     */
+    public function review(Request $request): JsonResponse
+    {
+        $answers = InterviewAnswer::query()
+            ->whereHas('session', fn ($q) => $q->where('user_id', $request->user()->user_id)->where('status', '!=', 'Cancel'))
+            ->whereHas('evaluation')
+            ->with(['evaluation', 'question', 'session'])
+            ->orderByDesc('created_at')
+            ->limit(400)
+            ->get();
+
+        $latest = [];
+        foreach ($answers as $answer) {
+            if (! $answer->question || ! $answer->session) {
+                continue;
+            }
+            $key = $answer->session->language.'|'.mb_strtolower(trim($answer->question->question_text));
+            // Newest first: the first answer seen for a question is its latest one.
+            $latest[$key] ??= [
+                'question_text' => $answer->question->question_text,
+                'question_type' => $answer->question->question_type,
+                'language' => $answer->session->language,
+                'role' => $answer->session->role,
+                'score' => (int) round((float) $answer->evaluation->overall_score),
+                'answered_at' => $answer->created_at?->toIso8601String(),
+            ];
+        }
+
+        $due = array_values(array_filter($latest, fn ($item) => $item['score'] < 60));
+
+        return response()->json(array_slice($due, 0, 20));
+    }
+
+    /**
+     * GET /api/interview/trends : per-skill averages for the user's latest finished sessions, oldest first.
+     * Only the overall score is stored per answer, so the rubric scores (relevance, clarity, specificity,
+     * technical) are recomputed from the stored answer text with the same scorer that saved it.
+     */
+    public function trends(Request $request): JsonResponse
+    {
+        $limit = min(30, max(2, (int) $request->query('limit', 12)));
+        $sessions = InterviewSession::where('user_id', $request->user()->user_id)
+            ->where('status', 'Finish')
+            ->with(['questions', 'answers.evaluation', 'answers.audioAnalysis', 'answers.facialAnalysis', 'report'])
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+
+        $points = [];
+        foreach ($sessions->reverse() as $session) {
+            $questions = $session->questions->keyBy('question_id');
+            $scores = ['overall' => [], 'relevance' => [], 'clarity' => [], 'specificity' => [], 'technical' => [], 'wpm' => [], 'eye' => []];
+            $words = 0;
+            $fillers = 0;
+            foreach ($session->answers as $answer) {
+                $question = $questions->get($answer->question_id);
+                $text = trim((string) $answer->answer_text);
+                if (! $question || $text === '' || ! $answer->evaluation) {
+                    continue;
+                }
+                $audio = $answer->audioAnalysis;
+                $spoken = $answer->answer_method !== 'Text';
+                $result = AnswerEvaluator::evaluate(
+                    $question->question_text,
+                    $text,
+                    self::DB_TYPE_TO_ENGINE[$question->question_type] ?? (self::DB_TYPE_TO_ENGINE[$session->interview_type] ?? 'behavioral'),
+                    $session->role === 'General' ? '' : $session->role,
+                    $session->language === 'Malay',
+                    $audio?->filler_total !== null ? (int) $audio?->filler_total : null,
+                    $spoken && $audio?->speaking_rate ? (float) $audio->speaking_rate : null,
+                );
+                $scores['overall'][] = (float) $answer->evaluation->overall_score;
+                $scores['relevance'][] = $result['scores']['relevance'];
+                $scores['clarity'][] = $result['scores']['clarity'];
+                $scores['specificity'][] = $result['scores']['specificity'];
+                $scores['technical'][] = $result['scores']['technicalAccuracy'];
+                if ($spoken && $audio?->speaking_rate) {
+                    $scores['wpm'][] = (float) $audio->speaking_rate;
+                }
+                if ($answer->facialAnalysis?->eye_contact_score !== null) {
+                    $scores['eye'][] = (float) $answer->facialAnalysis->eye_contact_score;
+                }
+                $words += $audio?->word_count ?? count(preg_split('/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY));
+                $fillers += $result['fillerTotal'];
+            }
+            if (! $scores['overall']) {
+                continue;
+            }
+            $avg = fn (array $list, int $places = 1) => $list ? round(array_sum($list) / count($list), $places) : null;
+            $points[] = [
+                'session_id' => $session->session_id,
+                'date' => ($session->report?->generated_at ?? $session->created_at)?->toIso8601String(),
+                'role' => $session->role,
+                'interview_type' => $session->interview_type,
+                'answers' => count($scores['overall']),
+                'overall' => $avg($scores['overall'], 0),
+                'relevance' => $avg($scores['relevance']),
+                'clarity' => $avg($scores['clarity']),
+                'specificity' => $avg($scores['specificity']),
+                'technical' => $avg($scores['technical']),
+                'filler_rate' => $words > 0 ? round($fillers / $words * 100, 1) : null,
+                'speaking_rate' => $avg($scores['wpm'], 0),
+                'eye_contact' => $avg($scores['eye'], 0),
+            ];
+        }
+
+        return response()->json($points);
+    }
+
     /** DELETE /api/interview/sessions/{session} : cascades to questions, answers, scores, report. */
     public function destroy(Request $request, InterviewSession $session): JsonResponse
     {
@@ -284,6 +411,7 @@ class InterviewSessionController extends Controller
             "{$prefix}facial.dominant_expression" => ['nullable', 'string', 'max:40'],
             "{$prefix}facial.nervous_percent" => ['nullable', 'numeric', 'min:0', 'max:100'],
             "{$prefix}facial.confidence_score" => ['nullable', 'numeric', 'min:0', 'max:100'],
+            "{$prefix}facial.eye_contact_score" => ['nullable', 'numeric', 'min:0', 'max:100'],
             "{$prefix}facial.raw_metrics" => ['nullable', 'array', 'max:20'],
         ];
     }
@@ -369,6 +497,7 @@ class InterviewSessionController extends Controller
                 'dominant_expression' => $f['dominant_expression'] ?? null,
                 'nervous_percent' => $f['nervous_percent'] ?? null,
                 'confidence_score' => $f['confidence_score'] ?? null,
+                'eye_contact_score' => $f['eye_contact_score'] ?? null,
                 'raw_metrics' => $f['raw_metrics'] ?? null,
             ]);
         }

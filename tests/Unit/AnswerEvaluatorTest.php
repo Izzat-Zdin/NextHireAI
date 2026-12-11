@@ -35,6 +35,23 @@ class AnswerEvaluatorTest extends TestCase
         $this->assertSame($expected, AnswerEvaluator::evaluate($question, $answer, $type, $role, $malay)['overallScore']);
     }
 
+    public function test_follow_up_question_is_not_scored_as_the_candidates_words(): void
+    {
+        $main = 'At my internship our weekly sales report was slow, so I wrote a Python script to build it automatically.';
+        $followUp = 'As a result the report took 20 minutes instead of two days, and my supervisor used it every week.';
+        $stored = $main."\n\n[Follow-up: What was the result in the end, and how did you know it worked?]\n".$followUp;
+
+        // Same score as the browser scorer gives the stored text (services/followUp.ts format).
+        $this->assertSame(75, AnswerEvaluator::evaluate(self::PROBLEM, $stored, 'behavioral', 'Software Engineer', false)['overallScore']);
+        // The bracketed question is dropped: identical to the two answers without it.
+        $this->assertSame(
+            AnswerEvaluator::evaluate(self::PROBLEM, $main.' '.$followUp, 'behavioral', 'Software Engineer', false),
+            AnswerEvaluator::evaluate(self::PROBLEM, $stored, 'behavioral', 'Software Engineer', false),
+        );
+        // A follow-up made of the question alone is still an empty answer.
+        $this->assertSame(0, AnswerEvaluator::evaluate(self::PROBLEM, "[Follow-up: Can you put a number on that result?]\n", 'behavioral', '', false)['overallScore']);
+    }
+
     public function test_empty_answer_scores_zero(): void
     {
         $this->assertSame(0, AnswerEvaluator::evaluate(self::PROBLEM, '   ', 'behavioral', '', false)['overallScore']);
@@ -68,6 +85,28 @@ class AnswerEvaluatorTest extends TestCase
         $answer = 'Semasa saya menjalani latihan industri, saya perlu menyiapkan laporan mingguan untuk pengurus. Saya buat templat baharu dan hasilnya masa penyediaan berkurang daripada dua jam kepada tiga puluh minit setiap minggu.';
         $result = AnswerEvaluator::evaluate('Ceritakan pencapaian anda.', $answer, 'behavioral', '', true, null, 190);
         $this->assertContains('Anda bercakap terlalu laju (190 patah perkataan seminit).', $result['weaknesses']);
+    }
+
+    public static function fillerTexts(): array
+    {
+        return [
+            'long hesitation sounds' => ['Ummm I think uhh the hmmm answer is errr yes', ['um' => 1, 'uh' => 1, 'hmm' => 1, 'er' => 1]],
+            'uhm and erm' => ['Uhm, so erm I led the team', ['um' => 1, 'erm' => 1]],
+            'malay hesitations' => ['Saya rasa eh, aaa, sebenarnya saya suka kerja ni, emm', ['eh' => 1, 'aa' => 1, 'sebenarnya' => 1, 'em' => 1]],
+            'new phrases' => ['You see, it was hard, how to say, but we finished or something', ['you see' => 1, 'how to say' => 1, 'or something' => 1]],
+            'normal words are not fillers' => ['The umbrella summer team handled the erratic server', []],
+        ];
+    }
+
+    #[DataProvider('fillerTexts')]
+    public function test_filler_detection(string $text, array $expected): void
+    {
+        $result = FillerDetector::detect($text);
+        ksort($expected);
+        $perWord = $result['perWord'];
+        ksort($perWord);
+        $this->assertSame($expected, $perWord);
+        $this->assertSame(array_sum($expected), $result['total']);
     }
 
     public function test_client_filler_count_can_only_raise_the_count(): void
