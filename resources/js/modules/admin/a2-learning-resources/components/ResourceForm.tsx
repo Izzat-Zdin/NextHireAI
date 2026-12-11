@@ -111,29 +111,20 @@ export function ResourceForm({
   )
 
   const submit = async (event?: FormEvent) => {
-  alert("SUBMIT CLICKED")
-
-  event?.preventDefault()
-  setSubmitted(true)
-  setSubmitError(null)
-
-  const found = validate(state)
-
-  console.log(found)
-
-  setErrors(found)
-
-  if (Object.keys(found).length) return
-
-  setSaving(true)
-
-  try {
-    await onSubmit(toInput(state))
-  } catch (err) {
-    setSubmitError(errorMessage(err, "Could not save the resource."))
-    setSaving(false)
+    event?.preventDefault()
+    setSubmitted(true)
+    setSubmitError(null)
+    const found = validate(state)
+    setErrors(found)
+    if (Object.keys(found).length) return
+    setSaving(true)
+    try {
+      await onSubmit(toInput(state))
+    } catch (err) {
+      setSubmitError(errorMessage(err, "Could not save the resource."))
+      setSaving(false)
+    }
   }
-}
 
   const errorCount = Object.keys(errors).length
 
