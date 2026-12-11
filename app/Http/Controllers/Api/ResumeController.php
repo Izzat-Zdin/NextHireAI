@@ -218,7 +218,7 @@ class ResumeController extends Controller
     Resume $resume
 ): JsonResponse
 {
-    //$this->authorize('view', $resume);
+    $this->authorize('view', $resume);
 
     return response()->json($resume);
 }
@@ -229,8 +229,7 @@ class ResumeController extends Controller
     Resume $resume
 ): JsonResponse
 {
-    // Uncomment balik bila policy siap
-    // $this->authorize('delete', $resume);
+    $this->authorize('delete', $resume);
 
     $path = $resume->file_path;
 
@@ -295,8 +294,7 @@ class ResumeController extends Controller
     Resume $resume
 ): StreamedResponse
 {
-    // nanti boleh hidupkan balik policy
-    // $this->authorize('view', $resume);
+    $this->authorize('view', $resume);
 
     abort_unless(
         $resume->file_path,
