@@ -80,12 +80,9 @@ export function ResourceForm({
   onClose,
   onSubmit,
 }: {
-  /** Resource being edited; omit to create a new one. */
   resource?: LearningResource | null
-  /** Skill names already used in the catalogue, merged into the datalist suggestions. */
   skillNames?: string[]
   onClose: () => void
-  /** Persists the resource; throw to show an error inside the modal. */
   onSubmit: (input: ResourceInput) => Promise<void>
 }) {
   const [state, setState] = useState<FormState>(() => toState(resource))
