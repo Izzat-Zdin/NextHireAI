@@ -7,69 +7,56 @@ use App\Models\LearningResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * Admin Learning Resource Management (A2).
- *
- * CRUD operations for learning_resources.
- *
- * Admin access is protected by middleware
- * in routes/web.php.
- *
- * GET /api/learning/resources is handled by
- * LearningController::resources().
- */
 class ResourceController extends Controller
 {
+    private const TYPES = 'Course,Tutorial,Project,Cert,Article,Video,Practice';
+
     /**
      * POST /api/admin/resources
-     *
-     * Create a new learning resource.
      */
     public function store(Request $request): JsonResponse
     {
-        // TODO (Wani):
-        // 1. Validate resource information.
-        // 2. Create a learning resource.
-        // 3. Return the created resource with status 201.
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'resource_type' => ['required', 'in:' . self::TYPES],
+            'skill_name' => ['required', 'string', 'max:120'],
+            'resource_url' => ['nullable', 'url', 'max:2000'],
+            'skill_tags' => ['sometimes', 'array'],
+            'skill_tags.*' => ['string', 'max:60'],
+        ]);
 
-        return response()->json([
-            'message' => 'Belum dibina (TODO)'
-        ], 501);
+        $resource = LearningResource::create($data);
+
+        return response()->json($resource->fresh(), 201);
     }
 
     /**
      * PUT /api/admin/resources/{resource}
-     *
-     * Update an existing learning resource.
      */
-    public function update(
-        Request $request,
-        LearningResource $resource
-    ): JsonResponse {
-        // TODO (Wani):
-        // 1. Validate updated information.
-        // 2. Update the existing resource.
-        // 3. Return the updated resource.
+    public function update(Request $request, LearningResource $resource): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['sometimes', 'string', 'max:200'],
+            'resource_type' => ['sometimes', 'in:' . self::TYPES],
+            'skill_name' => ['sometimes', 'string', 'max:120'],
+            'resource_url' => ['nullable', 'url', 'max:2000'],
+            'skill_tags' => ['sometimes', 'array'],
+            'skill_tags.*' => ['string', 'max:60'],
+        ]);
 
-        return response()->json([
-            'message' => 'Belum dibina (TODO)'
-        ], 501);
+        $resource->fill($data);
+        $resource->save();
+
+        return response()->json($resource->fresh());
     }
 
     /**
      * DELETE /api/admin/resources/{resource}
-     *
-     * Delete a learning resource.
      */
-    public function destroy(
-        LearningResource $resource
-    ): JsonResponse {
-        // TODO (Wani):
-        // 1. Delete the resource.
-        // 2. Return HTTP 204.
+    public function destroy(LearningResource $resource): JsonResponse
+    {
+        $resource->delete();
 
-        return response()->json([
-            'message' => 'Belum dibina (TODO)'
-        ], 501);
+        return response()->json(null, 204);
     }
 }

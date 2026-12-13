@@ -42,3 +42,12 @@ export function checkStar(answer: string): StarCheckResult {
   const missing = (Object.keys(present) as StarPart[]).filter((part) => !present[part])
   return { present, missing, resultWithoutNumber }
 }
+
+/** Splits an answer into sentences and tags each with the STAR parts its wording signals. */
+export function starSentences(answer: string): { text: string; parts: StarPart[] }[] {
+  return answer
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => sentence.trim())
+    .map((text) => ({ text, parts: (Object.keys(PATTERNS) as StarPart[]).filter((part) => PATTERNS[part].test(text)) }))
+}

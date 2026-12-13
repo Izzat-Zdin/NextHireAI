@@ -11,11 +11,13 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   replace?: boolean
   state?: unknown
   end?: boolean
+  /** NavLink only: path prefix that marks the link active, when it differs from `to`. */
+  match?: string
   children?: ReactNode
 }
 
 /** `<Link to="/x">` → Inertia `<Link href="/x">`. In-page anchors (#hash) stay plain anchors. */
-export function Link({ to, replace, state: _state, end: _end, children, ...rest }: LinkProps) {
+export function Link({ to, replace, state: _state, end: _end, match: _match, children, ...rest }: LinkProps) {
   if (to.startsWith("#")) {
     return (
       <a href={to} {...rest}>
@@ -31,9 +33,9 @@ export function Link({ to, replace, state: _state, end: _end, children, ...rest 
 }
 
 /** NavLink sets aria-current="page" when the path matches (what the nav styles key on). */
-export function NavLink({ to, end, ...rest }: LinkProps) {
+export function NavLink({ to, end, match, ...rest }: LinkProps) {
   const { pathname } = useLocation()
-  const active = isActivePath(pathname, { to, end })
+  const active = isActivePath(pathname, { to, end, match })
   return <Link to={to} end={end} aria-current={active ? "page" : undefined} {...rest} />
 }
 

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Columns2, Mic, MicOff, PhoneOff, RotateCcw, UserRound, Video, VideoOff, Volume2 } from "lucide-react"
+import { Columns2, Eye, EyeOff, Mic, MicOff, PhoneOff, RotateCcw, UserRound, Video, VideoOff, Volume2 } from "lucide-react"
 import type { Persona } from "../../types"
 import type { InterviewStrings } from "../../i18n/interviewStrings"
 import { personaInfo } from "../../services/personas"
@@ -72,6 +72,7 @@ function SelfTile({
   s,
   setVideoElement,
   cameraOn,
+  eyeContact,
   recording,
   paused,
   size,
@@ -79,6 +80,7 @@ function SelfTile({
   s: InterviewStrings
   setVideoElement: (el: HTMLVideoElement | null) => void
   cameraOn: boolean
+  eyeContact: boolean | null
   recording: boolean
   paused: boolean
   size: "large" | "small"
@@ -95,6 +97,18 @@ function SelfTile({
       >
         {s.selfView}
       </span>
+      {cameraOn && eyeContact !== null && (
+        <span
+          className={cn(
+            "absolute top-1.5 left-1.5 flex max-w-[calc(100%-2.5rem)] items-center gap-1 truncate rounded-full px-2 py-0.5 font-medium text-white",
+            eyeContact ? "bg-[#1e7a4a]/85" : "bg-[#9a5b00]/90",
+            size === "large" ? "top-3 left-3 text-xs" : "text-[10px] sm:text-xs",
+          )}
+        >
+          {eyeContact ? <Eye className="size-3.5 shrink-0" aria-hidden="true" /> : <EyeOff className="size-3.5 shrink-0" aria-hidden="true" />}
+          {eyeContact ? s.eyeContactGood : s.eyeContactLook}
+        </span>
+      )}
       {recording &&
         (paused ? (
           <MicOff className="absolute top-2 right-2 size-4 text-white/70" aria-hidden="true" />
@@ -119,6 +133,7 @@ export function VideoStage({
   paused,
   setVideoElement,
   cameraOn,
+  eyeContact = null,
   onCameraToggle,
   onMicToggle,
   onRepeat,
@@ -138,6 +153,8 @@ export function VideoStage({
   paused: boolean
   setVideoElement: (el: HTMLVideoElement | null) => void
   cameraOn: boolean
+  /** Live eye-contact reading from face tracking; null hides the badge. */
+  eyeContact?: boolean | null
   onCameraToggle: () => void
   onMicToggle: () => void
   onRepeat: () => void
@@ -145,10 +162,10 @@ export function VideoStage({
   onEnd: () => void
 }) {
   const info = personaInfo(persona)
-  const [layout, setLayout] = useState<StageLayout>("speaker")
+  const [layout, setLayout] = useState<StageLayout>("grid")
   const interviewer = (size: "large" | "medium" | "small") => <InterviewerTile persona={persona} state={state} mouthOpen={mouthOpen} s={s} size={size} />
   const self = (size: "large" | "small") => (
-    <SelfTile s={s} setVideoElement={setVideoElement} cameraOn={cameraOn} recording={recording} paused={paused} size={size} />
+    <SelfTile s={s} setVideoElement={setVideoElement} cameraOn={cameraOn} eyeContact={eyeContact} recording={recording} paused={paused} size={size} />
   )
   const pip = "absolute top-3 right-3 z-10 aspect-[4/3] w-24 overflow-hidden rounded-xl border border-white/30 shadow-lg outline-none transition-transform hover:scale-[1.03] focus-visible:ring-[3px] focus-visible:ring-white/60 sm:w-44"
 
@@ -196,7 +213,7 @@ export function VideoStage({
           <div className="aspect-[4/3] overflow-hidden rounded-xl">{self("large")}</div>
         </div>
       ) : (
-        <div className="relative h-60 overflow-hidden rounded-xl sm:h-72">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl sm:aspect-video">
           {layout === "speaker" ? interviewer("large") : self("large")}
           <button type="button" onClick={() => setLayout(layout === "speaker" ? "self" : "speaker")} aria-label={s.swapView} title={s.swapView} className={pip}>
             {layout === "speaker" ? self("small") : <span className="block size-full bg-[#22302f]">{interviewer("small")}</span>}

@@ -44,7 +44,8 @@ class GoogleController extends Controller
         if ($user) {
             $user->forceFill([
                 'google_id' => $user->google_id ?? $google->getId(),
-                'avatar_url' => $google->getAvatar() ?: $user->avatar_url,
+                // A photo the user uploaded themselves wins over the Google one.
+                'avatar_url' => $user->hasUploadedPhoto() ? $user->avatar_url : ($google->getAvatar() ?: $user->avatar_url),
                 'full_name' => $user->full_name !== '' ? $user->full_name : (string) $google->getName(),
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();

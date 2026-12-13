@@ -4,6 +4,7 @@ import type { InterviewStrings } from "../../i18n/interviewStrings"
 import { countWords } from "../../services/speechAnalysis"
 import { formatClock } from "./RoomParts"
 import { TranscriptText } from "./TranscriptText"
+import { AnswerGuide, LENGTH_BANDS } from "./AnswerGuide"
 import { SuggestedAnswer } from "./SuggestedAnswer"
 import { Button } from "@/components/shadcn/button"
 import { Textarea } from "@/components/shadcn/textarea"
@@ -25,6 +26,7 @@ export interface UploadedFile {
   url: string
   isVideo: boolean
   size: number
+  file: File
 }
 
 /** Speak / Type / Upload switch: one row, the selected mode raised like a tab. */
@@ -98,6 +100,8 @@ export function AnswerCard(props: {
   onNext: () => void
   /** Test account only: sample answer to read aloud or paste. */
   suggestion?: string | null
+  /** Show the live STAR checklist (behavioural and HR questions). */
+  starGuide?: boolean
 }) {
   const { s, mode, transcript } = props
   const ids = useId()
@@ -125,7 +129,15 @@ export function AnswerCard(props: {
         <ModeSwitch mode={mode} onChange={props.onModeChange} s={s} />
       </div>
 
-      {props.suggestion && mode === "speak" && <SuggestedAnswer s={s} text={props.suggestion} />}
+      {/* key: a new question starts with the card hidden again */}
+      {props.suggestion && (mode === "speak" || mode === "type") && (
+        <SuggestedAnswer
+          key={props.suggestion}
+          s={s}
+          text={props.suggestion}
+          onUse={mode === "type" ? () => props.onTextChange(props.suggestion ?? "") : undefined}
+        />
+      )}
 
       {mode === "speak" &&
         (speakBlocked ? (
@@ -162,6 +174,7 @@ export function AnswerCard(props: {
               />
               <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${Math.min(100, (props.seconds / BAR_MAX) * 100)}%` }} />
             </div>
+            <AnswerGuide s={s} text={live} star={Boolean(props.starGuide)} length={{ value: props.seconds, ...LENGTH_BANDS.speak }} />
           </>
         ))}
 
@@ -174,15 +187,24 @@ export function AnswerCard(props: {
             id={`${ids}-type`}
             value={transcript}
             onChange={(e) => props.onTextChange(e.target.value)}
-            placeholder={props.suggestion ?? s.typePlaceholder}
+            placeholder={s.typePlaceholder}
             maxLength={6000}
             className="min-h-44 bg-background text-[15px] leading-relaxed focus-visible:border-primary"
           />
-          {props.suggestion && !transcript.trim() && (
-            <Button type="button" variant="outline" className="min-h-10 w-fit" onClick={() => props.onTextChange(props.suggestion ?? "")}>
-              {s.useSuggestion}
-            </Button>
-          )}
+          <div className="relative h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <div
+              className="absolute inset-y-0 bg-[var(--iv-step-done)]"
+              style={{
+                left: `${(LENGTH_BANDS.type.min / LENGTH_BANDS.type.barMax) * 100}%`,
+                width: `${((LENGTH_BANDS.type.max - LENGTH_BANDS.type.min) / LENGTH_BANDS.type.barMax) * 100}%`,
+              }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-primary"
+              style={{ width: `${Math.min(100, (countWords(transcript) / LENGTH_BANDS.type.barMax) * 100)}%` }}
+            />
+          </div>
+          <AnswerGuide s={s} text={transcript} star={Boolean(props.starGuide)} length={{ value: countWords(transcript), ...LENGTH_BANDS.type }} />
         </div>
       )}
 
@@ -233,18 +255,10 @@ export function AnswerCard(props: {
               )}
             </div>
           )}
-          <label htmlFor={`${ids}-upload-text`} className="text-sm font-semibold">
-            {s.typeLabel}
-          </label>
-          <p className="-mt-2 text-xs text-muted-foreground">{s.uploadNote}</p>
-          <Textarea
-            id={`${ids}-upload-text`}
-            value={transcript}
-            onChange={(e) => props.onTextChange(e.target.value)}
-            placeholder={props.suggestion ?? s.typePlaceholder}
-            maxLength={6000}
-            className="min-h-28 bg-background text-[15px] leading-relaxed"
-          />
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Info className="size-3.5 shrink-0" aria-hidden="true" />
+            {s.uploadNote}
+          </p>
         </div>
       )}
 

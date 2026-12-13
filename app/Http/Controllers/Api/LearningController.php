@@ -3,32 +3,32 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\LearningResource;
 use App\Models\LearningProgress;
+use App\Models\LearningResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
+/**
+ * Module 5: learning resources (read for everyone signed in) and the user's own learning_progress rows.
+ *
+ * GET /api/learning/resources and GET /api/learning/progress are also read by
+ * resources/js/lib/insights.ts (Dashboard, Readiness, Progress, Profile).
+ */
 class LearningController extends Controller
 {
-    /**
-     * GET /api/learning/resources
-     * Get all learning resources sorted A-Z.
-     */
+    /** GET /api/learning/resources : the whole catalogue, A–Z. */
     public function resources(): JsonResponse
     {
-        $resources = LearningResource::orderBy('title', 'asc')->get();
-
-        return response()->json($resources, 200);
+        return response()->json(
+            LearningResource::orderBy('title')->get()->map(fn (LearningResource $r) => $this->present($r))->values()
+        );
     }
 
-    /**
-     * GET /api/learning/resources/{resource}
-     * Get a single learning resource.
-     */
+    /** GET /api/learning/resources/{resource} : route model binding returns 404 for an unknown id. */
     public function resource(LearningResource $resource): JsonResponse
     {
-        return response()->json($resource, 200);
+        return response()->json($this->present($resource));
     }
 
     /**
@@ -109,5 +109,17 @@ class LearningController extends Controller
             ->delete();
 
         return response()->json(null, 204);
+    }
+
+    private function present(LearningResource $r): array
+    {
+        return [
+            'resource_id' => $r->resource_id,
+            'title' => $r->title,
+            'resource_type' => $r->resource_type,
+            'skill_name' => $r->skill_name,
+            'resource_url' => $r->resource_url,
+            'skill_tags' => $r->skill_tags,
+        ];
     }
 }

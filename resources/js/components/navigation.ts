@@ -9,6 +9,8 @@ export interface NavItem {
   icon: LucideIcon
   /** Match the path exactly (used for Home so it is not active everywhere). */
   end?: boolean
+  /** Path prefix that marks the item active, when it differs from `to`. */
+  match?: string
 }
 
 export const HOME_NAV: NavItem = { to: "/", label: "Home", icon: Home, end: true }
@@ -20,7 +22,8 @@ export const PROGRESS_NAV: NavItem = { to: "/progress", label: "Progress", icon:
 export const MODULE_NAV: NavItem[] = [
   { to: "/profile", label: "Profile", icon: User },
   { to: "/resume", label: "Resume", icon: FileText },
-  { to: "/interview", label: "Interview", icon: MessageSquare },
+  // Opens the session history; the setup page is one click away ("New mock interview").
+  { to: "/interview/history", match: "/interview", label: "Interview", icon: MessageSquare },
   { to: "/assessment", label: "Readiness", icon: Gauge },
   { to: "/learning", label: "Learning", icon: BookOpen },
   // Hidden from the sidebar for now; /progress still works. To show it again, uncomment this line
@@ -74,5 +77,7 @@ export function pageTitle(pathname: string): string {
   return module ? moduleLabel(module.number) : "NextHire"
 }
 
-export const isActivePath = (pathname: string, item: Pick<NavItem, "to" | "end">) =>
-  item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`)
+export const isActivePath = (pathname: string, item: Pick<NavItem, "to" | "end" | "match">) => {
+  const base = item.match ?? item.to
+  return item.end ? pathname === base : pathname === base || pathname.startsWith(`${base}/`)
+}

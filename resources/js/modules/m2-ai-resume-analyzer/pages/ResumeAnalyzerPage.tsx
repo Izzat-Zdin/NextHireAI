@@ -53,21 +53,26 @@ export default function ResumeAnalyzerPage() {
   const canSubmit = !busy && (mode === "upload" ? Boolean(file) : pastedLength >= MIN_TEXT_LENGTH)
 
   const analyse = async () => {
+   
     if (!user) return setError("You are not signed in.")
     setError(null)
     if (mode === "upload" && !file) return setError("Choose a resume file first.")
 
     try {
       setStep("reading")
+     
       const parsed = mode === "upload" && file ? await parseResumeFile(file) : parsePastedText(pasted)
 
       setStep("analysing")
+  
       // Yield a frame so the step indicator updates before the synchronous analysis runs.
       await new Promise((resolve) => window.setTimeout(resolve, 250))
-      const analysis = analyzeResume({ text: parsed.text, targetRole, jobDescription })
+      const analysis = analyzeResume({ text: parsed.text, targetRole, jobDescription });
+    
       const analyzedAt = new Date().toISOString()
 
       setStep("saving")
+    
       const { row, warning } = await uploadAndSave({
         userId: user.id,
         file: mode === "upload" ? file : null,

@@ -78,11 +78,11 @@ const rowClass =
 function NavEntry({ item, pausedCount = 0 }: { item: NavItem; pausedCount?: number }) {
   const location = useLocation()
   const active = isActivePath(location.pathname, item)
-  const showDot = item.to === "/interview" && pausedCount > 0
+  const showDot = item.match === "/interview" && pausedCount > 0
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={item.label} className={rowClass}>
-        <NavLink to={item.to} end={item.end} aria-label={item.label} className="relative">
+        <NavLink to={item.to} end={item.end} match={item.match} aria-label={item.label} className="relative">
           <item.icon aria-hidden="true" />
           <span className="group-data-[collapsible=icon]:sr-only">{item.label}</span>
           {showDot && (

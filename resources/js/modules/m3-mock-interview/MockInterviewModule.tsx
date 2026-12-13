@@ -19,6 +19,9 @@ import {
   createSession,
   pauseSession,
   resumeSession,
+  fetchReviewQuestions,
+  reviewFor,
+  type ReviewQuestion,
   saveAnswer,
   transcribeForFillers,
   type CreatedSession,
@@ -27,6 +30,7 @@ import {
 import { evaluateAnswerLocally } from "./services/evaluation"
 import { analyzeTranscript } from "./services/speechAnalysis"
 import { SKIPPED_ANSWER_TEXT } from "./services/answerStatus"
+import { FOCUS, isFocusSkill } from "./services/focus"
 
 const DEFAULT_CONFIG: SetupConfig = {
   role: "",
@@ -92,6 +96,14 @@ function restoreSession(data: ResumeData) {
     const spoken = saved.answer_method !== "Text"
     const metrics = text ? analyzeTranscript(text, null, spoken ? saved.silence_count : null) : null
     if (metrics && spoken && saved.speaking_rate) metrics.speakingRateWordsPerMinute = Math.round(saved.speaking_rate)
+    const facialMetrics =
+      typeof saved.eye_contact_score === "number"
+        ? {
+            eyeContactPercent: Math.round(saved.eye_contact_score),
+            nervousPercent: Math.round(saved.nervous_percent ?? 0),
+            dominantExpression: saved.dominant_expression ?? "Neutral",
+          }
+        : null
     answers[question.id] = {
       questionId: question.id,
       questionNumber: question.number,
@@ -101,7 +113,7 @@ function restoreSession(data: ResumeData) {
       mediaKind: saved.answer_method === "Video" ? "video" : spoken ? "audio" : null,
       attempts: saved.attempt_no,
       evaluation: text
-        ? evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role, speechMetrics: metrics, isMalay: language === "ms-MY" })
+        ? evaluateAnswerLocally({ question: question.text, answer: text, type: question.type, role, speechMetrics: metrics, facialMetrics, isMalay: language === "ms-MY" })
         : null,
     }
   }
@@ -148,6 +160,10 @@ export function MockInterviewModule() {
   const savedIds = useRef<Set<string>>(new Set())
   const [searchParams] = useSearchParams()
   const continueId = searchParams.get("continue")
+  const focusParam = searchParams.get("focus")
+  const focusFrom = Number(searchParams.get("from"))
+  const [lastLoaded, setLastLoaded] = useState(false)
+  const [review, setReview] = useState<ReviewQuestion[]>([])
   const fillerTranscription = Boolean((usePage().props as { features?: { fillerTranscription?: boolean } }).features?.fillerTranscription)
 
   const userId = profile?.user_id
@@ -158,6 +174,10 @@ export function MockInterviewModule() {
     let cancelled = false
     fetchSessions(userId, 1)
       .then(([latest]) => !cancelled && setLastSession(latest ?? null))
+      .catch(() => {})
+      .finally(() => !cancelled && setLastLoaded(true))
+    fetchReviewQuestions()
+      .then((list) => !cancelled && setReview(list))
       .catch(() => {})
     fetchResumes(userId, 1)
       .then(([latest]) => {
@@ -204,6 +224,42 @@ export function MockInterviewModule() {
     // session again. continuedFor stops it from reopening after the session is finished or left.
   }, [continueId])
 
+  // "Practise my weak spot" from the history page: a 3-question session set up for that skill,
+  // in the role and language of the latest session. Applied once; every choice can still be changed.
+  const focusedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!isFocusSkill(focusParam) || continueId || focusedFor.current === focusParam) return
+    focusedFor.current = focusParam
+    const info = FOCUS[focusParam]
+    setConfig({
+      ...DEFAULT_CONFIG,
+      type: info.type ?? DEFAULT_CONFIG.type,
+      persona: info.persona,
+      difficulty: "Medium",
+      questionCount: 3,
+      focus: focusParam,
+      focusBaseline: Number.isFinite(focusFrom) && focusFrom > 0 ? Math.min(10, focusFrom) : null,
+    })
+  }, [focusParam, focusFrom, continueId])
+
+  // Once the latest session is known, use its role and language (and its type when the focus keeps it).
+  const focusRoleFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!isFocusSkill(focusParam) || !lastLoaded || !lastSession || focusRoleFor.current === focusParam) return
+    focusRoleFor.current = focusParam
+    const info = FOCUS[focusParam]
+    setConfig((current) =>
+      current.focus !== focusParam
+        ? current
+        : {
+            ...current,
+            role: current.role || (lastSession.role !== "General" ? lastSession.role : ""),
+            language: lastSession.language === "Malay" ? "ms-MY" : "en-MY",
+            type: info.type ?? DB_TYPE_TO_UI[lastSession.interview_type] ?? current.type,
+          },
+    )
+  }, [focusParam, lastLoaded, lastSession])
+
   const repeatLastSetup = () => {
     if (!lastSession) return
     const local = readLocalSetup()
@@ -235,6 +291,18 @@ export function MockInterviewModule() {
       resume: config.source === "resume" ? resume : null,
       jobAdText: config.source === "jobAd" ? config.jobAdText : "",
     })
+    // Questions to review replace the last bank questions, so the session keeps its length.
+    const fits = new Set(reviewFor(review, config.type, config.language).map((q) => q.question_text))
+    const reviewTexts = (config.reviewQuestions ?? []).filter((text) => fits.has(text)).slice(0, 2)
+    if (reviewTexts.length) {
+      const taken = new Set(reviewTexts.map((t) => t.trim().toLowerCase()))
+      const kept = sessionQuestions.filter((q) => !taken.has(q.text.trim().toLowerCase())).slice(0, Math.max(0, sessionQuestions.length - reviewTexts.length))
+      const merged = [
+        ...kept,
+        ...reviewTexts.map((text) => ({ ...sessionQuestions[0], text, difficulty: "Medium" as const, source: "bank" as const })),
+      ]
+      sessionQuestions.splice(0, sessionQuestions.length, ...merged.map((q, i) => ({ ...q, id: `q_${i + 1}`, number: i + 1 })))
+    }
     try {
       sessionRef.current = await createSession(profile.user_id, config, sessionQuestions)
       savedIds.current = new Set()
@@ -362,6 +430,7 @@ export function MockInterviewModule() {
         onStart={handleStart}
         loading={loading}
         resume={resume}
+        review={reviewFor(review, config.type, config.language)}
         canRepeat={Boolean(lastSession)}
         onRepeat={repeatLastSetup}
       />

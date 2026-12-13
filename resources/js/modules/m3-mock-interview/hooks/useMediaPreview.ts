@@ -111,5 +111,8 @@ export function useMediaPreview() {
     [stopCamera, stopMic],
   )
 
-  return { setVideoElement, cameraOn, setCameraOn, cameraProblem, micOn, micLevel, micProblem, startMic, stopMic }
+  /** The self-view <video> element currently on screen, for face tracking. */
+  const getVideoElement = useCallback(() => videoRef.current, [])
+
+  return { setVideoElement, getVideoElement, cameraOn, setCameraOn, cameraProblem, micOn, micLevel, micProblem, startMic, stopMic }
 }

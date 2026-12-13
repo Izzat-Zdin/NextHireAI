@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Link, useLocation } from "@/lib/router"
 import { BookOpen, ChevronRight, FileText, KeyRound, Mail, MessageSquareText, Pencil, Save, X, type LucideIcon } from "lucide-react"
-import { Avatar } from "@/components/AppShell"
 import { buttonVariants } from "@/components/shadcn/button"
 import { Separator } from "@/components/shadcn/separator"
 import { Alert, Badge, Button, Card, Field, PageIntro, Spinner, useFlash } from "@/components/ui"
@@ -9,6 +8,7 @@ import { errorMessage, formatDate } from "@/lib/format"
 import { fetchLearningProgress, fetchResumes, fetchSessions } from "@/lib/insights"
 import { cn } from "@/lib/utils"
 import { PasswordField } from "../components/AuthLayout"
+import { ProfilePhotoEditor } from "../components/ProfilePhotoEditor"
 import { useAuth } from "../context/AuthContext"
 import { authService } from "../services/authService"
 import { profileService } from "../services/profileService"
@@ -89,7 +89,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 }
 
 export default function ProfilePage() {
-  const { profile, setProfile, user } = useAuth()
+  const { profile, setProfile, user, refreshProfile } = useAuth()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(profile?.full_name ?? "")
   const [saving, setSaving] = useState(false)
@@ -98,6 +98,7 @@ export default function ProfilePage() {
   const [pw, setPw] = useState({ next: "", confirm: "" })
   const [pwSaving, setPwSaving] = useState(false)
   const [pwError, setPwError] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const [activity, setActivity] = useState<ActivityCounts | null>(null)
   const [activityError, setActivityError] = useState(false)
   const userId = profile?.user_id
@@ -130,7 +131,7 @@ export default function ProfilePage() {
 
   const provider = user?.app_metadata?.provider
   const isGoogle = provider === "google"
-  // The ERD users table has no avatar column; Google supplies one through Auth metadata.
+  // Uploaded photo, or the Google photo for Google sign-ins (users.avatar_url).
   const avatarUrl = (user?.user_metadata?.avatar_url as string | undefined) ?? null
   const displayName = profile.full_name || profile.email
 
@@ -186,10 +187,25 @@ export default function ProfilePage() {
         description="Manage your name, sign-in details and password. Your resume, interview and learning activity is summarised here too."
       />
       {flash && <Alert tone="success" onClose={() => setFlash(null)}>{flash}</Alert>}
+      {photoError && <Alert tone="error" onClose={() => setPhotoError(null)}>{photoError}</Alert>}
 
       <Card className="mb-6">
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-          <Avatar name={displayName} url={avatarUrl} large />
+          <ProfilePhotoEditor
+            name={displayName}
+            url={avatarUrl}
+            onError={(message) => {
+              setFlash(null)
+              setPhotoError(message)
+            }}
+            onSaved={(updated, message) => {
+              setPhotoError(null)
+              setProfile(updated)
+              setFlash(message)
+              // The sidebar avatar reads the shared auth props, so reload them.
+              void refreshProfile()
+            }}
+          />
           <div className="min-w-0 flex-1">
             <h2 className="font-heading text-lg font-semibold leading-tight tracking-tight break-words sm:text-xl">
               {profile.full_name || "Unnamed user"}

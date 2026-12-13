@@ -8,6 +8,7 @@ import type { InterviewSessionSummary, InterviewTypeDb, SessionStatus } from "@/
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { deleteSession } from "../services/interviewService"
 import { INTERVIEW_TYPE_LABEL, SESSION_STATUS_BADGE } from "../labels"
+import { SkillTrend } from "../components/SkillTrend"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
 import { cn } from "@/lib/utils"
@@ -21,12 +22,24 @@ export default function InterviewHistoryPage() {
   const [filter, setFilter] = useState<"completed" | "all">("completed")
   const [confirmDelete, setConfirmDelete] = useState<InterviewSessionSummary | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [redirecting, setRedirecting] = useState(false)
+  const [showAllUnfinished, setShowAllUnfinished] = useState(false)
 
   useEffect(() => {
     if (!profile) return
     fetchSessions(profile.user_id)
-      .then(setSessions)
+      .then((list) => {
+        // First-time users have nothing to review yet, so send them straight to the setup page.
+        // Only on first load: deleting the last session later keeps the user here.
+        if (list.length === 0) {
+          setRedirecting(true)
+          navigate("/interview", { replace: true })
+          return
+        }
+        setSessions(list)
+      })
       .catch((err) => setError(errorMessage(err)))
+    // navigate is a new function each render; the fetch should run once per user.
   }, [profile])
 
   const done = useMemo(() => completedSessions(sessions ?? []), [sessions])
@@ -49,7 +62,7 @@ export default function InterviewHistoryPage() {
     }
   }
 
-  if (!sessions && !error) return <LoadingState label="Loading interview history…" />
+  if (redirecting || (!sessions && !error)) return <LoadingState label="Loading interview history…" />
 
   const scoreBadge = (session: InterviewSessionSummary) =>
     session.average_score !== null ? (
@@ -67,6 +80,7 @@ export default function InterviewHistoryPage() {
         <Play size={14} /> Continue
       </Button>
     ) : null
+  const unfinished = (sessions ?? []).filter(canContinue)
 
   const deleteButton = (session: InterviewSessionSummary) => (
     <Button
@@ -94,6 +108,38 @@ export default function InterviewHistoryPage() {
       />
       {error && <Alert tone="error">{error}</Alert>}
 
+      {unfinished.length > 0 && (
+        <Card title={unfinished.length === 1 ? "Pick up where you left off" : `${unfinished.length} unfinished sessions`} className="mb-6">
+          <ul className="-my-1 flex flex-col divide-y">
+            {(showAllUnfinished ? unfinished : unfinished.slice(0, 3)).map((session) => (
+              <li key={session.session_id} className="flex flex-wrap items-center gap-3 py-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{session.role}</strong>
+                    <Badge tone={SESSION_STATUS_BADGE[session.status].tone}>{SESSION_STATUS_BADGE[session.status].label}</Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {INTERVIEW_TYPE_LABEL[session.interview_type]} · {session.answered_count} of {session.question_count} answered · {formatDateTime(session.created_at)}
+                  </p>
+                </div>
+                <Button size="sm" onClick={() => navigate(`/interview?continue=${session.session_id}`)}>
+                  <Play size={14} /> Resume
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {unfinished.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAllUnfinished((v) => !v)}
+              className="mt-2 self-start text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {showAllUnfinished ? "Show fewer" : `Show all ${unfinished.length}`}
+            </button>
+          )}
+        </Card>
+      )}
+
       <div className="mb-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={Mic} label="Sessions finished" value={String(finished.length)} meta={`${done.length} scored · ${(sessions ?? []).length} started`} />
         <StatCard icon={TrendingUp} label="Average score" value={done.length ? `${average(done.map((s) => Number(s.average_score)))}/100` : "—"} meta="Across completed sessions" tone="violet" />
@@ -105,6 +151,8 @@ export default function InterviewHistoryPage() {
         <Card title="Score trend (last 10 sessions)">
           <TrendChart values={chronological.map((s) => Number(s.average_score))} labels={chronological.map((s) => formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short" }))} />
         </Card>
+
+        <SkillTrend refreshKey={finished.length} />
 
         <Card
           title="Sessions"

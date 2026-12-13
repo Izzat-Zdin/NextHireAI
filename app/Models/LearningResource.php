@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
+use App\Casts\PgTextArray;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** public.learning_resources: admin-curated catalogue (resource_type Course | Tutorial | Project | Cert | Article | Video | Practice). */
 class LearningResource extends Model
 {
     use HasUuids;
@@ -20,12 +21,27 @@ class LearningResource extends Model
 
     public $timestamps = false;
 
-    // TODO (Wani): benarkan mass assignment (asal: protected $guarded = [];
-    //   atau senaraikan $fillable = ['title', 'resource_type', 'skill_name', 'resource_url', 'skill_tags']).
+    protected $fillable = [
+        'title',
+        'resource_type',
+        'skill_name',
+        'resource_url',
+        'skill_tags',
+    ];
 
-    // TODO (Wani): casts — skill_tags ialah text[] Postgres, mesti jadi array PHP/JSON:
-    //   protected function casts(): array { return ['skill_tags' => \App\Casts\PgTextArray::class]; }
+    protected function casts(): array
+    {
+        return [
+            'skill_tags' => PgTextArray::class,
+        ];
+    }
 
-    // TODO (Wani): relation progress(): HasMany ke LearningProgress
-    //   (foreign key 'resource_id', local key 'resource_id').
+    public function progress(): HasMany
+    {
+        return $this->hasMany(
+            LearningProgress::class,
+            'resource_id',
+            'resource_id'
+        );
+    }
 }
