@@ -94,28 +94,37 @@ export function ExitDialog({
           <DialogTitle>{s.exitTitle}</DialogTitle>
           <DialogDescription>{answered > 0 ? s.exitAnswered(answered, total) : s.exitNone}</DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>
-            {s.keepGoing}
-          </Button>
-          <Button
-            type="button"
-            variant={answered > 0 ? "outline" : "destructive"}
-            className={cn("min-h-11", answered > 0 && "border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive")}
-            onClick={onDiscard}
-          >
-            {s.discard}
-          </Button>
+        {/* Fits the narrow dialog: main action on top, then save / keep going, discard last as the quiet way out. */}
+        <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {answered > 0 && (
+            <Button type="button" className="min-h-11 sm:col-span-2" onClick={onFinish}>
+              {s.finishNow}
+            </Button>
+          )}
           {answered > 0 && onSaveLater && (
             <Button type="button" variant="outline" className="min-h-11" onClick={onSaveLater}>
               {s.saveLater}
             </Button>
           )}
-          {answered > 0 && (
-            <Button type="button" className="min-h-11" onClick={onFinish}>
-              {s.finishNow}
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="outline"
+            className={cn("min-h-11", answered > 0 && !onSaveLater && "sm:col-span-2")}
+            onClick={() => onOpenChange(false)}
+          >
+            {s.keepGoing}
+          </Button>
+          <Button
+            type="button"
+            variant={answered > 0 ? "ghost" : "destructive"}
+            className={cn(
+              "min-h-11",
+              answered > 0 && "text-destructive hover:bg-destructive/10 hover:text-destructive sm:col-span-2",
+            )}
+            onClick={onDiscard}
+          >
+            {s.discard}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
