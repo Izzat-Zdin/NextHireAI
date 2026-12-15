@@ -1,4 +1,5 @@
 import type { InterviewType, Language } from "../types"
+import { LEGACY_QUESTIONS } from "./legacyQuestions"
 
 /*
  * Suggested spoken answers for the test/demo account ("Ali Test").
@@ -1030,6 +1031,36 @@ function buildLookup(maps: AnswerMap[]): Map<string, string> {
 
 const EXACT_ANSWERS = buildLookup([ANSWERS_EN, ANSWERS_MS, FOLLOW_UPS_EN, FOLLOW_UPS_MS])
 
+// Old wording of each bank question points at the same answer as its current wording.
+for (const [oldText, newText] of Object.entries(LEGACY_QUESTIONS)) {
+  const answer = EXACT_ANSWERS.get(normalise(newText))
+  if (answer && !EXACT_ANSWERS.has(normalise(oldText))) EXACT_ANSWERS.set(normalise(oldText), answer)
+}
+
+/** Keys without trailing punctuation, longest first, for questions saved with older or longer wording. */
+const stripEnd = (text: string): string => text.replace(/[\s.,;:!?]+$/, "")
+const PREFIX_KEYS = [...EXACT_ANSWERS.keys()]
+  .map((key) => ({ stem: stripEnd(key), key }))
+  .filter(({ stem }) => stem.length >= 25)
+  .sort((a, b) => b.stem.length - a.stem.length)
+
+const firstSentence = (text: string): string => stripEnd(text.split(/(?<=[.?!])\s/)[0] ?? text)
+
+/** Matches a question whose saved wording differs from the bank, e.g. an old session's longer version. */
+function closestBankAnswer(text: string): string | null {
+  const q = normalise(text)
+  const stem = stripEnd(q)
+  // The saved question starts with a bank question (old wording added a clause at the end), or the reverse.
+  for (const { stem: keyStem, key } of PREFIX_KEYS) {
+    if (stem.startsWith(keyStem) || (stem.length >= 25 && keyStem.startsWith(stem))) return EXACT_ANSWERS.get(key) ?? null
+  }
+  // Same opening sentence, used only when exactly one bank question has it.
+  const opening = firstSentence(q)
+  if (opening.length < 25) return null
+  const hits = PREFIX_KEYS.filter(({ key }) => firstSentence(key) === opening)
+  return hits.length === 1 ? (EXACT_ANSWERS.get(hits[0].key) ?? null) : null
+}
+
 const INTERVIEW_TYPES: readonly InterviewType[] = ["hr", "behavioral", "technical"]
 
 /** Cleans a value pulled from a template question: trims spaces, quotes and trailing punctuation. */
@@ -1073,6 +1104,10 @@ export function getSuggestedAnswer(input: {
   // 1 and 2. Bank question or exact follow-up wording.
   const exact = EXACT_ANSWERS.get(normalise(text))
   if (exact) return exact
+
+  // 1b. Same bank question saved with older or slightly different wording.
+  const close = closestBankAnswer(text)
+  if (close) return close
 
   const isMalay = input.language === "ms-MY" || /\banda\b/i.test(text)
 
