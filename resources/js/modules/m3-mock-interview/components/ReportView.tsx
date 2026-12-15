@@ -1,5 +1,5 @@
 import React from "react"
-import { ArrowLeft, ChevronRight, Download, FileText, Minus, Plus, RotateCcw, Target } from "lucide-react"
+import { ArrowLeft, ChevronRight, Download, FileText, History, House, Minus, Plus, Target } from "lucide-react"
 import type { AnswerRecord, SetupConfig } from "../types"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { isSkippedAnswer } from "../services/answerStatus"
@@ -12,6 +12,7 @@ import { FlowBar, PageHeading, formatClock, improvementPoints, scoreBarClass, sc
 import { Button } from "@/components/shadcn/button"
 import { moduleLabel } from "@/components/navigation"
 import { cn } from "@/lib/utils"
+import { Link } from "@/lib/router"
 
 interface ReportViewProps {
   config: SetupConfig
@@ -105,8 +106,16 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5" lang={config.language === "ms-MY" ? "ms" : "en"}>
       <PageHeading eyebrow={moduleLabel(3)} title={r.title} subtitle={`${role} · ${s.typeName[config.type]} · ${personaInfo(config.persona).name} · ${date}`}>
-        <Button type="button" className="min-h-10 font-semibold" onClick={() => window.print()}>
+        <Button asChild variant="outline" className="min-h-10">
+          <Link to="/interview/history">
+            <History aria-hidden="true" /> {r.history}
+          </Link>
+        </Button>
+        <Button type="button" variant="outline" className="min-h-10" onClick={() => window.print()}>
           <Download aria-hidden="true" /> {r.downloadPdf}
+        </Button>
+        <Button type="button" className="min-h-10 font-semibold" onClick={onPracticeAgain}>
+          <Plus aria-hidden="true" /> {r.newInterview}
         </Button>
       </PageHeading>
 
@@ -260,13 +269,20 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
         })}
       </section>
 
-      <div className="no-print flex gap-2 [&>*]:max-sm:flex-1 sm:justify-between">
+      <div className="no-print flex flex-wrap gap-2 max-sm:[&>*]:flex-1 sm:justify-between">
         <Button type="button" variant="outline" className="min-h-11" onClick={onBackToFeedback}>
           <ArrowLeft aria-hidden="true" /> {r.backToFeedback}
         </Button>
-        <Button type="button" variant="outline" className="min-h-11" onClick={onPracticeAgain}>
-          <RotateCcw aria-hidden="true" /> {r.practiceAgain}
-        </Button>
+        <div className="flex gap-2 max-sm:w-full [&>*]:max-sm:flex-1">
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/">
+              <House aria-hidden="true" /> {r.home}
+            </Link>
+          </Button>
+          <Button type="button" className="min-h-11" onClick={onPracticeAgain}>
+            <Plus aria-hidden="true" /> {r.newInterview}
+          </Button>
+        </div>
       </div>
     </div>
   )
