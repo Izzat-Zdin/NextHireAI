@@ -164,7 +164,9 @@ export function MockInterviewModule() {
   const focusFrom = Number(searchParams.get("from"))
   const [lastLoaded, setLastLoaded] = useState(false)
   const [review, setReview] = useState<ReviewQuestion[]>([])
-  const fillerTranscription = Boolean((usePage().props as { features?: { fillerTranscription?: boolean } }).features?.fillerTranscription)
+  const features = (usePage().props as { features?: { fillerTranscription?: boolean; liveTranscription?: boolean } }).features
+  const fillerTranscription = Boolean(features?.fillerTranscription)
+  const liveTranscription = Boolean(features?.liveTranscription)
 
   const userId = profile?.user_id
   // The demo accounts (Ali Test, Admin Test) get a suggested answer for every question (see SuggestedAnswer).
@@ -378,6 +380,7 @@ export function MockInterviewModule() {
         onAnswerSubmitted={handleAnswerSubmitted}
         onSaveForLater={() => void handleSaveForLater()}
         transcribeFillers={fillerTranscription ? (audio) => transcribeForFillers(audio, config.language) : undefined}
+        liveTranscription={liveTranscription}
       />
     )
   }

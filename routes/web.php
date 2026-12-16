@@ -84,6 +84,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/interview/sessions/{session}', [InterviewSessionController::class, 'show']);
         Route::post('/interview/sessions/{session}/answers', [InterviewSessionController::class, 'saveAnswer'])->middleware('throttle:120,1');
         Route::post('/interview/transcribe', [InterviewTranscriptionController::class, 'store'])->middleware('throttle:60,1');
+        Route::post('/interview/transcribe/token', [InterviewTranscriptionController::class, 'token'])->middleware('throttle:30,1');
         Route::post('/interview/sessions/{session}/resume', [InterviewSessionController::class, 'resume']);
         Route::post('/interview/sessions/{session}/finish', [InterviewSessionController::class, 'finish']);
         Route::post('/interview/sessions/{session}/cancel', [InterviewSessionController::class, 'cancel']);

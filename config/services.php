@@ -33,6 +33,10 @@ return [
     'deepgram' => [
         'key' => env('DEEPGRAM_API_KEY'),
         'model' => env('DEEPGRAM_MODEL', 'nova-2'),
+        // Live transcript in the interview room, streamed from the browser straight to Deepgram with a
+        // short-lived token. Needs a key with the Member role. Falls back to the browser's own recogniser.
+        'live' => env('DEEPGRAM_LIVE', true),
+        'live_model' => env('DEEPGRAM_LIVE_MODEL', 'nova-2'),
     ],
 
     'google' => [

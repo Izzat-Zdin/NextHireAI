@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Log;
  * browser's own speech recognition leaves out, and to turn an uploaded audio/video answer into text.
  * The audio is not stored.
  *
+ * POST /api/interview/transcribe/token : a 30-second Deepgram token so the browser can stream the answer
+ * live to Deepgram (the real key never leaves the server). The open stream keeps working after it expires.
+ *
  * Off unless DEEPGRAM_API_KEY is set (the room then never calls it).
  */
 class InterviewTranscriptionController extends Controller
@@ -47,6 +50,26 @@ class InterviewTranscriptionController extends Controller
 
         return response()->json([
             'transcript' => (string) $response->json('results.channels.0.alternatives.0.transcript', ''),
+        ]);
+    }
+
+    public function token(): JsonResponse
+    {
+        $key = config('services.deepgram.key');
+        abort_unless(filled($key) && config('services.deepgram.live'), 503, 'Live transcription is not configured.');
+
+        $response = Http::withHeaders(['Authorization' => 'Token '.$key])
+            ->timeout(10)
+            ->post('https://api.deepgram.com/v1/auth/grant', ['ttl_seconds' => 30]);
+
+        if (! $response->successful() || ! filled($response->json('access_token'))) {
+            Log::warning('Deepgram token grant failed', ['status' => $response->status(), 'body' => mb_substr($response->body(), 0, 300)]);
+            abort(502, 'The live transcription service did not respond.');
+        }
+
+        return response()->json([
+            'token' => (string) $response->json('access_token'),
+            'model' => (string) config('services.deepgram.live_model', 'nova-2'),
         ]);
     }
 }

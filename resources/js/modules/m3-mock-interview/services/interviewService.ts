@@ -190,3 +190,8 @@ export async function transcribeForFillers(audio: Blob, language: Language): Pro
   const result = await api.postForm<{ transcript: string }>("/api/interview/transcribe", form)
   return result.transcript ?? ""
 }
+
+/** A 30-second token for streaming one spoken answer live to Deepgram, plus the model to use. */
+export async function getLiveTranscriptionToken(): Promise<{ token: string; model: string }> {
+  return api.post<{ token: string; model: string }>("/api/interview/transcribe/token")
+}

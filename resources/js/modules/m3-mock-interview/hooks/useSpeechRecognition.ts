@@ -7,7 +7,7 @@ type RecognitionError = "not-allowed" | "network" | "other" | null
 const getRecognitionClass = (): any =>
   typeof window === "undefined" ? null : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null
 
-const waitUntilSilent = () =>
+export const waitUntilSilent = () =>
   new Promise<void>((resolve) => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined
     if (!synth || (!synth.speaking && !synth.pending)) return resolve()
