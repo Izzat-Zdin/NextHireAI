@@ -59,7 +59,7 @@ function resolveRole(role: string): RoleChip | null {
 interface BankQuestion {
   d: Difficulty
   t: string
-  /** Natural opening question; placed first when selected. */
+  /** Opening question: always the first question of an HR interview. */
   opener?: boolean
 }
 
@@ -78,7 +78,7 @@ const OPEN = (t: string): BankQuestion => ({ d: "Easy", t, opener: true })
 const BANK_EN: LanguageBank = {
   hr: {
     general: [
-      OPEN("Tell me a bit about yourself and why you applied for this role."),
+      OPEN("Tell me about yourself."),
       E("What would you say is your biggest strength, and what's one thing you're working to improve?"),
       E("Why do you want to join our company in particular?"),
       E("What do you like to do in your free time, and what has it taught you?"),
@@ -290,7 +290,7 @@ const BANK_EN: LanguageBank = {
 const BANK_MS: LanguageBank = {
   hr: {
     general: [
-      OPEN("Boleh ceritakan sedikit tentang diri anda, dan kenapa anda berminat dengan jawatan ini?"),
+      OPEN("Ceritakan tentang diri anda."),
       E("Apa kekuatan utama anda, dan apa satu perkara yang sedang anda cuba perbaiki?"),
       E("Kenapa anda memilih untuk memohon di syarikat kami?"),
       E("Apa yang anda suka buat pada masa lapang, dan apa yang anda belajar daripadanya?"),
@@ -845,7 +845,12 @@ export function getQuestionsForSession(req: QuestionRequest): QuestionItem[] {
     return true
   }
 
-  // 1. Template questions (resume / job ad) go first, at most 2.
+  // 0. An HR interview always opens with "Tell me about yourself".
+  const fixed: Picked[] = []
+  const opener = req.type === "hr" ? bank.general.find((q) => q.opener) : undefined
+  if (opener && count > 0) add(fixed, { text: opener.t, difficulty: opener.d, source: "bank" })
+
+  // 1. Template questions (resume / job ad) go next, at most 2.
   const templates: Picked[] = []
   let templateTexts: string[] = []
   if (req.source === "resume" && req.resume) {
@@ -855,12 +860,12 @@ export function getQuestionsForSession(req: QuestionRequest): QuestionItem[] {
   }
   const templateSource: Picked["source"] = req.source === "jobAd" ? "jobAd" : "resume"
   for (const text of templateTexts.slice(0, 2)) {
-    if (templates.length >= count) break
+    if (fixed.length + templates.length >= count) break
     add(templates, { text, difficulty: req.difficulty, source: templateSource })
   }
 
   // 2. Bank questions: role-specific first (most of the session), then general.
-  const remaining = count - templates.length
+  const remaining = count - fixed.length - templates.length
   const picks: Picked[] = []
   const toPicked = (q: BankQuestion): Picked => ({ text: q.t, difficulty: q.d, source: "bank", opener: q.opener })
 
@@ -896,7 +901,7 @@ export function getQuestionsForSession(req: QuestionRequest): QuestionItem[] {
     return DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty]
   })
 
-  return [...templates, ...ordered].slice(0, count).map((p, i) => ({
+  return [...fixed, ...templates, ...ordered].slice(0, count).map((p, i) => ({
     id: `q_${i + 1}`,
     number: i + 1,
     text: p.text,

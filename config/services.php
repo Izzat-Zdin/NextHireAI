@@ -37,6 +37,8 @@ return [
         // short-lived token. Needs a key with the Member role. Falls back to the browser's own recogniser.
         'live' => env('DEEPGRAM_LIVE', true),
         'live_model' => env('DEEPGRAM_LIVE_MODEL', 'nova-2'),
+        // Interviewer voice: Aura-2 for English, Flux (Indonesian voices) for Malay. Browser voice if off or failing.
+        'voice' => env('DEEPGRAM_VOICE', true),
     ],
 
     'google' => [

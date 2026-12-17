@@ -211,6 +211,12 @@ export function InterviewRoom({
     [speech, recorder, voice, startRecording],
   )
 
+  // Prepare the interviewer's audio for this and the coming questions, so each plays without a wait.
+  const { prepare } = voice
+  useEffect(() => {
+    prepare(questions.slice(index).map((q) => q.text))
+  }, [prepare, questions, index])
+
   const askedFor = useRef<number | null>(null)
   useEffect(() => {
     if (askedFor.current === index) return
