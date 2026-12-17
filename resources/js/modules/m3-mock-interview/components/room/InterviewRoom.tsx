@@ -9,7 +9,7 @@ import { FOCUS } from "../../services/focus"
 import { evaluateAnswerLocally } from "../../services/evaluation"
 import { SKIPPED_ANSWER_TEXT } from "../../services/answerStatus"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
-import { useSpeechRecognition } from "../../hooks/useSpeechRecognition"
+import { useLiveSpeech } from "../../hooks/useLiveSpeech"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useAnswerRecorder } from "../../hooks/useAnswerRecorder"
 import { useFaceTracking } from "../../hooks/useFaceTracking"
@@ -66,6 +66,8 @@ interface InterviewRoomProps {
   onSaveForLater?: () => void
   /** Returns a filler-aware transcript of a spoken answer's audio, when that service is configured. */
   transcribeFillers?: (audio: Blob) => Promise<string>
+  /** Stream spoken answers live to Deepgram (falls back to the browser recogniser). */
+  liveTranscription?: boolean
 }
 
 /**
@@ -86,6 +88,7 @@ export function InterviewRoom({
   onAnswerSubmitted,
   onSaveForLater,
   transcribeFillers,
+  liveTranscription = false,
 }: InterviewRoomProps) {
   const s = getInterviewStrings(config.language)
   const isMalay = config.language === "ms-MY"
@@ -96,9 +99,10 @@ export function InterviewRoom({
   useImmersiveNav()
 
   const voice = useInterviewerVoice(config.persona, config.language)
-  const speech = useSpeechRecognition(config.language)
+  const speech = useLiveSpeech(config.language, liveTranscription)
   const media = useMediaPreview()
-  const recorder = useAnswerRecorder(Boolean(transcribeFillers))
+  // Deepgram streaming already keeps "um"/"uh", so the extra recording is only needed for the browser recogniser.
+  const recorder = useAnswerRecorder(Boolean(transcribeFillers) && speech.engine !== "deepgram")
 
   const [index, setIndex] = useState(Math.min(Math.max(0, initialIndex), questions.length - 1))
   const [asking, setAsking] = useState(true)
@@ -318,7 +322,7 @@ export function InterviewRoom({
     let metrics = analyzeTranscript(text, spoken ? Math.max(seconds, 1) : null, spoken ? speech.longPauses : null)
     if (spoken) metrics = addHeardFillers(metrics, heard, text)
     // Optional: count "um"/"uh" sounds the browser transcript left out. Any failure keeps the browser count.
-    if (audio && transcribeFillers) {
+    if (audio && transcribeFillers && speech.engine !== "deepgram") {
       setScoring(true)
       try {
         metrics = mergeVocalFillers(metrics, text, await transcribeFillers(audio), heard)

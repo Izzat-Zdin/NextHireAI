@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             'testAccounts' => $this->testAccounts(),
             'features' => [
                 'fillerTranscription' => filled(config('services.deepgram.key')),
+                'liveTranscription' => filled(config('services.deepgram.key')) && (bool) config('services.deepgram.live'),
             ],
         ];
     }
