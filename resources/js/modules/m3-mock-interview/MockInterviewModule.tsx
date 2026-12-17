@@ -3,6 +3,7 @@ import { usePage } from "@inertiajs/react"
 import { useNavigate, useSearchParams } from "@/lib/router"
 import { Alert } from "@/components/ui"
 import { errorMessage } from "@/lib/format"
+import { ApiError } from "@/lib/api"
 import { fetchResumes, fetchSessions } from "@/lib/insights"
 import type { InterviewSessionSummary } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
@@ -150,6 +151,7 @@ export function MockInterviewModule() {
   const [feedbackIndex, setFeedbackIndex] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [saveWarning, setSaveWarning] = useState<string | null>(null)
   const [resume, setResume] = useState<ResumeContext | null | undefined>(undefined)
   const [lastSession, setLastSession] = useState<InterviewSessionSummary | null>(null)
@@ -201,6 +203,14 @@ export function MockInterviewModule() {
     }
   }, [userId])
 
+  /** Drops ?continue= from the address bar once that session is over, so a reload does not try to reopen it. */
+  const clearContinueParam = () => {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has("continue")) return
+    url.searchParams.delete("continue")
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash)
+  }
+
   // "Continue" from the history page: reopen the saved session at its first unanswered question.
   const continuedFor = useRef<string | null>(null)
   useEffect(() => {
@@ -220,10 +230,19 @@ export function MockInterviewModule() {
         setStartWithCamera(false)
         setPhase("room")
       })
-      .catch((err) => setError(`Could not continue the session: ${errorMessage(err)}`))
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 409) {
+          // Already finished or discarded (e.g. the page was reloaded or opened from an old tab): not an error.
+          clearContinueParam()
+          setNotice("That session is already finished or discarded, so it can't be continued. You can start a new interview below.")
+        } else {
+          setError(`Could not continue the session: ${errorMessage(err)}`)
+        }
+      })
       .finally(() => setLoading(false))
     // The ?continue= parameter stays in the address bar on purpose: reloading the page continues the same
-    // session again. continuedFor stops it from reopening after the session is finished or left.
+    // session again. continuedFor stops it from reopening after the session is finished or left, and the
+    // parameter is dropped then (clearContinueParam).
   }, [continueId])
 
   // "Practise my weak spot" from the history page: a 3-question session set up for that skill,
@@ -326,6 +345,7 @@ export function MockInterviewModule() {
     setOverallScore(finalScore)
     setSessionSeconds(seconds)
     setFeedbackIndex(0)
+    clearContinueParam()
     if (profile && sessionRef.current) {
       try {
         await completeSession({ created: sessionRef.current, answers: completed, savedIds: savedIds.current })
@@ -340,6 +360,7 @@ export function MockInterviewModule() {
   const handleExit = () => {
     if (sessionRef.current) void cancelSession(sessionRef.current.sessionId)
     sessionRef.current = null
+    clearContinueParam()
     setPhase("setup")
   }
 
@@ -427,6 +448,7 @@ export function MockInterviewModule() {
   return (
     <>
       {error && <Alert tone="error" onClose={() => setError(null)}>{error}</Alert>}
+      {notice && <Alert tone="info" onClose={() => setNotice(null)}>{notice}</Alert>}
       <SetupPage
         config={config}
         onChange={setConfig}
