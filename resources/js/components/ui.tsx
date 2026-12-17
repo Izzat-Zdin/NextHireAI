@@ -3,7 +3,7 @@
 // only the look follows the shadcn neutral theme (light + dark).
 import type { CSSProperties, ReactNode } from "react"
 import { useEffect, useId, useState } from "react"
-import { AlertCircle, CheckCircle2, Loader2, X, type LucideIcon } from "lucide-react"
+import { AlertCircle, CheckCircle2, Info, Loader2, X, type LucideIcon } from "lucide-react"
 import { Badge as UiBadge } from "@/components/shadcn/badge"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Card as UiCard } from "@/components/shadcn/card"
@@ -366,7 +366,7 @@ export function EmptyState({
   )
 }
 
-export function Alert({ tone, children, onClose }: { tone: "success" | "error"; children: ReactNode; onClose?: () => void }) {
+export function Alert({ tone, children, onClose }: { tone: "success" | "error" | "info"; children: ReactNode; onClose?: () => void }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
@@ -374,10 +374,18 @@ export function Alert({ tone, children, onClose }: { tone: "success" | "error"; 
         "mb-4 flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm",
         tone === "error"
           ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
-          : "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
+          : tone === "info"
+            ? "border-border bg-muted/60 text-foreground"
+            : "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
       )}
     >
-      {tone === "success" ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> : <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+      {tone === "success" ? (
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      ) : tone === "info" ? (
+        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      )}
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{children}</span>
       {onClose && (
         <button className="-m-1 rounded p-1 opacity-70 hover:opacity-100 pointer-coarse:p-2.5" onClick={onClose} aria-label="Dismiss">
