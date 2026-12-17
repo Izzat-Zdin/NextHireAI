@@ -30,15 +30,36 @@ class InterviewTranscriptionController extends Controller
             // 4 MB keeps the request under the hosting body limit; that is several minutes of Opus audio.
             'audio' => ['required', 'file', 'max:4096', 'mimetypes:audio/webm,video/webm,audio/ogg,audio/mp4,audio/mpeg,audio/wav,audio/x-wav,audio/x-m4a,audio/aac,audio/flac,video/mp4,video/quicktime,application/octet-stream'],
             'language' => ['required', 'in:en,ms'],
+            // Uploaded answers: if nothing is heard in the session language, try the other one (en <-> ms).
+            'any_language' => ['sometimes', 'boolean'],
         ]);
 
         $file = $data['audio'];
+        $body = file_get_contents($file->getRealPath());
+        $type = $file->getMimeType() ?: 'audio/webm';
+        $language = $data['language'];
+
+        $transcript = $this->transcribe($key, $body, $type, $language);
+        if ($transcript === '' && $request->boolean('any_language')) {
+            $other = $language === 'en' ? 'ms' : 'en';
+            $retry = $this->transcribe($key, $body, $type, $other);
+            if ($retry !== '') {
+                [$transcript, $language] = [$retry, $other];
+            }
+        }
+
+        return response()->json(['transcript' => $transcript, 'language' => $language]);
+    }
+
+    /** One Deepgram request; returns the transcript ('' when no speech was heard). */
+    private function transcribe(string $key, string $body, string $type, string $language): string
+    {
         $response = Http::withHeaders(['Authorization' => 'Token '.$key])
             ->timeout(25)
-            ->withBody(file_get_contents($file->getRealPath()), $file->getMimeType() ?: 'audio/webm')
+            ->withBody($body, $type)
             ->post('https://api.deepgram.com/v1/listen?'.http_build_query([
                 'model' => config('services.deepgram.model', 'nova-2'),
-                'language' => $data['language'],
+                'language' => $language,
                 'filler_words' => 'true',
                 'punctuate' => 'true',
             ]));
@@ -48,9 +69,7 @@ class InterviewTranscriptionController extends Controller
             abort(502, 'The filler transcription service did not respond.');
         }
 
-        return response()->json([
-            'transcript' => (string) $response->json('results.channels.0.alternatives.0.transcript', ''),
-        ]);
+        return trim((string) $response->json('results.channels.0.alternatives.0.transcript', ''));
     }
 
     public function token(): JsonResponse

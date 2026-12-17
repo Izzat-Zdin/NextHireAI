@@ -379,7 +379,7 @@ export function MockInterviewModule() {
         initialIndex={startIndex}
         onAnswerSubmitted={handleAnswerSubmitted}
         onSaveForLater={() => void handleSaveForLater()}
-        transcribeFillers={fillerTranscription ? (audio) => transcribeForFillers(audio, config.language) : undefined}
+        transcribeFillers={fillerTranscription ? (audio, anyLanguage) => transcribeForFillers(audio, config.language, anyLanguage) : undefined}
         liveTranscription={liveTranscription}
       />
     )

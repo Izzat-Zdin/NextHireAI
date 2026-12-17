@@ -65,7 +65,7 @@ interface InterviewRoomProps {
   /** "Save and continue later": answers are already saved, the session is marked paused. */
   onSaveForLater?: () => void
   /** Returns a filler-aware transcript of a spoken answer's audio, when that service is configured. */
-  transcribeFillers?: (audio: Blob) => Promise<string>
+  transcribeFillers?: (audio: Blob, anyLanguage?: boolean) => Promise<string>
   /** Stream spoken answers live to Deepgram (falls back to the browser recogniser). */
   liveTranscription?: boolean
 }
@@ -292,7 +292,7 @@ export function InterviewRoom({
       setError(null)
       setScoring(true)
       try {
-        text = (await transcribeFillers(upload.file)).replace(/\s+/g, " ").trim()
+        text = (await transcribeFillers(upload.file, true)).replace(/\s+/g, " ").trim()
       } catch {
         text = ""
         setError(s.uploadFailed)
