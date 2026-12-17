@@ -34,9 +34,9 @@ import { FOCUS, isFocusSkill } from "./services/focus"
 
 const DEFAULT_CONFIG: SetupConfig = {
   role: "",
-  type: "behavioral",
+  type: "hr",
   difficulty: "Medium",
-  questionCount: 5,
+  questionCount: 3,
   language: "en-MY",
   persona: "friendly",
   source: "none",
