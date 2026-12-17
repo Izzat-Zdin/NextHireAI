@@ -1,4 +1,4 @@
-import { useId, useRef } from "react"
+import { useId, useRef, useState } from "react"
 import { AlertCircle, ArrowRight, FileAudio, Info, Keyboard, Loader2, Mic, RotateCcw, Upload, X } from "lucide-react"
 import type { InterviewStrings } from "../../i18n/interviewStrings"
 import { countWords } from "../../services/speechAnalysis"
@@ -106,6 +106,9 @@ export function AnswerCard(props: {
   const { s, mode, transcript } = props
   const ids = useId()
   const fileInput = useRef<HTMLInputElement | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [dropError, setDropError] = useState(false)
+  const isMedia = (file: File) => /^(audio|video)\//.test(file.type) || /\.(mp3|m4a|wav|mp4|mov|webm|ogg|aac|flac)$/i.test(file.name)
   const live = `${transcript} ${props.interim}`.trim()
   const words = countWords(live)
   const wpm = props.seconds >= 5 && words > 0 ? Math.round(words / (props.seconds / 60)) : null
@@ -213,14 +216,47 @@ export function AnswerCard(props: {
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-dashed bg-muted/30 px-4 py-6 text-center outline-none hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            onDragEnter={(e) => {
+              e.preventDefault()
+              setDragging(true)
+            }}
+            onDragOver={(e) => {
+              e.preventDefault()
+              e.dataTransfer.dropEffect = "copy"
+              if (!dragging) setDragging(true)
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false)
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragging(false)
+              const file = e.dataTransfer.files?.[0]
+              if (!file) return
+              if (!isMedia(file)) return setDropError(true)
+              setDropError(false)
+              props.onUpload(file)
+            }}
+            className={cn(
+              "flex flex-col items-center gap-1.5 rounded-xl border-2 border-dashed bg-muted/30 px-4 py-6 text-center outline-none transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              dragging && "border-primary bg-[var(--iv-selected)]",
+            )}
           >
             <span className="grid size-10 place-items-center rounded-full bg-[var(--iv-selected)] text-primary">
               <Upload className="size-5" aria-hidden="true" />
             </span>
-            <span className="text-sm font-semibold text-primary">{props.upload ? s.uploadedFile(props.upload.name) : s.chooseFile}</span>
+            <span className="text-sm font-semibold text-primary">
+              {dragging ? s.dropNow : props.upload ? s.uploadedFile(props.upload.name) : s.chooseFile}
+            </span>
+            {!dragging && !props.upload && <span className="text-xs text-muted-foreground">{s.dropFile}</span>}
             <span className="text-xs text-muted-foreground">{s.fileTypes}</span>
           </button>
+          {dropError && (
+            <p role="alert" className="flex items-center gap-2 text-sm text-[var(--iv-warn-fg)]">
+              <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+              {s.dropWrongType}
+            </p>
+          )}
           <input
             ref={fileInput}
             type="file"
@@ -230,7 +266,10 @@ export function AnswerCard(props: {
             aria-hidden="true"
             onChange={(e) => {
               const file = e.target.files?.[0]
-              if (file) props.onUpload(file)
+              if (file) {
+                setDropError(false)
+                props.onUpload(file)
+              }
               e.target.value = ""
             }}
           />

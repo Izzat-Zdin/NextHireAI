@@ -183,10 +183,12 @@ export async function getSessionDetail(sessionId: string): Promise<SessionDetail
 }
 
 /** Transcript of one spoken answer from a filler-aware transcriber (server side), used only to count "um"/"uh". */
-export async function transcribeForFillers(audio: Blob, language: Language): Promise<string> {
+export async function transcribeForFillers(audio: Blob, language: Language, anyLanguage = false): Promise<string> {
   const form = new FormData()
-  form.append("audio", audio, "answer.webm")
+  form.append("audio", audio, audio instanceof File ? audio.name : "answer.webm")
   form.append("language", language === "ms-MY" ? "ms" : "en")
+  // Uploaded files: if nothing is heard in the session language, the server tries English <-> Malay.
+  if (anyLanguage) form.append("any_language", "1")
   const result = await api.postForm<{ transcript: string }>("/api/interview/transcribe", form)
   return result.transcript ?? ""
 }
