@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { Language } from "../types"
 import { LONG_PAUSE_MS, vocalCounts } from "../services/speechAnalysis"
+import { interviewerAudioPlaying } from "../services/interviewerAudio"
 
 type RecognitionError = "not-allowed" | "network" | "other" | null
 
@@ -10,9 +11,11 @@ const getRecognitionClass = (): any =>
 export const waitUntilSilent = () =>
   new Promise<void>((resolve) => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined
-    if (!synth || (!synth.speaking && !synth.pending)) return resolve()
+    // The interviewer may be the browser voice or a Deepgram line playing as audio.
+    const busy = () => Boolean(synth && (synth.speaking || synth.pending)) || interviewerAudioPlaying()
+    if (!busy()) return resolve()
     const timer = window.setInterval(() => {
-      if (!synth.speaking && !synth.pending) {
+      if (!busy()) {
         window.clearInterval(timer)
         resolve()
       }

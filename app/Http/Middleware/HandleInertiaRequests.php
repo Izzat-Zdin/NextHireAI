@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             'features' => [
                 'fillerTranscription' => filled(config('services.deepgram.key')),
                 'liveTranscription' => filled(config('services.deepgram.key')) && (bool) config('services.deepgram.live'),
+                'interviewerVoice' => filled(config('services.deepgram.key')) && (bool) config('services.deepgram.voice'),
             ],
         ];
     }
