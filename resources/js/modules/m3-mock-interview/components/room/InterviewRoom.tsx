@@ -531,8 +531,9 @@ export function InterviewRoom({
 
       <FlowBar step="interview" s={s} />
 
-      <div className="grid min-w-0 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+      {/* Desktop: video and question list on the left, the answer box on the right. Phone: video, then answer. */}
+      <div className="grid min-w-0 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:col-start-1 lg:row-start-1">
           <div className="lg:hidden">
             <QuestionProgress {...panelProps} />
           </div>
@@ -573,7 +574,9 @@ export function InterviewRoom({
               </Button>
             </div>
           )}
+        </div>
 
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <AnswerCard
             s={s}
             mode={mode}
@@ -605,7 +608,7 @@ export function InterviewRoom({
           />
         </div>
 
-        <div className="max-lg:hidden lg:sticky lg:top-6">
+        <div className="min-w-0 max-lg:hidden lg:col-start-1 lg:row-start-2">
           <QuestionPanel {...panelProps} />
         </div>
       </div>
