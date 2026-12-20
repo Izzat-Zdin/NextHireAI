@@ -7,7 +7,7 @@ import { UserRound } from "lucide-react"
 const MODULE_ICONS: Record<string, LucideIcon> = Object.fromEntries([HOME_NAV, ...MODULE_NAV, PROGRESS_NAV].map((item) => [item.to, item.icon]))
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Card as UiCard } from "@/components/shadcn/card"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, Progress, ScoreRing, StatCard, TrendChart } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, LoadingState, ScoreRing, StatCard, TrendChart } from "@/components/ui"
 import { errorMessage, timeAgo } from "@/lib/format"
 import {
   completedSessions,
@@ -65,15 +65,34 @@ export default function DashboardPage() {
   const done = completedSessions(data.sessions)
   const latestSession = done[0]
   const recentScores = done.slice(0, 3).map((session) => Number(session.average_score))
-  const readiness = recentScores.length ? Math.round(recentScores.reduce((sum, value) => sum + value, 0) / recentScores.length) : 0
+  // Interview score: the average of the last 3 interviews. (Not the Readiness module's result, which is not saved.)
+  const interviewAvg = recentScores.length ? Math.round(recentScores.reduce((sum, value) => sum + value, 0) / recentScores.length) : 0
+  const interviewLevel = !recentScores.length ? "No data" : interviewAvg >= 75 ? "Ready" : interviewAvg >= 60 ? "Almost" : "Practise"
+  const bestScore = done.length ? Math.round(Math.max(...done.map((s) => Number(s.average_score)))) : 0
   const targetRole = inferTargetRole({ resumes: data.resumes, sessions: data.sessions })
   const gaps: SkillGap[] = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions })
   const ranked: RankedResource[] = rankResources(data.resources, gaps, targetRole, data.learning)
-  const topPick = ranked[0]
+  const learningDone = new Set(data.learning.filter((item) => item.status === "Completed").map((item) => item.resource_id))
+  // Skills the user has already studied (a completed resource teaches it), even if the resume does not show it yet.
+  const studiedTags = new Set(data.resources.filter((r) => learningDone.has(r.resource_id)).flatMap((r) => r.skill_tags))
+  const openGaps = gaps.filter((gap) => !studiedTags.has(gap.tag))
+  const gapNote = (gap: SkillGap) =>
+    gap.tag === "star-method"
+      ? `Recent interviews average ${gap.score}/100`
+      : gap.tag === "interview-skills"
+        ? "No mock interview yet"
+        : studiedTags.has(gap.tag)
+          ? "Not on your resume yet"
+          : latestResume
+            ? "Not found on your resume"
+            : "Analyse a resume to check"
+  // Only recommend something that closes a gap or fits the role, and is not finished yet.
+  const topPick = ranked.find((item) => item.score > 0 && !learningDone.has(item.resource.resource_id))
   const chronological = [...done].reverse().slice(-8)
-  const firstScore = chronological[0] ? Number(chronological[0].average_score) : 0
   const lastScore = chronological.at(-1) ? Number(chronological.at(-1)!.average_score) : 0
-  const improvement = chronological.length > 1 && firstScore > 0 ? Math.round(((lastScore - firstScore) / firstScore) * 100) : null
+  // Change in points from the very first interview (not just the first bar shown) to the latest.
+  const firstEver = done.at(-1)
+  const improvement = done.length > 1 && firstEver ? Math.round(lastScore - Number(firstEver.average_score)) : null
   const learningCompleted = data.learning.filter((item) => item.status === "Completed").length
   const learningInProgress = data.learning.filter((item) => item.status === "In Progress").length
   const resourceTitle = new Map(data.resources.map((resource) => [resource.resource_id, resource.title]))
@@ -82,7 +101,7 @@ export default function DashboardPage() {
     "/profile": "Account",
     "/resume": latestResume ? `Score ${Math.round(latestResume.overall_score)}` : "Not started",
     "/interview": done.length ? `${done.length} session${done.length > 1 ? "s" : ""}` : "Not started",
-    "/assessment": "Take anytime",
+    "/assessment": done.length && latestResume ? "Ready to check" : "Needs a resume and an interview",
     "/learning": learningCompleted ? `${learningCompleted} completed` : learningInProgress ? "In progress" : "Not started",
     "/progress": "Track trends",
   }
@@ -98,13 +117,21 @@ export default function DashboardPage() {
     .slice(0, 5)
 
   const lastInterviewAt = latestSession ? new Date(latestSession.completed_at ?? latestSession.created_at).getTime() : 0
+  // One next step, from the weakest area first.
+  const resumeScore = latestResume ? Math.round(latestResume.overall_score) : 0
   const nextAction = !latestResume
     ? { text: "Start by analysing your resume against the role you're aiming for.", label: "Analyse resume", to: "/resume" }
     : !done.length
       ? { text: "Your resume is in. Now practise your first mock interview.", label: "Start mock interview", to: "/interview" }
       : Date.now() - lastInterviewAt > 14 * DAY
         ? { text: "It's been a while since your last mock interview. A short session keeps your answers sharp.", label: "Practise again", to: "/interview" }
-        : { text: "You have enough evidence for a readiness check. See where you stand and what to work on next.", label: "Check readiness", to: "/assessment" }
+        : resumeScore < 60
+          ? { text: `Your latest resume scored ${resumeScore}/100. Improve it first: it is what employers see before any interview.`, label: "Improve resume", to: "/resume" }
+          : interviewAvg < 60
+            ? { text: `Your recent interviews average ${interviewAvg}/100. A few more practice sessions will lift it.`, label: "Practise again", to: "/interview" }
+            : topPick?.priority === "High"
+              ? { text: `${topPick.resource.title} covers a priority skill gap. Finish it, then add the skill to your resume.`, label: "Start learning", to: `/learning/${topPick.resource.resource_id}` }
+              : { text: "Your resume and interviews are in good shape. Take the readiness check to see where you stand.", label: "Check readiness", to: "/assessment" }
 
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
@@ -128,13 +155,13 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex min-w-0 items-center gap-4 rounded-lg border bg-muted/50 p-4 lg:w-80 lg:shrink-0">
-            <ScoreRing value={readiness} label="Ready" color="violet" />
+            <ScoreRing value={interviewAvg} label={interviewLevel} color="violet" />
             <div className="flex min-w-0 flex-col gap-1">
-              <strong className="font-heading text-base font-semibold">Interview readiness</strong>
+              <strong className="font-heading text-base font-semibold">Interview score</strong>
               <span className="text-sm text-muted-foreground">
                 {recentScores.length
-                  ? `Average of your last ${recentScores.length > 1 ? `${recentScores.length} interviews` : "interview"}`
-                  : "No interviews yet"}
+                  ? `Average of your last ${recentScores.length > 1 ? `${recentScores.length} mock interviews` : "mock interview"}. 75+ is interview-ready.`
+                  : "Complete a mock interview to get a score."}
               </span>
             </div>
           </div>
@@ -156,9 +183,9 @@ export default function DashboardPage() {
         />
         <StatCard
           icon={Mic}
-          label="Recent interview"
-          value={latestSession ? `${Math.round(Number(latestSession.average_score))}/100` : "—"}
-          meta={latestSession ? `${latestSession.role} · ${timeAgo(latestSession.completed_at ?? latestSession.created_at)}` : "No sessions yet"}
+          label="Mock interviews"
+          value={String(done.length)}
+          meta={latestSession ? `Best ${bestScore}/100 · last ${timeAgo(latestSession.completed_at ?? latestSession.created_at)}` : "No sessions yet"}
           tone="violet"
         />
         <StatCard
@@ -170,9 +197,15 @@ export default function DashboardPage() {
         />
         <StatCard
           icon={Target}
-          label="Skill gaps"
-          value={`${gaps.length} skill${gaps.length === 1 ? "" : "s"}`}
-          meta={gaps[0] ? `${gaps[0].label} is highest priority` : "No major gaps found"}
+          label="Skill gaps to close"
+          value={`${openGaps.length} skill${openGaps.length === 1 ? "" : "s"}`}
+          meta={
+            openGaps[0]
+              ? `${openGaps[0].label} first`
+              : gaps.length
+                ? "All studied. Update your resume"
+                : "No major gaps found"
+          }
           tone="amber"
         />
       </div>
@@ -199,7 +232,7 @@ export default function DashboardPage() {
                 {improvement !== null && (
                   <Badge tone={improvement >= 0 ? "green" : "red"}>
                     <TrendingUp size={13} /> {improvement >= 0 ? "+" : ""}
-                    {improvement}% since first session
+                    {improvement} points since your first interview
                   </Badge>
                 )}
               </div>
@@ -221,13 +254,17 @@ export default function DashboardPage() {
         <Card title="Priority skill gaps">
           {gaps.length ? (
             <div className="flex flex-col gap-4">
-              {gaps.slice(0, 4).map((gap) => (
-                <div key={gap.tag} className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate text-sm font-medium">{gap.label}</span>
-                    <Badge tone={gap.priority === "High" ? "amber" : gap.priority === "Medium" ? "blue" : "slate"}>{gap.priority}</Badge>
+              {[...openGaps, ...gaps.filter((gap) => studiedTags.has(gap.tag))].slice(0, 4).map((gap) => (
+                <div key={gap.tag} className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium">{gap.label}</span>
+                    <span className="text-xs text-muted-foreground">{gapNote(gap)}</span>
                   </div>
-                  <Progress value={gap.score} tone={gap.score > 60 ? "violet" : "blue"} />
+                  {studiedTags.has(gap.tag) ? (
+                    <Badge tone="green">Studied</Badge>
+                  ) : (
+                    <Badge tone={gap.priority === "High" ? "amber" : gap.priority === "Medium" ? "blue" : "slate"}>{gap.priority}</Badge>
+                  )}
                 </div>
               ))}
             </div>
@@ -293,7 +330,11 @@ export default function DashboardPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm leading-relaxed text-muted-foreground">No learning resources available yet. An administrator can add them in the admin panel.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {data.resources.length
+                ? "You have finished the resources that match your gaps. Browse Learning for more, or update your resume."
+                : "No learning resources available yet. An administrator can add them in the admin panel."}
+            </p>
           )}
         </Card>
         <Card title="Recent activity">
