@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "@/lib/router"
-import { ArrowRight, Award, BarChart3, BookOpen, FileText, Layers, Mic, Play, Sparkles, Tag, Target, TrendingUp, type LucideIcon } from "lucide-react"
+import { ArrowRight, Award, BarChart3, BookOpen, CheckCircle2, Circle, CircleDot, FileText, Layers, Mic, Play, Sparkles, Tag, Target, TrendingUp, type LucideIcon } from "lucide-react"
 import { HOME_NAV, MODULE_NAV, MODULES, PROGRESS_NAV } from "@/components/navigation"
 import { UserRound } from "lucide-react"
 
-const MODULE_ICONS: Record<string, LucideIcon> = Object.fromEntries([HOME_NAV, ...MODULE_NAV, PROGRESS_NAV].map((item) => [item.to, item.icon]))
+// Keyed by both the nav link and its match prefix, so /interview (nav link /interview/history) gets its own icon.
+const MODULE_ICONS: Record<string, LucideIcon> = Object.fromEntries(
+  [HOME_NAV, ...MODULE_NAV, PROGRESS_NAV].flatMap((item) => [[item.to, item.icon], ...(item.match ? [[item.match, item.icon]] : [])]),
+)
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Card as UiCard } from "@/components/shadcn/card"
 import { Alert, Badge, Button, Card, EmptyState, LoadingState, ScoreRing, StatCard, TrendChart } from "@/components/ui"
@@ -97,14 +100,33 @@ export default function DashboardPage() {
   const learningInProgress = data.learning.filter((item) => item.status === "In Progress").length
   const resourceTitle = new Map(data.resources.map((resource) => [resource.resource_id, resource.title]))
 
-  const stepStatus: Record<string, string> = {
-    "/profile": "Account",
-    "/resume": latestResume ? `Score ${Math.round(latestResume.overall_score)}` : "Not started",
-    "/interview": done.length ? `${done.length} session${done.length > 1 ? "s" : ""}` : "Not started",
-    "/assessment": done.length && latestResume ? "Ready to check" : "Needs a resume and an interview",
-    "/learning": learningCompleted ? `${learningCompleted} completed` : learningInProgress ? "In progress" : "Not started",
-    "/progress": "Track trends",
+  // The path to interview-ready: one goal per module. "open" = no saved result to check (Readiness is not stored).
+  type GoalState = "done" | "todo" | "open"
+  const goals: Record<string, { goal: string; now: string; state: GoalState }> = {
+    "/profile": { goal: "Set up your profile", now: profile.full_name ? "Done" : "Add your name", state: profile.full_name ? "done" : "todo" },
+    "/resume": {
+      goal: "Resume score 70+",
+      now: latestResume ? `Now ${Math.round(latestResume.overall_score)}/100` : "No resume yet",
+      state: latestResume && latestResume.overall_score >= 70 ? "done" : "todo",
+    },
+    "/interview": {
+      goal: "Interview score 75+",
+      now: recentScores.length ? `Now ${interviewAvg}/100 over ${done.length} session${done.length > 1 ? "s" : ""}` : "No interview yet",
+      state: recentScores.length && interviewAvg >= 75 ? "done" : "todo",
+    },
+    "/assessment": {
+      goal: "Take the readiness check",
+      now: done.length && latestResume ? "Ready to take" : "Needs a resume and an interview first",
+      state: "open",
+    },
+    "/learning": {
+      goal: "Study your priority skill gaps",
+      now: gaps.length ? (openGaps.length ? `${openGaps.length} of ${gaps.length} left` : "All studied") : `${learningCompleted} resources completed`,
+      state: gaps.length && !openGaps.length ? "done" : "todo",
+    },
   }
+  const goalsDone = Object.values(goals).filter((g) => g.state === "done").length
+  const goalsTotal = Object.values(goals).filter((g) => g.state !== "open").length
 
   const activity: { title: string; text: string; date: string; icon: LucideIcon }[] = [
     ...done.slice(0, 4).map((s) => ({ title: "Mock interview completed", text: `Scored ${Math.round(Number(s.average_score))} · ${s.role}`, date: s.completed_at ?? s.created_at, icon: Mic })),
@@ -271,16 +293,29 @@ export default function DashboardPage() {
           ) : (
             <p className="text-sm leading-relaxed text-muted-foreground">No major gaps found. Analyse an updated resume to keep this list current.</p>
           )}
-          <Button variant="secondary" className="mt-5 w-full" onClick={() => navigate("/learning")}>
-            Explore recommendations
-          </Button>
+          {gaps.length > 0 && openGaps.length === 0 ? (
+            <>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                You have studied {gaps.length === 1 ? "this skill" : `all ${gaps.length} priority skills`}, but your resume does not list {gaps.length === 1 ? "it" : "them"} yet. Adding them raises your resume score.
+              </p>
+              <Button className="mt-3 w-full" onClick={() => navigate("/resume")}>
+                Update resume
+              </Button>
+            </>
+          ) : (
+            <Button variant="secondary" className="mt-5 w-full" onClick={() => navigate("/learning")}>
+              Explore recommendations
+            </Button>
+          )}
         </Card>
       </div>
 
-      <Card title="Your career workflow">
+      <Card title={`Your path to interview-ready · ${goalsDone} of ${goalsTotal} done`}>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {MODULES.map((module) => {
             const Icon = MODULE_ICONS[module.to] ?? UserRound
+            const goal = goals[module.to]
+            const StateIcon = goal?.state === "done" ? CheckCircle2 : goal?.state === "open" ? CircleDot : Circle
             return (
               <button
                 key={module.to}
@@ -292,11 +327,17 @@ export default function DashboardPage() {
                   <Icon size={18} aria-hidden="true" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <small className="truncate text-xs font-medium text-muted-foreground">Module {module.number}</small>
-                  <strong className="truncate text-sm font-semibold">{module.name}</strong>
-                  <small className="truncate text-xs text-muted-foreground">{stepStatus[module.to]}</small>
+                  <small className="truncate text-xs font-medium text-muted-foreground">
+                    Module {module.number} · {module.name}
+                  </small>
+                  <strong className="truncate text-sm font-semibold">{goal?.goal ?? module.name}</strong>
+                  <small className="truncate text-xs text-muted-foreground">{goal?.now}</small>
                 </span>
-                <ArrowRight size={16} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <StateIcon
+                  size={18}
+                  className={goal?.state === "done" ? "shrink-0 text-emerald-600 dark:text-emerald-400" : "shrink-0 text-muted-foreground"}
+                  aria-label={goal?.state === "done" ? "Done" : goal?.state === "open" ? "Not tracked" : "Not yet"}
+                />
               </button>
             )
           })}
