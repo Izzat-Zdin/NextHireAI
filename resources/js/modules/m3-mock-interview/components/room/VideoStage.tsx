@@ -163,6 +163,7 @@ export function VideoStage({
 }) {
   const info = personaInfo(persona)
   const [layout, setLayout] = useState<StageLayout>("grid")
+  const shown: StageLayout = !cameraOn && layout === "grid" ? "speaker" : layout
   const interviewer = (size: "large" | "medium" | "small") => <InterviewerTile persona={persona} state={state} mouthOpen={mouthOpen} s={s} size={size} />
   const self = (size: "large" | "small") => (
     <SelfTile s={s} setVideoElement={setVideoElement} cameraOn={cameraOn} eyeContact={eyeContact} recording={recording} paused={paused} size={size} />
@@ -183,7 +184,7 @@ export function VideoStage({
         </div>
         <div role="radiogroup" aria-label={s.layoutLabel} className="flex gap-0.5 rounded-full bg-white/10 p-0.5">
           {LAYOUTS.map(({ id, icon: Icon }) => {
-            const selected = layout === id
+            const selected = shown === id
             return (
               <button
                 key={id}
@@ -206,26 +207,26 @@ export function VideoStage({
         </div>
       </div>
 
-      {/* Stage */}
-      {layout === "grid" ? (
+      {/* Question first: it is what the candidate reads most. */}
+      <div className="rounded-xl bg-white/10 px-4 py-3 sm:px-5 sm:py-4">
+        <h2 className="font-heading text-lg leading-snug font-semibold [overflow-wrap:anywhere] sm:text-xl">{questionText}</h2>
+        {tip && <p className="mt-1.5 text-xs text-[var(--iv-panel-muted)] sm:text-sm">{tip}</p>}
+      </div>
+
+      {/* Stage. With the camera off, side by side becomes the interviewer with a small self tile. */}
+      {shown === "grid" ? (
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div className="aspect-[4/3] overflow-hidden rounded-xl bg-white/5">{interviewer("medium")}</div>
           <div className="aspect-[4/3] overflow-hidden rounded-xl">{self("large")}</div>
         </div>
       ) : (
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl sm:aspect-video">
-          {layout === "speaker" ? interviewer("large") : self("large")}
-          <button type="button" onClick={() => setLayout(layout === "speaker" ? "self" : "speaker")} aria-label={s.swapView} title={s.swapView} className={pip}>
-            {layout === "speaker" ? self("small") : <span className="block size-full bg-[#22302f]">{interviewer("small")}</span>}
+        <div className="relative aspect-[4/3] max-h-[440px] w-full overflow-hidden rounded-xl sm:aspect-video">
+          {shown === "speaker" ? interviewer("large") : self("large")}
+          <button type="button" onClick={() => setLayout(shown === "speaker" ? "self" : "speaker")} aria-label={s.swapView} title={s.swapView} className={pip}>
+            {shown === "speaker" ? self("small") : <span className="block size-full bg-[#22302f]">{interviewer("small")}</span>}
           </button>
         </div>
       )}
-
-      {/* Question */}
-      <div className="rounded-xl bg-white/10 px-4 py-3">
-        <h2 className="font-heading text-base leading-snug font-semibold [overflow-wrap:anywhere] sm:text-lg">{questionText}</h2>
-        {tip && <p className="mt-1 text-xs text-[var(--iv-panel-muted)] sm:text-sm">{tip}</p>}
-      </div>
 
       {/* Call controls */}
       <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">

@@ -227,6 +227,15 @@ export function InterviewRoom({
   /** Skip the rest of the reading and start answering. Cancelling the voice resolves `speak`, which opens the answer. */
   const answerNow = () => voice.cancel()
 
+  // A blocked mic will not unblock by itself: switch to Type once, and say why there.
+  const [micBlocked, setMicBlocked] = useState(false)
+  useEffect(() => {
+    if (speech.error !== "not-allowed" || mode !== "speak" || micBlocked) return
+    setMicBlocked(true)
+    changeMode("type")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech.error, mode, micBlocked])
+
   const repeatQuestion = () => {
     if (modeRef.current === "speak") resetAnswer(Boolean(followUp))
     ask(followUp?.question ?? question.text)
@@ -529,7 +538,7 @@ export function InterviewRoom({
         </Button>
       </PageHeading>
 
-      <FlowBar step="interview" s={s} />
+      <FlowBar step="interview" s={s} compact />
 
       {/* Desktop: video and question list on the left, the answer box on the right. Phone: video, then answer. */}
       <div className="grid min-w-0 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -576,7 +585,7 @@ export function InterviewRoom({
           )}
         </div>
 
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="min-w-0 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <AnswerCard
             s={s}
             mode={mode}
@@ -604,6 +613,7 @@ export function InterviewRoom({
             onReRecord={reRecord}
             onNext={() => void next()}
             suggestion={suggestion}
+            micBlockedNote={micBlocked}
             starGuide={question.type !== "technical" && !followUp}
           />
         </div>

@@ -100,6 +100,8 @@ export function AnswerCard(props: {
   onNext: () => void
   /** Test account only: sample answer to read aloud or paste. */
   suggestion?: string | null
+  /** The mic was blocked, so the room switched to Type: say why. */
+  micBlockedNote?: boolean
   /** Show the live STAR checklist (behavioural and HR questions). */
   starGuide?: boolean
 }) {
@@ -132,24 +134,16 @@ export function AnswerCard(props: {
         <ModeSwitch mode={mode} onChange={props.onModeChange} s={s} />
       </div>
 
-      {/* key: a new question starts with the card hidden again */}
-      {props.suggestion && (mode === "speak" || mode === "type") && (
-        <SuggestedAnswer
-          key={props.suggestion}
-          s={s}
-          text={props.suggestion}
-          onUse={mode === "type" ? () => props.onTextChange(props.suggestion ?? "") : undefined}
-        />
-      )}
-
       {mode === "speak" &&
         (speakBlocked ? (
-          <div role="alert" className="flex flex-wrap items-start gap-3 rounded-xl bg-[var(--iv-warn-bg)] p-4 text-sm text-[var(--iv-warn-fg)]">
-            <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-            <p className="min-w-0 flex-1 basis-56">{!props.speechSupported ? s.speechUnsupported : props.speechError === "network" ? s.speechNetwork : s.micBlocked}</p>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => props.onModeChange("type")}>
-              {s.switchToType}
-            </Button>
+          <div role="alert" className="flex items-start gap-2 rounded-lg bg-[var(--iv-warn-bg)] px-3 py-2 text-xs leading-relaxed text-[var(--iv-warn-fg)]">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p className="min-w-0 flex-1">
+              {!props.speechSupported ? s.speechUnsupported : props.speechError === "network" ? s.speechNetwork : s.micBlocked}{" "}
+              <button type="button" className="font-semibold underline underline-offset-2" onClick={() => props.onModeChange("type")}>
+                {s.switchToType}
+              </button>
+            </p>
           </div>
         ) : (
           <>
@@ -306,6 +300,23 @@ export function AnswerCard(props: {
           <Info className="size-3.5 shrink-0" aria-hidden="true" />
           {s.typedNote}
         </p>
+      )}
+
+      {mode === "type" && props.micBlockedNote && (
+        <p role="status" className="flex items-start gap-1.5 text-xs text-[var(--iv-warn-fg)]">
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          {s.micBlockedTyping}
+        </p>
+      )}
+
+      {/* Practice aid for test accounts, kept below the answer so it does not get in the way. key: a new question starts with it hidden. */}
+      {props.suggestion && (mode === "speak" || mode === "type") && (
+        <SuggestedAnswer
+          key={props.suggestion}
+          s={s}
+          text={props.suggestion}
+          onUse={mode === "type" ? () => props.onTextChange(props.suggestion ?? "") : undefined}
+        />
       )}
 
       {props.error && (
