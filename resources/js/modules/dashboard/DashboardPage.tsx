@@ -54,7 +54,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!profile) return
-    Promise.all([fetchResumes(profile.user_id, 10), fetchSessions(profile.user_id, 50), fetchLearningProgress(profile.user_id), fetchResources()])
+    Promise.all([fetchResumes(profile.user_id, 10), fetchSessions(profile.user_id, 500), fetchLearningProgress(profile.user_id), fetchResources()])
       .then(([resumes, sessions, learning, resources]) => setData({ resumes, sessions, learning, resources }))
       .catch((err) => setError(errorMessage(err)))
   }, [profile])
