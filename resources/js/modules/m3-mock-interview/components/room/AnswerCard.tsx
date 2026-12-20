@@ -39,7 +39,7 @@ function ModeSwitch({ mode, onChange, s }: { mode: AnswerMode; onChange: (mode: 
     <div
       role="radiogroup"
       aria-label={s.answerMethod}
-      className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 sm:w-80"
+      className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 @lg:w-80"
       onKeyDown={(e) => {
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           e.preventDefault()
@@ -121,8 +121,8 @@ export function AnswerCard(props: {
       : `${s.words(countWords(transcript))} · ${s.aimWords}`
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <section aria-labelledby={`${ids}-title`} className="@container flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground sm:p-5">
+      <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start @lg:justify-between">
         <div className="min-w-0">
           <h3 id={`${ids}-title`} className="text-base font-semibold">
             {s.typeLabel}
@@ -315,9 +315,9 @@ export function AnswerCard(props: {
         </p>
       )}
 
-      <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-t pt-4 @lg:flex-row @lg:items-center">
         <p className="min-w-0 flex-1 text-xs text-muted-foreground tabular-nums">{meta}</p>
-        <div className="grid grid-cols-2 gap-2 sm:flex">
+        <div className="grid grid-cols-2 gap-2 @lg:flex">
           <Button type="button" variant="outline" className="min-h-11" onClick={props.onReRecord} disabled={props.busy || props.asking}>
             <RotateCcw aria-hidden="true" /> {mode === "speak" ? s.reRecord : s.clear}
           </Button>
