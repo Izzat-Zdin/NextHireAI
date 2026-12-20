@@ -244,7 +244,7 @@ export default function ReportPage() {
       {intro}
 
       <Card>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-center">
           <div className="flex items-center gap-5">
             <ScoreRing value={index} label="Index" color="violet" />
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -258,7 +258,7 @@ export default function ReportPage() {
               <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{lvl.text}</p>
             </div>
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-4 lg:border-l lg:pl-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-4 border-t pt-5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6">
             <Bar icon={FileText} label="Resume" value={resumeScore} weight={WEIGHTS.resume} note={latestResume ? `Latest analysis, ${latestResume.target_role}` : "No resume analysed yet"} />
             <Bar icon={Mic} label="Mock interviews" value={interviewScore} weight={WEIGHTS.interview} note={recent.length ? `Average of your last ${recent.length} of ${done.length} sessions` : "No finished interview yet"} />
             <Bar
