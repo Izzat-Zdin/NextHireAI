@@ -215,7 +215,14 @@ export default function ProgressPage() {
       eyebrow={moduleLabel(6)}
       title="Your progress"
       description="Track how your interview performance, resume and skills have changed over time, and see what to do next."
-      action={<SelectField label="Period" value={period} options={PERIODS} onChange={setPeriod} />}
+      action={
+        <div className="flex items-end gap-2">
+          <SelectField label="Period" value={period} options={PERIODS} onChange={setPeriod} />
+          <Button variant="secondary" onClick={() => navigate("/report")}>
+            Full report
+          </Button>
+        </div>
+      }
     />
   )
 

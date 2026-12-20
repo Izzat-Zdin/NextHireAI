@@ -49,6 +49,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     // Module 6: Recommendation & Progress Tracking
     Route::get('/progress', [PageController::class, 'progress']);
+    Route::get('/report', [PageController::class, 'report']);
 
     // Admin
     Route::middleware('admin')->group(function () {

@@ -1,6 +1,6 @@
 // Single source of truth for the app navigation: short nav labels, routes, icons, and the full
 // FYP module names shown as a small label above each page title.
-import { BookOpen, FileText, Gauge, Home, Library, MessageSquare, TrendingUp, User, Users, type LucideIcon } from "lucide-react"
+import { BookOpen, ClipboardList, FileText, Gauge, Home, Library, MessageSquare, TrendingUp, User, Users, type LucideIcon } from "lucide-react"
 
 export interface NavItem {
   to: string
@@ -26,6 +26,8 @@ export const MODULE_NAV: NavItem[] = [
   { to: "/interview/history", match: "/interview", label: "Interview", icon: MessageSquare },
   { to: "/assessment", label: "Readiness", icon: Gauge },
   { to: "/learning", label: "Learning", icon: BookOpen },
+  // Module 6: the Career Readiness Report (all modules on one page).
+  { to: "/report", label: "Report", icon: ClipboardList },
   // Hidden from the sidebar for now; /progress still works. To show it again, uncomment this line
   // and add MODULE_NAV[5] back to MOBILE_MORE below.
   // PROGRESS_NAV,
@@ -41,7 +43,7 @@ export const ADMIN_NAV: NavItem[] = [
 /** Mobile bottom bar: four tabs plus "More". */
 export const MOBILE_TABS: NavItem[] = [HOME_NAV, MODULE_NAV[1], MODULE_NAV[2], MODULE_NAV[4]]
 /** Items inside the mobile "More" sheet (admin items are added there for admins). */
-export const MOBILE_MORE: NavItem[] = [MODULE_NAV[0], MODULE_NAV[3] /* , MODULE_NAV[5] (Progress, hidden) */]
+export const MOBILE_MORE: NavItem[] = [MODULE_NAV[0], MODULE_NAV[3], MODULE_NAV[5] /* , Progress (hidden) */]
 
 export interface ModuleInfo {
   number: number
@@ -73,6 +75,7 @@ export function pageTitle(pathname: string): string {
   if (pathname === "/") return "Home"
   if (pathname.startsWith("/admin/users")) return "Admin · Users"
   if (pathname.startsWith("/admin/resources")) return "Admin · Learning resources"
+  if (pathname.startsWith("/report")) return "Career Readiness Report"
   const module = moduleForPath(pathname)
   return module ? moduleLabel(module.number) : "NextHire"
 }
