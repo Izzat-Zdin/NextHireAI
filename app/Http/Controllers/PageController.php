@@ -79,6 +79,11 @@ class PageController extends Controller
         return Inertia::render('m6-recommendation-tracking/pages/ProgressPage');
     }
 
+    public function report(): Response
+    {
+        return Inertia::render('m6-recommendation-tracking/pages/ReportPage');
+    }
+
     public function adminUsers(): Response
     {
         return Inertia::render('admin/a1-user-management/pages/AdminUsersPage');

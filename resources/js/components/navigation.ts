@@ -73,6 +73,7 @@ export function pageTitle(pathname: string): string {
   if (pathname === "/") return "Home"
   if (pathname.startsWith("/admin/users")) return "Admin · Users"
   if (pathname.startsWith("/admin/resources")) return "Admin · Learning resources"
+  if (pathname.startsWith("/report")) return "Career Readiness Report"
   const module = moduleForPath(pathname)
   return module ? moduleLabel(module.number) : "NextHire"
 }
