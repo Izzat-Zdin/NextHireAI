@@ -21,8 +21,28 @@ export function improvementPoints(evaluation: EvaluationResult) {
 export const scoreTextClass = (score: number) => (score >= 80 ? "text-primary" : "text-[var(--iv-warn-fg)]")
 export const scoreBarClass = (score: number) => (score >= 80 ? "bg-primary" : "bg-amber-500")
 
-export function FlowBar({ step, s }: { step: FlowStep; s: InterviewStrings }) {
+export function FlowBar({ step, s, compact = false }: { step: FlowStep; s: InterviewStrings; compact?: boolean }) {
   const current = FLOW_STEPS.indexOf(step)
+  // In the room: one slim line, so the question and video get the space.
+  if (compact)
+    return (
+      <ol aria-label={s.flowLabel} className="no-print flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        {FLOW_STEPS.map((id, index) => {
+          const done = index < current
+          const active = index === current
+          return (
+            <li key={id} aria-current={active ? "step" : undefined} className="flex items-center gap-2">
+              {index > 0 && <span aria-hidden="true" className="h-px w-4 bg-border" />}
+              <span className={cn("flex items-center gap-1", active && "font-semibold text-foreground", done && "text-[var(--iv-step-done-fg)]")}>
+                {done ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : <span className={cn("size-1.5 rounded-full", active ? "bg-primary" : "bg-muted-foreground/40")} aria-hidden="true" />}
+                {s.flow[id]}
+                {done && <span className="sr-only"> ({s.stepDone})</span>}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    )
   return (
     <ol aria-label={s.flowLabel} className="no-print grid grid-cols-4 gap-1.5 sm:gap-2.5">
       {FLOW_STEPS.map((id, index) => {
