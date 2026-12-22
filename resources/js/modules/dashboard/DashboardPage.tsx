@@ -29,6 +29,7 @@ import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { typeLabel } from "@/modules/m5-learning-recommendation/resourceMeta"
 import { api } from "@/lib/api"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
+import { loadReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "@/modules/m6-recommendation-tracking/components/SkillProfile"
 
 interface Data {
@@ -109,7 +110,8 @@ export default function DashboardPage() {
   const learningInProgress = data.learning.filter((item) => item.status === "In Progress").length
   const resourceTitle = new Map(data.resources.map((resource) => [resource.resource_id, resource.title]))
 
-  // The path to interview-ready: one goal per module. "open" = no saved result to check (Readiness is not stored).
+  // The path to interview-ready: one goal per module. "open" = not known here (the readiness check is only kept in the browser it was taken in).
+  const readinessCheck = loadReadinessCheck(profile.user_id)
   type GoalState = "done" | "todo" | "open"
   const goals: Record<string, { goal: string; now: string; state: GoalState }> = {
     "/profile": { goal: "Set up your profile", now: profile.full_name ? "Done" : "Add your name", state: profile.full_name ? "done" : "todo" },
@@ -125,8 +127,8 @@ export default function DashboardPage() {
     },
     "/assessment": {
       goal: "Take the readiness check",
-      now: done.length && latestResume ? "Ready to take" : "Needs a resume and an interview first",
-      state: "open",
+      now: readinessCheck ? `Taken ${timeAgo(readinessCheck.assessed_at)}` : done.length && latestResume ? "Ready to take" : "Needs a resume and an interview first",
+      state: readinessCheck ? "done" : "open",
     },
     "/learning": {
       goal: "Study your priority skill gaps",

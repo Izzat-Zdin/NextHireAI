@@ -138,7 +138,7 @@ export function AssessmentWizard({
                 <h2 className={sectionTitle}>Ready to calculate your score</h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   We combine your self-assessment with the evidence on the right. Missing evidence counts as 0, so completing those steps will raise
-                  your score. Results are shown instantly and are not saved.
+                  your score. Your answers are kept in this browser, and the Career Readiness Report uses the same score.
                 </p>
               </div>
               <dl className="divide-y rounded-lg border text-sm">

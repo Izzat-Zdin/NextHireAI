@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react"
-import { ArrowRight, Award, BookOpen, FileText, Lock, Mic, Printer, Target, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react"
-import { useNavigate } from "@/lib/router"
+import { ArrowRight, Award, BookOpen, FileText, Layers, Lock, Mic, Printer, Target, TrendingDown, TrendingUp, UserCheck, type LucideIcon } from "lucide-react"
+import { Link, useNavigate } from "@/lib/router"
 import { api } from "@/lib/api"
 import { Alert, Badge, Button, Card, LoadingState, PageIntro, ScoreRing } from "@/components/ui"
 import { errorMessage } from "@/lib/format"
 import { completedSessions, deriveSkillGaps, fetchLearningProgress, fetchResources, fetchResumes, fetchSessions, inferTargetRole } from "@/lib/insights"
-import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
+import { TARGET_ROLES } from "@/lib/skills"
+import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ReadinessLevel, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
+import { COMPONENT_LABELS, COMPONENT_WEIGHTS, LEVEL_META, computeReadiness, type ComponentScores } from "@/modules/m4-interview-readiness/services/assessmentEngine"
+import { loadReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "../components/SkillProfile"
 
@@ -14,10 +17,8 @@ import { SkillRadar, skillAxes, strengthsAndFocus } from "../components/SkillPro
  * Career Readiness Report (Module 6): one printable page that brings every module together.
  * Read-only: it uses the same APIs as the dashboard and the interview history, and stores nothing.
  *
- * Readiness index = resume 35% + interview 40% + learning 25%
- *  - resume: latest resume analysis score
- *  - interview: average of the last 3 finished mock interviews
- *  - learning: share of priority skill gaps covered by finished resources (no gaps: 10 points per finished resource, up to 100)
+ * The readiness score is Module 4's (computeReadiness), so this page and Readiness never disagree.
+ * Before the first readiness check it is an estimate from the evidence alone, and says so.
  */
 
 interface Data {
@@ -28,15 +29,13 @@ interface Data {
   trends: TrendPoint[]
 }
 
-const WEIGHTS = { resume: 0.35, interview: 0.4, learning: 0.25 }
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
-const avg = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null)
 
-function level(index: number) {
-  if (index >= 80) return { label: "Interview-ready", tone: "green" as const, text: "You are ready for real interviews. Keep practising to stay sharp." }
-  if (index >= 65) return { label: "Almost ready", tone: "blue" as const, text: "A few focused improvements will make you interview-ready." }
-  if (index >= 45) return { label: "Developing", tone: "amber" as const, text: "Good foundations. Work on the focus areas below, one at a time." }
-  return { label: "Getting started", tone: "slate" as const, text: "Start with your resume and a first mock interview to build your profile." }
+const LEVEL_TEXT: Record<ReadinessLevel, string> = {
+  highly_ready: "You are ready for real interviews. Keep practising to stay sharp.",
+  ready: "You can start applying. A few focused improvements will make you stronger.",
+  developing: "Good foundations. Work on the focus areas below, one at a time.",
+  not_ready: "Start with your resume and a first mock interview to build your profile.",
 }
 
 function Bar({ icon: Icon, label, value, weight, note }: { icon: LucideIcon; label: string; value: number | null; weight: number; note: string }) {
@@ -132,8 +131,6 @@ export default function ReportPage() {
   const firstResume = data.resumes.at(-1) ?? null
   const done = completedSessions(data.sessions)
   const firstInterview = done.at(-1) ?? null
-  const recent = done.slice(0, 3).map((s) => Number(s.average_score))
-  const interviewScore = recent.length ? clamp(avg(recent)!) : null
   const resumeScore = latestResume ? clamp(latestResume.overall_score) : null
 
   const targetRole = inferTargetRole({ resumes: data.resumes, sessions: data.sessions })
@@ -141,16 +138,15 @@ export default function ReportPage() {
   const finished = new Set(data.learning.filter((l) => l.status === "Completed").map((l) => l.resource_id))
   const studied = new Set(data.resources.filter((r) => finished.has(r.resource_id)).flatMap((r) => r.skill_tags))
   const openGaps = gaps.filter((g) => !studied.has(g.tag))
-  const learningScore = gaps.length ? clamp(((gaps.length - openGaps.length) / gaps.length) * 100) : finished.size ? clamp(finished.size * 10) : null
 
-  const parts = [
-    { value: resumeScore, weight: WEIGHTS.resume },
-    { value: interviewScore, weight: WEIGHTS.interview },
-    { value: learningScore, weight: WEIGHTS.learning },
-  ]
-  // Missing parts count as 0, so the index only reaches "ready" with evidence from every module.
-  const index = clamp(parts.reduce((sum, p) => sum + (p.value ?? 0) * p.weight, 0))
-  const lvl = level(index)
+  // Same formula and answers as the Readiness page, so both show the same score.
+  const check = loadReadinessCheck(profile.user_id)
+  const role = check?.role ?? targetRole ?? TARGET_ROLES[0]
+  const readiness = computeReadiness({ role, ratings: check?.ratings ?? null, resumes: data.resumes, sessions: data.sessions, learning: data.learning })
+  const index = readiness.overall_score
+  const lvl = LEVEL_META[readiness.readiness_level]
+  const scores = readiness.component_scores
+  const weight = (key: keyof ComponentScores) => `${Math.round(COMPONENT_WEIGHTS[key] * 100)}%`
 
   // Skill profile from the last 3 finished sessions, plus the latest resume.
   const last = data.trends.slice(-3)
@@ -159,15 +155,15 @@ export default function ReportPage() {
 
   // ---------------------------------------------------------------- next actions (weakest first, at most 3)
   const actions: { title: string; text: string; label: string; to: string }[] = []
-  if (!latestResume) actions.push({ title: "Analyse your resume", text: "It is 35% of your readiness index.", label: "Analyse resume", to: "/resume" })
-  if (!done.length) actions.push({ title: "Do your first mock interview", text: "It is 40% of your readiness index.", label: "Start interview", to: "/interview" })
+  if (!latestResume) actions.push({ title: "Analyse your resume", text: `It is ${weight("resume")} of your readiness score.`, label: "Analyse resume", to: "/resume" })
+  if (!done.length) actions.push({ title: "Do your first mock interview", text: `It is ${weight("interview")} of your readiness score.`, label: "Start interview", to: "/interview" })
   if (resumeScore !== null && resumeScore < 70)
     actions.push({ title: `Raise your resume from ${resumeScore} to 70+`, text: openGaps.length || !gaps.length ? "Add numbers to your results and the skills the role needs." : "List the skills you have studied: they are not on your resume yet.", label: "Improve resume", to: "/resume" })
   const weakSkill = focus.find((a) => a.label !== "Resume") ?? [...known].filter((a) => a.label !== "Resume").sort((a, b) => a.value - b.value)[0]
   if (weakSkill && weakSkill.value < 75)
     actions.push({ title: `Practise ${weakSkill.label.toLowerCase()} (${weakSkill.value}/100)`, text: weakSkill.tip, label: "Practise this", to: weakSkill.to })
   if (openGaps[0]) actions.push({ title: `Learn ${openGaps[0].label}`, text: `A ${openGaps[0].priority.toLowerCase()} priority skill for ${targetRole ?? "your role"}.`, label: "Find resources", to: "/learning" })
-  if (actions.length < 3 && done.length && latestResume) actions.push({ title: "Take the readiness check", text: "See how you would do in a real interview today.", label: "Check readiness", to: "/assessment" })
+  if (!check && actions.length < 3 && done.length && latestResume) actions.push({ title: "Take the readiness check", text: "See how you would do in a real interview today.", label: "Check readiness", to: "/assessment" })
 
   // ---------------------------------------------------------------- milestones
   const best = done.length ? Math.max(...done.map((s) => Number(s.average_score))) : 0
@@ -192,28 +188,50 @@ export default function ReportPage() {
       <Card>
         <div className="flex flex-col gap-6 xl:flex-row xl:items-center">
           <div className="flex items-center gap-5">
-            <ScoreRing value={index} label="Index" color="violet" />
+            <ScoreRing value={index} label={check ? "Readiness" : "Estimate"} color="violet" />
             <div className="flex min-w-0 flex-col gap-1.5">
               <span className="text-xs text-muted-foreground">
-                {profile.full_name} · {targetRole ?? "No target role yet"} · {today}
+                {profile.full_name} · {role} · {today}
               </span>
-              <strong className="font-heading text-2xl font-bold">Readiness index {index}/100</strong>
+              <strong className="font-heading text-2xl font-bold">{check ? "Readiness score" : "Estimated readiness"} {index}/100</strong>
               <div>
                 <Badge tone={lvl.tone}>{lvl.label}</Badge>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{lvl.text}</p>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{LEVEL_TEXT[readiness.readiness_level]}</p>
+              {!check && (
+                <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                  Estimate without your self-assessment.{" "}
+                  <Link to="/assessment" className="font-medium text-foreground underline underline-offset-4 print:hidden">
+                    Take the readiness check
+                  </Link>
+                </p>
+              )}
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-4 border-t pt-5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6">
-            <Bar icon={FileText} label="Resume" value={resumeScore} weight={WEIGHTS.resume} note={latestResume ? `Latest analysis, ${latestResume.target_role}` : "No resume analysed yet"} />
-            <Bar icon={Mic} label="Mock interviews" value={interviewScore} weight={WEIGHTS.interview} note={recent.length ? `Average of your last ${recent.length} of ${done.length} sessions` : "No finished interview yet"} />
             <Bar
-              icon={BookOpen}
-              label="Learning"
-              value={learningScore}
-              weight={WEIGHTS.learning}
-              note={gaps.length ? `${gaps.length - openGaps.length} of ${gaps.length} priority skills studied` : `${finished.size} resources finished`}
+              icon={Mic}
+              label={COMPONENT_LABELS.interview}
+              value={readiness.evidence.interviews ? scores.interview : null}
+              weight={COMPONENT_WEIGHTS.interview}
+              note={readiness.evidence.interviews ? `Average of your last ${readiness.evidence.interviews} ${readiness.evidence.roleInterviews ? `${role} ` : ""}interview${readiness.evidence.interviews === 1 ? "" : "s"}` : "No finished interview yet"}
             />
+            <Bar
+              icon={Layers}
+              label={COMPONENT_LABELS.skills}
+              value={scores.skills}
+              weight={COMPONENT_WEIGHTS.skills}
+              note={check ? `Your ratings and your resume, against ${role} skills` : `Skills on your resume, against ${role} skills`}
+            />
+            <Bar
+              icon={FileText}
+              label={COMPONENT_LABELS.resume}
+              value={readiness.evidence.resume ? scores.resume : null}
+              weight={COMPONENT_WEIGHTS.resume}
+              note={readiness.evidence.resume ? `Latest analysis, ${readiness.evidence.resume.target_role}` : "No resume analysed yet"}
+            />
+            <Bar icon={UserCheck} label={COMPONENT_LABELS.self} value={check ? scores.self : null} weight={COMPONENT_WEIGHTS.self} note={check ? "From your readiness check" : "Not counted until you take the readiness check"} />
+            <Bar icon={BookOpen} label={COMPONENT_LABELS.learning} value={scores.learning} weight={COMPONENT_WEIGHTS.learning} note={`${finished.size} resources finished`} />
           </div>
         </div>
       </Card>
@@ -275,7 +293,7 @@ export default function ReportPage() {
         </div>
       </div>
 
-      <Card title="Your next 3 steps">
+      <Card title="Your next steps">
         {actions.length ? (
           <ol className="grid gap-3 lg:grid-cols-3">
             {actions.slice(0, 3).map((a, i) => (
@@ -311,7 +329,7 @@ export default function ReportPage() {
           ))}
         </ul>
         <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Target size={13} aria-hidden="true" /> How the index is made: resume 35%, mock interviews 40%, learning 25%. A part with no data counts as 0.
+          <Target size={13} aria-hidden="true" /> {`How the score is made: interviews ${weight("interview")}, skills ${weight("skills")}, resume ${weight("resume")}, self-assessment ${weight("self")}, learning ${weight("learning")}. The Readiness page uses the same score.`}
         </p>
       </Card>
     </div>
