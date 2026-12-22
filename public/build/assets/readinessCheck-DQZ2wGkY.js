@@ -1,0 +1,1 @@
+const s=t=>`nexthire.readiness.${t}`;function a(t){try{const e=JSON.parse(window.localStorage.getItem(s(t))??"null");return e&&typeof e.role=="string"&&e.ratings&&typeof e.ratings=="object"&&!Number.isNaN(Date.parse(e.assessed_at))?e:null}catch{return null}}function n(t,e){try{window.localStorage.setItem(s(t),JSON.stringify(e))}catch{}}export{a as l,n as s};

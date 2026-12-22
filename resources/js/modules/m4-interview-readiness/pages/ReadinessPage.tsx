@@ -8,6 +8,7 @@ import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { AssessmentResultView } from "../components/AssessmentResultView"
 import { AssessmentWizard } from "../components/AssessmentWizard"
 import { computeReadiness, type AssessmentResult } from "../services/assessmentEngine"
+import { loadReadinessCheck, saveReadinessCheck, type ReadinessCheck } from "../services/readinessCheck"
 import { moduleLabel } from "@/components/navigation"
 
 interface Data {
@@ -16,11 +17,17 @@ interface Data {
   learning: LearningProgressRow[]
 }
 
+const assess = (check: ReadinessCheck, data: Data): AssessmentResult => ({
+  ...computeReadiness({ role: check.role, ratings: check.ratings, ...data }),
+  target_role: check.role,
+  assessed_at: check.assessed_at,
+})
+
 export default function ReadinessPage() {
   const { profile } = useAuth()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // The ERD has no readiness table: the result lives in page state only.
+  // The ERD has no readiness table: the answers are kept in this browser and the score is computed again.
   const [result, setResult] = useState<AssessmentResult | null>(null)
   const [mode, setMode] = useState<"wizard" | "result">("wizard")
 
@@ -29,10 +36,16 @@ export default function ReadinessPage() {
     try {
       const [resumes, sessions, learning] = await Promise.all([
         fetchResumes(profile.user_id),
-        fetchSessions(profile.user_id),
+        // Same window as the report: cancelled sessions also count towards the limit.
+        fetchSessions(profile.user_id, 500),
         fetchLearningProgress(profile.user_id),
       ])
       setData({ resumes, sessions, learning })
+      const saved = loadReadinessCheck(profile.user_id)
+      if (saved) {
+        setResult(assess(saved, { resumes, sessions, learning }))
+        setMode("result")
+      }
     } catch (err) {
       setError(errorMessage(err))
     }
@@ -51,8 +64,9 @@ export default function ReadinessPage() {
   const submit = (role: string, ratings: Record<string, number>) => {
     setError(null)
     try {
-      const output = computeReadiness({ role, ratings, resumes: data.resumes, sessions: data.sessions, learning: data.learning })
-      setResult({ ...output, target_role: role, assessed_at: new Date().toISOString() })
+      const check: ReadinessCheck = { role, ratings, assessed_at: new Date().toISOString() }
+      setResult(assess(check, data))
+      saveReadinessCheck(profile.user_id, check)
       setMode("result")
       window.scrollTo({ top: 0, behavior: "smooth" })
     } catch (err) {

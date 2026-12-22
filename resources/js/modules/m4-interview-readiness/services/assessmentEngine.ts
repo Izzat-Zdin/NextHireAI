@@ -1,6 +1,7 @@
 // Rule-based Career Readiness engine. Combines real evidence (resume analyses,
 // mock interviews, learning progress) with the candidate's self-assessment.
 // The ERD has no readiness table, so results are computed live and never stored.
+// This is the only readiness formula: the Career Readiness Report (Module 6) uses it too.
 import { average, clamp } from "@/lib/format"
 import { completedSessions } from "@/lib/insights"
 import { roleSkills, skillLabel } from "@/lib/skills"
@@ -61,7 +62,8 @@ const ratingToScore = (rating?: number) => (rating ? (clamp(rating, 1, 5) - 1) *
 
 export interface AssessmentInput {
   role: string
-  ratings: Record<string, number>
+  /** null = no self-assessment yet: an estimate from the evidence alone. */
+  ratings: Record<string, number> | null
   resumes: ResumeRow[]
   sessions: InterviewSessionSummary[]
   learning: LearningProgressRow[]
@@ -75,6 +77,8 @@ export interface AssessmentOutput {
   gaps: ReadinessGap[]
   recommendations: string[]
   summary: string
+  /** What the resume and interview scores are based on. */
+  evidence: { resume: ResumeRow | null; interviews: number; /** Only interviews for the target role were counted. */ roleInterviews: boolean }
 }
 
 /** A computed (unsaved) assessment as shown on the result screen. */
@@ -83,7 +87,8 @@ export interface AssessmentResult extends AssessmentOutput {
   assessed_at: string
 }
 
-export function computeReadiness({ role, ratings, resumes, sessions, learning }: AssessmentInput): AssessmentOutput {
+export function computeReadiness({ role, ratings: answers, resumes, sessions, learning }: AssessmentInput): AssessmentOutput {
+  const ratings = answers ?? {}
   // Evidence
   const latestResume = resumes.find((resume) => resume.target_role === role) ?? resumes[0] ?? null
   const done = completedSessions(sessions)
@@ -98,7 +103,8 @@ export function computeReadiness({ role, ratings, resumes, sessions, learning }:
   const required = roleSkills(role)
   const skillScores = required.map((tag, index) => {
     const self = ratingToScore(ratings[`skill:${tag}`])
-    const score = Math.round(resumeSkills.has(tag) ? self * 0.5 + 65 * 0.5 : self * 0.7)
+    const onResume = resumeSkills.has(tag)
+    const score = answers ? Math.round(onResume ? self * 0.5 + 65 * 0.5 : self * 0.7) : onResume ? 65 : 0
     return { tag, score, important: index < 3 }
   })
   const weightedSkill = skillScores.reduce((sum, item) => sum + item.score * (item.important ? 2 : 1), 0)
@@ -112,11 +118,10 @@ export function computeReadiness({ role, ratings, resumes, sessions, learning }:
     self: average(SOFT_QUESTIONS.map((question) => ratingToScore(ratings[question.id]))),
   }
 
+  // Without a self-assessment its 10% is left out and the other weights are scaled up to 100%.
+  const counted = (Object.keys(COMPONENT_WEIGHTS) as (keyof ComponentScores)[]).filter((key) => answers || key !== "self")
   const overall_score = Math.round(
-    (Object.keys(COMPONENT_WEIGHTS) as (keyof ComponentScores)[]).reduce(
-      (sum, key) => sum + component_scores[key] * COMPONENT_WEIGHTS[key],
-      0,
-    ),
+    counted.reduce((sum, key) => sum + component_scores[key] * COMPONENT_WEIGHTS[key], 0) / counted.reduce((sum, key) => sum + COMPONENT_WEIGHTS[key], 0),
   )
   const readiness_level: ReadinessLevel =
     overall_score >= 80 ? "highly_ready" : overall_score >= 65 ? "ready" : overall_score >= 45 ? "developing" : "not_ready"
@@ -181,6 +186,7 @@ export function computeReadiness({ role, ratings, resumes, sessions, learning }:
     gaps: uniqueGaps,
     recommendations: recommendations.slice(0, 6),
     summary,
+    evidence: { resume: latestResume, interviews: recent.length, roleInterviews: roleSessions.length > 0 },
   }
 }
 
