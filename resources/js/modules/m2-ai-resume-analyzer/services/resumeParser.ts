@@ -2,7 +2,10 @@ import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import mammoth from "mammoth";
 
+import type { TextItem } from "pdfjs-dist/types/src/display/api";
+
 import type { ParsedResume } from "../types";
+import { pdfItemsToText } from "./pdfText";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -152,12 +155,14 @@ async function extractPdf(
       const content =
         await page.getTextContent();
 
+      // Refined by Izzat: keep the line breaks, so headings and bullets are found.
       const text =
-        content.items
-          .map((item: any) =>
-            "str" in item ? item.str : ""
+        pdfItemsToText(
+          content.items.filter(
+            (item): item is TextItem =>
+              "str" in item
           )
-          .join(" ");
+        );
 
       pages.push(text);
 
