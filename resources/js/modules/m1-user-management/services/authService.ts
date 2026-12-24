@@ -110,9 +110,9 @@ export const authService = {
   },
 
   /** Signed-in user changing their password (profile page). */
-  async updatePassword(password: string) {
+  async updatePassword(currentPassword: string, password: string) {
     await api
-    .put("/api/profile/password",{password,password_confirmation: password})
+    .put("/api/profile/password",{current_password: currentPassword,password,password_confirmation: password})
     .catch((error:Error&{errors?:Record<string,string[]>})=>{
       const first=error.errors ? Object.values(error.errors)[0]?.[0] : undefined
         throw new Error(friendlyAuthError(first ?? error.message))
