@@ -7,7 +7,6 @@ import {
   Info,
   MessageSquareText,
   RefreshCw,
-  ShieldCheck,
   ShieldOff,
   UserCheck,
   UserX,
@@ -18,13 +17,13 @@ import { Button as UiButton } from "@/components/shadcn/button"
 import { Separator } from "@/components/shadcn/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
 import { errorMessage, formatDate, scoreTone } from "@/lib/format"
-import type { InterviewTypeDb, SessionStatus, UserProfile, UserRole, UserStatus } from "@/lib/types"
+import type { InterviewTypeDb, SessionStatus, UserProfile, UserStatus } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { UserRoleBadge, UserStatusBadge } from "../components/UserStatusBadge"
-import { getUser, getUserActivity, setRole, setStatus, type UserActivity } from "../services/adminUserService"
+import { demoteToUser, getUser, getUserActivity, setStatus, type UserActivity } from "../services/adminUserService"
 import { INTERVIEW_TYPE_LABEL, SESSION_STATUS_BADGE } from "@/modules/m3-mock-interview/labels"
 
-type PendingAction = { kind: "status"; next: UserStatus } | { kind: "role"; next: UserRole }
+type PendingAction = { kind: "status"; next: UserStatus } | { kind: "demote" }
 
 function actionCopy(action: PendingAction, name: string) {
   if (action.kind === "status") {
@@ -42,19 +41,12 @@ function actionCopy(action: PendingAction, name: string) {
           danger: false,
         }
   }
-  return action.next === "admin"
-    ? {
-        title: "Promote to admin?",
-        body: `${name} will be able to view every user's data, manage accounts and edit learning resources.`,
-        confirm: "Promote to admin",
-        danger: false,
-      }
-    : {
-        title: "Demote to user?",
-        body: `${name} will lose access to all admin pages and only see their own data.`,
-        confirm: "Demote to user",
-        danger: true,
-      }
+  return {
+    title: "Demote to user?",
+    body: `${name} will lose access to all admin pages and only see their own data.`,
+    confirm: "Demote to user",
+    danger: true,
+  }
 }
 
 export default function AdminUserDetailPage() {
@@ -100,13 +92,13 @@ export default function AdminUserDetailPage() {
     setSaving(true)
     setActionError(null)
     try {
-      const updated = pending.kind === "status" ? await setStatus(profile.user_id, pending.next) : await setRole(profile.user_id, pending.next)
+      const updated = pending.kind === "status" ? await setStatus(profile.user_id, pending.next) : await demoteToUser(profile.user_id)
       setProfile(updated)
       if (pending.kind === "status") {
         setDeactivatedNote(pending.next === "inactive")
         setFlash(pending.next === "inactive" ? "Account deactivated." : "Account activated.")
       } else {
-        setFlash(pending.next === "admin" ? "User promoted to admin." : "Admin demoted to user.")
+        setFlash("Admin demoted to user.")
       }
       setPending(null)
     } catch (err) {
@@ -214,13 +206,9 @@ export default function AdminUserDetailPage() {
                 <UserCheck /> Activate account
               </Button>
             )}
-            {isAdminUser ? (
-              <Button variant="secondary" disabled={isSelf} onClick={() => ask({ kind: "role", next: "user" })}>
+            {isAdminUser && (
+              <Button variant="secondary" disabled={isSelf} onClick={() => ask({ kind: "demote" })}>
                 <ShieldOff /> Demote to user
-              </Button>
-            ) : (
-              <Button variant="secondary" disabled={isSelf} onClick={() => ask({ kind: "role", next: "admin" })}>
-                <ShieldCheck /> Promote to admin
               </Button>
             )}
             <Separator className="my-2" />

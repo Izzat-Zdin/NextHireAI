@@ -121,11 +121,16 @@ class UserController extends Controller
         return response()->json($user->fresh()->toProfileArray());
     }
 
-    /** PATCH /api/admin/users/{user}/role  body: { role } */
+    /**
+     * PATCH /api/admin/users/{user}/role  body: { role: "user" }
+     * Only takes admin access away. Nobody can be made an admin in the app; that is done in the database.
+     */
     public function updateRole(Request $request, User $user): JsonResponse
     {
         $data = $request->validate([
-            'role' => ['required', 'in:user,admin'],
+            'role' => ['required', 'in:user'],
+        ], [
+            'role.in' => 'Users cannot be made an admin in the app.',
         ]);
 
         $this->guardSelf($request, $user);

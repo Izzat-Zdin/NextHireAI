@@ -60,6 +60,7 @@ export function setStatus(userId: string, status: UserStatus): Promise<UserProfi
   return api.patch<UserProfile>(`/api/admin/users/${userId}/status`, { status })
 }
 
-export function setRole(userId: string, role: UserRole): Promise<UserProfile> {
-  return api.patch<UserProfile>(`/api/admin/users/${userId}/role`, { role })
+/** Takes admin access away. There is no way to make someone an admin in the app. */
+export function demoteToUser(userId: string): Promise<UserProfile> {
+  return api.patch<UserProfile>(`/api/admin/users/${userId}/role`, { role: "user" })
 }
