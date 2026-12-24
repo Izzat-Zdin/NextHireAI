@@ -75,3 +75,11 @@ export async function syncReadinessCheck(userId: string): Promise<boolean> {
     return false
   }
 }
+
+/** Every check in the account, newest first; only the browser's own check while the account has none. */
+export async function fetchReadinessHistory(userId: string): Promise<ReadinessCheck[]> {
+  await syncReadinessCheck(userId)
+  const checks = await api.get<ReadinessCheck[]>("/api/readiness/history").catch(() => [] as ReadinessCheck[])
+  const local = loadReadinessCheck(userId)
+  return checks.length || !local ? checks : [local]
+}

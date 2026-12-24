@@ -1,5 +1,7 @@
 // Pure helpers that turn the user's real data into progress insights:
 // period filtering, skills development, next-step recommendations and an activity feed.
+import { computeReadiness } from "@/modules/m4-interview-readiness/services/assessmentEngine"
+import type { ReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import { completedSessions, rankResources, type SkillGap } from "@/lib/insights"
 import { roleSkills, skillLabel } from "@/lib/skills"
 import type { InterviewSessionSummary, InterviewTypeDb, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
@@ -194,4 +196,39 @@ export function recentActivity(input: {
       })),
   ]
   return sortNewest(items, (item) => item.date).slice(0, input.limit ?? 8)
+}
+
+/**
+ * Readiness score at each check for one role, oldest first, then the score now. Scores are not stored, so each
+ * one is computed from that check's answers and what the user had finished by then (deleted items are left out).
+ */
+export function readinessTrend(input: {
+  role: string | null
+  /** Newest first. */
+  checks: ReadinessCheck[]
+  months: number
+  resumes: ResumeRow[]
+  sessions: InterviewSessionSummary[]
+  progress: LearningProgressRow[]
+  resources: LearningResource[]
+}) {
+  const { role, resumes, sessions, progress, resources } = input
+  const checks = input.checks.filter((check) => check.role === role)
+  if (!role || !checks.length) return { values: [], labels: [] }
+  const score = (check: ReadinessCheck, until: number) =>
+    Math.round(
+      computeReadiness({
+        role,
+        ratings: check.ratings,
+        resumes: resumes.filter((row) => Date.parse(resumeDate(row)) <= until),
+        sessions: sessions.filter((row) => Date.parse(sessionDate(row)) <= until),
+        learning: until === Infinity ? progress : progress.filter((row) => row.completed_at && Date.parse(row.completed_at) <= until),
+        resources,
+      }).overall_score,
+    )
+  const shown = withinPeriod(checks, (check) => check.assessed_at, input.months).slice(0, 7).reverse()
+  return {
+    values: [...shown.map((check) => score(check, Date.parse(check.assessed_at))), score(checks[0], Infinity)],
+    labels: [...shown.map((check) => new Date(check.assessed_at).toLocaleDateString("en-MY", { day: "numeric", month: "short" })), "Now"],
+  }
 }

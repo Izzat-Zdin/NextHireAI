@@ -75,6 +75,19 @@ class ReadinessCheckTest extends TestCase
         $this->assertSame(2, ReadinessCheck::count());
     }
 
+    public function test_history_lists_only_the_users_own_checks_newest_first(): void
+    {
+        $this->actingAs($this->makeUser())->postJson('/api/readiness', $this->body())->assertOk();
+        $this->actingAs($this->makeUser());
+        $this->getJson('/api/readiness/history')->assertOk()->assertExactJson([]);
+        foreach (['2026-12-01T00:00:00Z', '2026-12-03T00:00:00Z', '2026-12-02T00:00:00Z'] as $time) {
+            $this->postJson('/api/readiness', $this->body(['assessed_at' => $time]))->assertOk();
+        }
+
+        $times = array_column($this->getJson('/api/readiness/history')->assertOk()->json(), 'assessed_at');
+        $this->assertSame(['2026-12-03T00:00:00.000000Z', '2026-12-02T00:00:00.000000Z', '2026-12-01T00:00:00.000000Z'], $times);
+    }
+
     public function test_the_same_check_sent_twice_is_one_row(): void
     {
         $this->actingAs($this->makeUser());
@@ -102,6 +115,7 @@ class ReadinessCheckTest extends TestCase
     {
         $this->getJson('/api/readiness')->assertUnauthorized();
         $this->postJson('/api/readiness', $this->body())->assertUnauthorized();
+        $this->getJson('/api/readiness/history')->assertUnauthorized();
 
         $this->actingAs($this->makeUser());
         foreach ([['ratings' => []], ['ratings' => ['star' => 9]], ['role' => ''], ['assessed_at' => 'soon']] as $bad) {

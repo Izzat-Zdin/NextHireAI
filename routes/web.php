@@ -97,6 +97,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
         // Module 4
         Route::get('/readiness', [ReadinessController::class, 'show']);
+        Route::get('/readiness/history', [ReadinessController::class, 'history']);
         Route::post('/readiness', [ReadinessController::class, 'store'])->middleware('throttle:30,1');
 
         // Module 5 (+ catalogue shared with 4 and 6)
