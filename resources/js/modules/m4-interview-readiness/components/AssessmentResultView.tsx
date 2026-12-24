@@ -161,7 +161,7 @@ export function AssessmentResultView({
             }
           >
             {assessment.gaps.length === 0 ? (
-              <EmptyState icon={Target} title="No significant gaps" text="Every required skill scored 70% or higher. Great work!" />
+              <EmptyState icon={Target} title="No skill gaps left" text={assessment.studied.length ? "You have studied every missing skill. Add them to your resume next." : "Your resume shows every skill this role needs. Great work!"} />
             ) : (
               <div className="flex flex-col gap-4">
                 {assessment.gaps.map((gap) => (
@@ -177,6 +177,11 @@ export function AssessmentResultView({
                   </div>
                 ))}
               </div>
+            )}
+            {assessment.studied.length > 0 && (
+              <p className="mt-4 border-t pt-4 text-sm leading-relaxed text-muted-foreground">
+                <strong className="font-medium text-foreground">Studied, not on your resume yet:</strong> {assessment.studied.join(", ")}
+              </p>
             )}
           </Card>
         </TabsContent>
@@ -243,7 +248,7 @@ export function AssessmentResultView({
         </UiButton>
       </div>
       <p className="no-print flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground print:hidden">
-        <Info size={13} className="mt-0.5 shrink-0" /> These results are not saved. You can retake the assessment anytime to see an updated score.
+        <Info size={13} className="mt-0.5 shrink-0" /> Your answers are kept in this browser only. The score updates with your latest resume, interviews and learning.
       </p>
     </div>
   )

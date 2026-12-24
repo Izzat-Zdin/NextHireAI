@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react"
 import { moduleLabel } from "@/components/navigation"
 import { Link, useNavigate, useParams } from "@/lib/router"
-import { ArrowLeft, ChevronDown, Download, MessageSquareText, Minus, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react"
+import { ArrowLeft, BookOpen, ChevronDown, Download, MessageSquareText, Minus, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react"
 import { Alert, Button, Card, EmptyState, LoadingState, Modal } from "@/components/ui"
 import { errorMessage, formatDateTime, scoreLabel } from "@/lib/format"
 import type { InterviewLanguageDb, InterviewTypeDb } from "@/lib/types"
 import { deleteSession, getSessionDetail, type SessionDetail } from "../services/interviewService"
 import { personaInfo } from "../services/personas"
+import { learningLink } from "../services/focus"
 import { splitFollowUp } from "../services/followUp"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { FollowUpNote } from "../components/FollowUpNote"
@@ -284,7 +285,12 @@ export default function InterviewSessionPage() {
         </ol>
       </section>
 
-      <div className="no-print flex justify-end">
+      <div className="no-print flex flex-wrap justify-end gap-2">
+        <UiButton asChild variant="outline" className="min-h-11 font-semibold max-sm:w-full">
+          <Link to={learningLink(TYPE_TO_UI[session.interview_type])}>
+            <BookOpen aria-hidden="true" /> Find resources to improve
+          </Link>
+        </UiButton>
         <UiButton asChild className="min-h-11 font-semibold max-sm:w-full">
           <Link to="/interview">
             <RotateCcw aria-hidden="true" /> Practice this role again

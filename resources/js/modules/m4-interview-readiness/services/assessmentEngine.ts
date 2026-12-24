@@ -3,9 +3,9 @@
 // The ERD has no readiness table, so results are computed live and never stored.
 // This is the only readiness formula: the Career Readiness Report (Module 6) uses it too.
 import { average, clamp } from "@/lib/format"
-import { completedSessions } from "@/lib/insights"
+import { completedSessions, deriveSkillGaps, openSkillGaps, scoredInterviews, studiedSkills } from "@/lib/insights"
 import { roleSkills, skillLabel } from "@/lib/skills"
-import type { InterviewSessionSummary, LearningProgressRow, ReadinessGap, ReadinessLevel, ResumeRow } from "@/lib/types"
+import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ReadinessGap, ReadinessLevel, ResumeRow } from "@/lib/types"
 
 /** 0-100 score per readiness component. */
 export interface ComponentScores {
@@ -67,6 +67,8 @@ export interface AssessmentInput {
   resumes: ResumeRow[]
   sessions: InterviewSessionSummary[]
   learning: LearningProgressRow[]
+  /** Needed to know which skills the finished resources teach. */
+  resources: LearningResource[]
 }
 
 export interface AssessmentOutput {
@@ -74,11 +76,14 @@ export interface AssessmentOutput {
   overall_score: number
   readiness_level: ReadinessLevel
   strengths: string[]
+  /** The gaps still to close, the same list as Home, Learning and Progress. */
   gaps: ReadinessGap[]
+  /** Skills already studied that the resume does not show yet. */
+  studied: string[]
   recommendations: string[]
   summary: string
   /** What the resume and interview scores are based on. */
-  evidence: { resume: ResumeRow | null; interviews: number; /** Only interviews for the target role were counted. */ roleInterviews: boolean }
+  evidence: { resume: ResumeRow | null; interviews: number; /** Only interviews for the target role (or without a role) were counted. */ roleInterviews: boolean }
 }
 
 /** A computed (unsaved) assessment as shown on the result screen. */
@@ -87,24 +92,24 @@ export interface AssessmentResult extends AssessmentOutput {
   assessed_at: string
 }
 
-export function computeReadiness({ role, ratings: answers, resumes, sessions, learning }: AssessmentInput): AssessmentOutput {
+export function computeReadiness({ role, ratings: answers, resumes, sessions, learning, resources }: AssessmentInput): AssessmentOutput {
   const ratings = answers ?? {}
   // Evidence
-  const latestResume = resumes.find((resume) => resume.target_role === role) ?? resumes[0] ?? null
+  const latestResume = resumes[0] ?? null
   const done = completedSessions(sessions)
-  const roleSessions = done.filter((session) => session.role === role)
-  const recent = (roleSessions.length ? roleSessions : done).slice(0, 3)
+  const interviews = scoredInterviews(sessions, role)
   const completedLearning = learning.filter((item) => item.status === "Completed").length
   const inProgressLearning = learning.filter((item) => item.status === "In Progress").length
 
-  // Skill scores: blend self rating 50/50 with resume evidence (detected skill = 65) when present
+  // Skill scores: blend self rating 50/50 with the evidence when present (on the resume = 65, studied = 45)
   const resumeSkills = new Set(latestResume?.detected_skills ?? [])
+  const studiedTags = studiedSkills(learning, resources)
 
   const required = roleSkills(role)
   const skillScores = required.map((tag, index) => {
     const self = ratingToScore(ratings[`skill:${tag}`])
-    const onResume = resumeSkills.has(tag)
-    const score = answers ? Math.round(onResume ? self * 0.5 + 65 * 0.5 : self * 0.7) : onResume ? 65 : 0
+    const evidence = resumeSkills.has(tag) ? 65 : studiedTags.has(tag) ? 45 : 0
+    const score = answers ? Math.round(evidence ? self * 0.5 + evidence * 0.5 : self * 0.7) : evidence
     return { tag, score, important: index < 3 }
   })
   const weightedSkill = skillScores.reduce((sum, item) => sum + item.score * (item.important ? 2 : 1), 0)
@@ -112,7 +117,7 @@ export function computeReadiness({ role, ratings: answers, resumes, sessions, le
 
   const component_scores: ComponentScores = {
     resume: latestResume ? Math.round(Number(latestResume.overall_score)) : 0,
-    interview: recent.length ? average(recent.map((session) => Number(session.average_score))) : 0,
+    interview: interviews.score ?? 0,
     skills: skillWeight ? Math.round(weightedSkill / skillWeight) : 0,
     learning: clamp(completedLearning * 20 + inProgressLearning * 5),
     self: average(SOFT_QUESTIONS.map((question) => ratingToScore(ratings[question.id]))),
@@ -126,29 +131,11 @@ export function computeReadiness({ role, ratings: answers, resumes, sessions, le
   const readiness_level: ReadinessLevel =
     overall_score >= 80 ? "highly_ready" : overall_score >= 65 ? "ready" : overall_score >= 45 ? "developing" : "not_ready"
 
-  // Gaps
-  const gaps: ReadinessGap[] = skillScores
-    .filter((item) => item.score < 70)
-    .map((item) => ({
-      skill: skillLabel(item.tag),
-      tag: item.tag,
-      score: item.score,
-      priority: (item.score < 45 && item.important ? "High" : item.score < 55 ? "Medium" : "Low") as ReadinessGap["priority"],
-    }))
-  if (component_scores.interview < 60 || ratingToScore(ratings.star) < 50) {
-    gaps.push({
-      skill: skillLabel("star-method"),
-      tag: "star-method",
-      score: Math.min(component_scores.interview || 100, ratingToScore(ratings.star) || 100),
-      priority: component_scores.interview < 45 ? "High" : "Medium",
-    })
-  }
-  if (ratingToScore(ratings.communication) < 50) {
-    gaps.push({ skill: skillLabel("communication"), tag: "communication", score: ratingToScore(ratings.communication), priority: "Medium" })
-  }
-  const order = { High: 0, Medium: 1, Low: 2 }
-  gaps.sort((a, b) => order[a.priority] - order[b.priority] || a.score - b.score)
-  const uniqueGaps = gaps.filter((gap, index) => gaps.findIndex((other) => other.tag === gap.tag) === index)
+  // Gaps: the shared rule, so every module lists the same ones. Only the score shown includes the self ratings.
+  const allGaps = deriveSkillGaps({ targetRole: role, latestResume, sessions, learning, resources })
+  const scoreOf = new Map(skillScores.map((item) => [item.tag, item.score]))
+  const gaps: ReadinessGap[] = openSkillGaps(allGaps).map((gap) => ({ skill: gap.label, tag: gap.tag, score: scoreOf.get(gap.tag) ?? gap.score, priority: gap.priority }))
+  const studied = allGaps.filter((gap) => gap.studied).map((gap) => gap.label)
 
   // Strengths
   const strengths: string[] = []
@@ -164,8 +151,11 @@ export function computeReadiness({ role, ratings: answers, resumes, sessions, le
   else if (latestResume.overall_score < 70) recommendations.push(`Improve your resume (currently ${component_scores.resume}/100) — apply the high-priority suggestions and re-analyse.`)
   if (!done.length) recommendations.push("Complete at least one mock interview so your interview performance can be measured.")
   else if (component_scores.interview < 70) recommendations.push("Practise 2–3 more mock interviews focusing on STAR structure and measurable results.")
-  for (const gap of uniqueGaps.filter((g) => g.priority === "High").slice(0, 2)) recommendations.push(`Close your ${gap.skill} gap with a recommended course or practice project.`)
+  if (studied.length) recommendations.push(`Add what you have studied to your resume: ${studied.slice(0, 3).join(", ")}.`)
+  for (const gap of gaps.filter((g) => g.priority === "High").slice(0, 2)) recommendations.push(`Close your ${gap.skill} gap with a recommended course or practice project.`)
   if (!completedLearning && !inProgressLearning) recommendations.push("Start a recommended learning resource to build your weakest skills.")
+  if (answers && ratingToScore(ratings.star) < 50) recommendations.push("Practise answering with STAR: Situation, Task, Action, Result.")
+  if (answers && ratingToScore(ratings.communication) < 50) recommendations.push("Practise explaining your work in two or three simple sentences.")
   if (ratingToScore(ratings.company_research) < 50) recommendations.push("Before each interview, research the company's products, values and recent news.")
   if (!recommendations.length) recommendations.push("You are in great shape — keep practising advanced questions and start applying to roles.")
 
@@ -176,17 +166,18 @@ export function computeReadiness({ role, ratings: answers, resumes, sessions, le
     not_ready: "not yet ready",
   }[readiness_level]
   const weakest = (Object.keys(component_scores) as (keyof ComponentScores)[]).sort((a, b) => component_scores[a] - component_scores[b])[0]
-  const summary = `You are ${levelText} for ${role} roles with an overall score of ${overall_score}/100. Your biggest opportunity is ${COMPONENT_LABELS[weakest].toLowerCase()}${uniqueGaps[0] ? `, followed by ${uniqueGaps[0].skill}` : ""}.`
+  const summary = `You are ${levelText} for ${role} roles with an overall score of ${overall_score}/100. Your biggest opportunity is ${COMPONENT_LABELS[weakest].toLowerCase()}${gaps[0] ? `, followed by ${gaps[0].skill}` : ""}.`
 
   return {
     component_scores,
     overall_score,
     readiness_level,
     strengths: strengths.slice(0, 5),
-    gaps: uniqueGaps,
+    gaps,
+    studied,
     recommendations: recommendations.slice(0, 6),
     summary,
-    evidence: { resume: latestResume, interviews: recent.length, roleInterviews: roleSessions.length > 0 },
+    evidence: { resume: latestResume, interviews: interviews.list.length, roleInterviews: interviews.forRole },
   }
 }
 

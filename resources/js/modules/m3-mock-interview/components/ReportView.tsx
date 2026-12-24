@@ -1,12 +1,12 @@
 import React from "react"
-import { ArrowLeft, ChevronRight, Download, FileText, History, House, Minus, Plus, Target } from "lucide-react"
+import { ArrowLeft, BookOpen, ChevronRight, Download, FileText, History, House, Minus, Plus, Target } from "lucide-react"
 import type { AnswerRecord, SetupConfig } from "../types"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { isSkippedAnswer } from "../services/answerStatus"
 import { checkStar } from "../services/starCheck"
 import { splitFollowUp, stripFollowUp } from "../services/followUp"
 import { FollowUpNote } from "./FollowUpNote"
-import { FOCUS, sessionSkillValue } from "../services/focus"
+import { FOCUS, learningLink, sessionSkillValue } from "../services/focus"
 import { personaInfo } from "../services/personas"
 import { FlowBar, PageHeading, formatClock, improvementPoints, scoreBarClass, scoreTextClass } from "./room/RoomParts"
 import { Button } from "@/components/shadcn/button"
@@ -207,6 +207,19 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
               {workOn.length > 0 && <Points title={r.workOn} items={workOn} tone="improve" />}
             </section>
           )}
+
+          <section className="no-print flex items-center gap-3 rounded-2xl border bg-card p-4 text-card-foreground">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-primary">
+              <BookOpen className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{r.learnTitle}</p>
+              <p className="text-xs text-muted-foreground">{config.type === "technical" ? r.learnRole : r.learnStar}</p>
+            </div>
+            <Button asChild variant="outline" className="min-h-10 shrink-0">
+              <Link to={learningLink(config.type)}>{r.learnButton}</Link>
+            </Button>
+          </section>
 
           <section className="no-print flex items-center gap-3 rounded-2xl border border-primary/25 bg-[var(--iv-selected)] p-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-card text-primary">

@@ -5,9 +5,11 @@ import { Alert } from "@/components/ui"
 import { errorMessage } from "@/lib/format"
 import { ApiError } from "@/lib/api"
 import { fetchResumes, fetchSessions } from "@/lib/insights"
+import { canonicalRole } from "@/lib/skills"
 import type { InterviewSessionSummary } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { isTestAccountEmail } from "@/modules/m1-user-management/services/authService"
+import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import type { AnswerRecord, Difficulty, InterviewType, Language, Persona, QuestionItem, ResumeContext, SetupConfig } from "./types"
 import { SetupPage } from "./components/setup/SetupPage"
 import { InterviewRoom } from "./components/room/InterviewRoom"
@@ -70,7 +72,7 @@ function readLocalSetup(): { difficulty?: Difficulty; questionCount?: number } {
 function restoreSession(data: ResumeData) {
   const type = DB_TYPE_TO_UI[data.session.interview_type] ?? DEFAULT_CONFIG.type
   const language: Language = data.session.language === "Malay" ? "ms-MY" : "en-MY"
-  const role = data.session.role === "General" ? "" : data.session.role
+  const role = data.session.role === "General" ? "" : canonicalRole(data.session.role)
   const config: SetupConfig = {
     ...DEFAULT_CONFIG,
     role,
@@ -186,6 +188,9 @@ export function MockInterviewModule() {
     fetchResumes(userId, 1)
       .then(([latest]) => {
         if (cancelled) return
+        // Start with the role the other modules work with. Only while nothing on the page has been changed yet.
+        const { role } = currentTarget(userId, { resumes: latest ? [latest] : [], sessions: [] })
+        if (role) setConfig((current) => (current === DEFAULT_CONFIG ? { ...current, role } : current))
         setResume(
           latest
             ? {
@@ -274,7 +279,7 @@ export function MockInterviewModule() {
         ? current
         : {
             ...current,
-            role: current.role || (lastSession.role !== "General" ? lastSession.role : ""),
+            role: current.role || (lastSession.role !== "General" ? canonicalRole(lastSession.role) : ""),
             language: lastSession.language === "Malay" ? "ms-MY" : "en-MY",
             type: info.type ?? DB_TYPE_TO_UI[lastSession.interview_type] ?? current.type,
           },
@@ -286,7 +291,7 @@ export function MockInterviewModule() {
     const local = readLocalSetup()
     setConfig({
       ...DEFAULT_CONFIG,
-      role: lastSession.role === "General" ? "" : lastSession.role,
+      role: lastSession.role === "General" ? "" : canonicalRole(lastSession.role),
       type: DB_TYPE_TO_UI[lastSession.interview_type] ?? DEFAULT_CONFIG.type,
       language: lastSession.language === "Malay" ? "ms-MY" : "en-MY",
       persona: (["friendly", "strict", "neutral"] as Persona[]).includes(lastSession.persona as Persona)

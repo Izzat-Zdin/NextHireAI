@@ -1,6 +1,6 @@
 // Pure helpers that turn the user's real data into progress insights:
 // period filtering, skills development, next-step recommendations and an activity feed.
-import { completedSessions, deriveSkillGaps, inferTargetRole, rankResources } from "@/lib/insights"
+import { completedSessions, rankResources, type SkillGap } from "@/lib/insights"
 import { roleSkills, skillLabel } from "@/lib/skills"
 import type { InterviewSessionSummary, InterviewTypeDb, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
 
@@ -80,8 +80,11 @@ export function nextSteps(input: {
   sessions: InterviewSessionSummary[]
   progress: LearningProgressRow[]
   resources: LearningResource[]
+  targetRole: string | null
+  /** The skill gaps still to close (openSkillGaps). */
+  gaps: SkillGap[]
 }): NextStep[] {
-  const { progress, resources } = input
+  const { progress, resources, targetRole, gaps } = input
   const resumes = sortNewest(input.resumes, resumeDate)
   const sessions = sortNewest(input.sessions, (row) => row.created_at)
   const steps: NextStep[] = []
@@ -117,8 +120,6 @@ export function nextSteps(input: {
     cta: "Check readiness",
   })
 
-  const targetRole = inferTargetRole({ resumes, sessions })
-  const gaps = deriveSkillGaps({ targetRole, latestResume: resumes[0] ?? null, sessions })
   const top = rankResources(resources, gaps, targetRole, progress).find((item) => item.score > 0)
   if (top) {
     const inProgress = progress.find((item) => item.resource_id === top.resource.resource_id)?.status === "In Progress"

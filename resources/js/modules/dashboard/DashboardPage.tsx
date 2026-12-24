@@ -19,8 +19,9 @@ import {
   fetchResources,
   fetchResumes,
   fetchSessions,
-  inferTargetRole,
+  openSkillGaps,
   rankResources,
+  scoredInterviews,
   type RankedResource,
   type SkillGap,
 } from "@/lib/insights"
@@ -29,7 +30,7 @@ import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { typeLabel } from "@/modules/m5-learning-recommendation/resourceMeta"
 import { api } from "@/lib/api"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
-import { loadReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "@/modules/m6-recommendation-tracking/components/SkillProfile"
 
 interface Data {
@@ -77,24 +78,23 @@ export default function DashboardPage() {
   const previousResume = data.resumes[1] ?? null
   const done = completedSessions(data.sessions)
   const latestSession = done[0]
-  const recentScores = done.slice(0, 3).map((session) => Number(session.average_score))
-  // Interview score: the average of the last 3 interviews. (Not the Readiness module's result, which is not saved.)
-  const interviewAvg = recentScores.length ? Math.round(recentScores.reduce((sum, value) => sum + value, 0) / recentScores.length) : 0
+  // Role, interview score and skill gaps come from the shared rules in lib/insights.ts, so every module shows the same.
+  const { role: targetRole, check: readinessCheck } = currentTarget(profile.user_id, data)
+  const interviews = scoredInterviews(data.sessions, targetRole)
+  const recentScores = interviews.list
+  const interviewAvg = interviews.score ?? 0
   const interviewLevel = !recentScores.length ? "No data" : interviewAvg >= 75 ? "Ready" : interviewAvg >= 60 ? "Almost" : "Practise"
   const bestScore = done.length ? Math.round(Math.max(...done.map((s) => Number(s.average_score)))) : 0
-  const targetRole = inferTargetRole({ resumes: data.resumes, sessions: data.sessions })
-  const gaps: SkillGap[] = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions })
-  const ranked: RankedResource[] = rankResources(data.resources, gaps, targetRole, data.learning)
+  const gaps: SkillGap[] = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions, learning: data.learning, resources: data.resources })
+  const openGaps = openSkillGaps(gaps)
+  const ranked: RankedResource[] = rankResources(data.resources, openGaps, targetRole, data.learning)
   const learningDone = new Set(data.learning.filter((item) => item.status === "Completed").map((item) => item.resource_id))
-  // Skills the user has already studied (a completed resource teaches it), even if the resume does not show it yet.
-  const studiedTags = new Set(data.resources.filter((r) => learningDone.has(r.resource_id)).flatMap((r) => r.skill_tags))
-  const openGaps = gaps.filter((gap) => !studiedTags.has(gap.tag))
   const gapNote = (gap: SkillGap) =>
     gap.tag === "star-method"
       ? `Recent interviews average ${gap.score}/100`
       : gap.tag === "interview-skills"
         ? "No mock interview yet"
-        : studiedTags.has(gap.tag)
+        : gap.studied
           ? "Not on your resume yet"
           : latestResume
             ? "Not found on your resume"
@@ -110,8 +110,7 @@ export default function DashboardPage() {
   const learningInProgress = data.learning.filter((item) => item.status === "In Progress").length
   const resourceTitle = new Map(data.resources.map((resource) => [resource.resource_id, resource.title]))
 
-  // The path to interview-ready: one goal per module. "open" = not known here (the readiness check is only kept in the browser it was taken in).
-  const readinessCheck = loadReadinessCheck(profile.user_id)
+  // The path to interview-ready: one goal per module. "open" = not taken in this browser (the readiness check is only kept there).
   type GoalState = "done" | "todo" | "open"
   const goals: Record<string, { goal: string; now: string; state: GoalState }> = {
     "/profile": { goal: "Set up your profile", now: profile.full_name ? "Done" : "Add your name", state: profile.full_name ? "done" : "todo" },
@@ -131,13 +130,13 @@ export default function DashboardPage() {
       state: readinessCheck ? "done" : "open",
     },
     "/learning": {
-      goal: "Study your priority skill gaps",
-      now: gaps.length ? (openGaps.length ? `${openGaps.length} of ${gaps.length} left` : "All studied") : `${learningCompleted} resources completed`,
-      state: gaps.length && !openGaps.length ? "done" : "todo",
+      goal: "Close your skill gaps",
+      now: gaps.length ? (openGaps.length ? `${openGaps.length} of ${gaps.length} left` : "All studied") : "No gaps left",
+      state: openGaps.length ? "todo" : "done",
     },
   }
   const goalsDone = Object.values(goals).filter((g) => g.state === "done").length
-  const goalsTotal = Object.values(goals).filter((g) => g.state !== "open").length
+  const goalsTotal = Object.values(goals).length
 
   const axes = skillAxes(trends ?? [], latestResume ? latestResume.overall_score : null)
   const skill = strengthsAndFocus(trends ? axes : [])
@@ -196,7 +195,7 @@ export default function DashboardPage() {
               <strong className="font-heading text-base font-semibold">Interview score</strong>
               <span className="text-sm text-muted-foreground">
                 {recentScores.length
-                  ? `Average of your last ${recentScores.length > 1 ? `${recentScores.length} mock interviews` : "mock interview"}. 75+ is interview-ready.`
+                  ? `Average of your last ${recentScores.length > 1 ? `${recentScores.length} mock interviews` : "mock interview"}${interviews.forRole && targetRole ? ` for ${targetRole}` : ""}. 75+ is interview-ready.`
                   : "Complete a mock interview to get a score."}
               </span>
             </div>
@@ -240,7 +239,7 @@ export default function DashboardPage() {
               ? `${openGaps[0].label} first`
               : gaps.length
                 ? "All studied. Update your resume"
-                : "No major gaps found"
+                : `Your resume shows every ${targetRole ?? "role"} skill`
           }
           tone="amber"
         />
@@ -290,13 +289,13 @@ export default function DashboardPage() {
         <Card title="Priority skill gaps">
           {gaps.length ? (
             <div className="flex flex-col gap-4">
-              {[...openGaps, ...gaps.filter((gap) => studiedTags.has(gap.tag))].slice(0, 4).map((gap) => (
+              {gaps.slice(0, 4).map((gap) => (
                 <div key={gap.tag} className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-medium">{gap.label}</span>
                     <span className="text-xs text-muted-foreground">{gapNote(gap)}</span>
                   </div>
-                  {studiedTags.has(gap.tag) ? (
+                  {gap.studied ? (
                     <Badge tone="green">Studied</Badge>
                   ) : (
                     <Badge tone={gap.priority === "High" ? "amber" : gap.priority === "Medium" ? "blue" : "slate"}>{gap.priority}</Badge>
@@ -305,12 +304,12 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm leading-relaxed text-muted-foreground">No major gaps found. Analyse an updated resume to keep this list current.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">No gaps left: your latest resume shows every skill {targetRole ?? "your target role"} needs.</p>
           )}
           {gaps.length > 0 && openGaps.length === 0 ? (
             <>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                You have studied {gaps.length === 1 ? "this skill" : `all ${gaps.length} priority skills`}, but your resume does not list {gaps.length === 1 ? "it" : "them"} yet. Adding them raises your resume score.
+                You have studied {gaps.length === 1 ? "this skill" : `all ${gaps.length} missing skills`}, but your resume does not list {gaps.length === 1 ? "it" : "them"} yet. Adding them raises your resume score.
               </p>
               <Button className="mt-3 w-full" onClick={() => navigate("/resume")}>
                 Update resume
