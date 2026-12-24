@@ -31,10 +31,11 @@ import {
 import { errorMessage, formatDate, scoreLabel, timeAgo } from "@/lib/format"
 import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
-import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget, fetchReadinessHistory, type ReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import {
   learningInPeriod,
   nextSteps,
+  readinessTrend,
   recentActivity,
   resumeDate,
   sessionDate,
@@ -52,6 +53,7 @@ interface ProgressData {
   sessions: InterviewSessionSummary[]
   progress: LearningProgressRow[]
   resources: LearningResource[]
+  checks: ReadinessCheck[]
 }
 
 const PERIODS = [
@@ -136,15 +138,15 @@ export default function ProgressPage() {
     setLoading(true)
     setError(null)
     try {
-      const [resumes, sessions, progress, resources] = await Promise.all([
+      const [resumes, sessions, progress, resources, checks] = await Promise.all([
         fetchResumes(userId),
         // Cancelled sessions also count towards the limit, so ask for plenty (same as Home, Readiness and the report).
         fetchSessions(userId, 500),
         fetchLearningProgress(userId),
         fetchResources(),
-        syncReadinessCheck(userId),
+        fetchReadinessHistory(userId),
       ])
-      setData({ resumes, sessions, progress, resources })
+      setData({ resumes, sessions, progress, resources, checks })
     } catch (err) {
       setError(errorMessage(err, "Could not load your progress data."))
     } finally {
@@ -199,6 +201,7 @@ export default function ProgressPage() {
         inProgress: progress.filter((item) => item.status === "In Progress").length,
         notStarted: progress.filter((item) => item.status === "Not Started").length,
       },
+      readiness: readinessTrend({ ...data, resumes: allResumes, role: targetRole, months }),
       interviewTrend: monthlyTrend(
         done.map((row) => ({ date: sessionDate(row), value: Number(row.average_score) })),
         months,
@@ -363,6 +366,31 @@ export default function ProgressPage() {
           <TrendChart values={view.resumeTrend.values} labels={view.resumeTrend.labels} />
         </Card>
       </div>
+
+      <Card title="Readiness over time" action={view.targetRole && <span className="text-xs text-muted-foreground">{roleName}</span>}>
+        {view.readiness.values.length ? (
+          <>
+            <TrendChart values={view.readiness.values} labels={view.readiness.labels} />
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              Your score each time you took the readiness check, and now. It moves with your resume, interviews and learning.{" "}
+              <Link to="/assessment" className="font-medium text-foreground underline underline-offset-4">
+                Take the check again
+              </Link>
+            </p>
+          </>
+        ) : (
+          <EmptyState
+            icon={Gauge}
+            title="No readiness check yet"
+            text={`Take the readiness check for ${roleName} to start this graph.`}
+            action={
+              <Button variant="secondary" onClick={() => navigate("/assessment")}>
+                Check readiness
+              </Button>
+            }
+          />
+        )}
+      </Card>
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
         <Card

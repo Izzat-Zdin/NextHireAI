@@ -31,6 +31,20 @@ class ReadinessController extends Controller
         return response()->json(['available' => true, 'check' => $check ? $this->present($check) : null]);
     }
 
+    /** GET /api/readiness/history : the last 50 checks, newest first (Module 6 draws the readiness graph from them). */
+    public function history(Request $request): JsonResponse
+    {
+        try {
+            $checks = ReadinessCheck::where('user_id', $request->user()->user_id)->orderByDesc('assessed_at')->limit(50)->get();
+        } catch (QueryException $e) {
+            throw_unless($this->tableMissing($e), $e);
+
+            return response()->json([]);
+        }
+
+        return response()->json($checks->map(fn (ReadinessCheck $check) => $this->present($check))->values());
+    }
+
     /** POST /api/readiness  body: { role, ratings: { "skill:sql": 1-5, ... }, assessed_at } */
     public function store(Request $request): JsonResponse
     {
