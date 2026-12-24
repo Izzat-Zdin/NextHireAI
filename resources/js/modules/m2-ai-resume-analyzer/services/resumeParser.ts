@@ -125,6 +125,11 @@ async function extractDocx(
   return result.value;
 }
 
+/** Opens a PDF with the worker set up above. */
+export function openPdf(data: Uint8Array) {
+  return getDocument({ data }).promise;
+}
+
 async function extractPdf(
   file: File
 ): Promise<{
@@ -137,7 +142,7 @@ async function extractPdf(
   );
 
   const pdf =
-    await getDocument({ data }).promise;
+    await openPdf(data);
 
   const pages: string[] = [];
 
@@ -155,7 +160,7 @@ async function extractPdf(
       const content =
         await page.getTextContent();
 
-      // Refined by Izzat: keep the line breaks, so headings and bullets are found.
+      // Keep the line breaks, so headings and bullets are found.
       const text =
         pdfItemsToText(
           content.items.filter(
