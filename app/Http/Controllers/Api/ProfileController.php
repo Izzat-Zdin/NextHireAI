@@ -109,11 +109,16 @@ class ProfileController extends Controller
         ]);
     }
 
-    /** PUT /api/profile/password  body: { password, password_confirmation } */
+    /** PUT /api/profile/password  body: { current_password, password, password_confirmation } */
     public function updatePassword(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'password' => ['required', 'confirmed', Rules\Password::min(8)],
+            // Asked again, so an unlocked laptop is not enough to take over the account.
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'confirmed', Rules\Password::min(8), 'different:current_password'],
+        ], [
+            'current_password.current_password' => 'Your current password is not correct.',
+            'password.different' => 'Choose a new password that is different from your current one.',
         ]);
 
         $request->user()->forceFill(['password' => $data['password']])->save();

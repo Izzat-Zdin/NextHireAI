@@ -67,7 +67,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         // Module 1
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:10,1');
         Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->middleware('throttle:20,1');
         Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto']);
 

@@ -95,7 +95,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [flash, setFlash] = useFlash()
-  const [pw, setPw] = useState({ next: "", confirm: "" })
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" })
   const [pwSaving, setPwSaving] = useState(false)
   const [pwError, setPwError] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
@@ -162,12 +162,13 @@ export default function ProfilePage() {
 
   const changePassword = async () => {
     setPwError(null)
+    if (!pw.current) return setPwError("Enter your current password.")
     if (pw.next.length < 8) return setPwError("Password must be at least 8 characters.")
     if (pw.next !== pw.confirm) return setPwError("Passwords do not match.")
     setPwSaving(true)
     try {
-      await authService.updatePassword(pw.next)
-      setPw({ next: "", confirm: "" })
+      await authService.updatePassword(pw.current, pw.next)
+      setPw({ current: "", next: "", confirm: "" })
       setFlash("Password updated.")
     } catch (err) {
       setPwError(errorMessage(err))
@@ -277,11 +278,15 @@ export default function ProfilePage() {
             <Card className="@container" title="Change password">
               {pwError && <Alert tone="error">{pwError}</Alert>}
               <div className="grid min-w-0 gap-4 @md:grid-cols-2">
+                <div className="@md:col-span-2">
+                  <PasswordField label="Current password" value={pw.current} onChange={(v) => setPw({ ...pw, current: v })} autoComplete="current-password" />
+                  <p className="mt-1.5 text-xs text-muted-foreground">Forgot it? Sign out, then choose “Forgot password” on the sign-in page.</p>
+                </div>
                 <PasswordField label="New password" value={pw.next} onChange={(v) => setPw({ ...pw, next: v })} autoComplete="new-password" />
                 <PasswordField label="Confirm new password" value={pw.confirm} onChange={(v) => setPw({ ...pw, confirm: v })} autoComplete="new-password" />
               </div>
               <div className="mt-5 flex">
-                <Button className="max-sm:w-full" onClick={() => void changePassword()} disabled={pwSaving || !pw.next}>
+                <Button className="max-sm:w-full" onClick={() => void changePassword()} disabled={pwSaving || !pw.current || !pw.next}>
                   {pwSaving ? <Spinner label="Updating…" /> : <><KeyRound /> Update password</>}
                 </Button>
               </div>
