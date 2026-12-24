@@ -25,10 +25,13 @@ const reportText = "pt-1.5 text-sm leading-relaxed text-muted-foreground"
 
 export function AssessmentResultView({
   assessment,
+  inAccount,
   candidateName,
   onRetake,
 }: {
   assessment: AssessmentResult
+  /** The answers are saved to the account, not only in this browser. */
+  inAccount: boolean
   candidateName: string
   onRetake: () => void
 }) {
@@ -248,7 +251,7 @@ export function AssessmentResultView({
         </UiButton>
       </div>
       <p className="no-print flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground print:hidden">
-        <Info size={13} className="mt-0.5 shrink-0" /> Your answers are kept in this browser only. The score updates with your latest resume, interviews and learning.
+        <Info size={13} className="mt-0.5 shrink-0" /> {inAccount ? "Your answers are saved to your account, so you see them on any device." : "Your answers are kept in this browser only."} The score updates with your latest resume, interviews and learning.
       </p>
     </div>
   )

@@ -30,7 +30,7 @@ import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { typeLabel } from "@/modules/m5-learning-recommendation/resourceMeta"
 import { api } from "@/lib/api"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
-import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "@/modules/m6-recommendation-tracking/components/SkillProfile"
 
 interface Data {
@@ -61,7 +61,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!profile) return
-    Promise.all([fetchResumes(profile.user_id, 10), fetchSessions(profile.user_id, 500), fetchLearningProgress(profile.user_id), fetchResources()])
+    Promise.all([fetchResumes(profile.user_id, 10), fetchSessions(profile.user_id, 500), fetchLearningProgress(profile.user_id), fetchResources(), syncReadinessCheck(profile.user_id)])
       .then(([resumes, sessions, learning, resources]) => setData({ resumes, sessions, learning, resources }))
       .catch((err) => setError(errorMessage(err)))
     api
@@ -110,7 +110,7 @@ export default function DashboardPage() {
   const learningInProgress = data.learning.filter((item) => item.status === "In Progress").length
   const resourceTitle = new Map(data.resources.map((resource) => [resource.resource_id, resource.title]))
 
-  // The path to interview-ready: one goal per module. "open" = not taken in this browser (the readiness check is only kept there).
+  // The path to interview-ready: one goal per module. "open" = the readiness check was not taken yet.
   type GoalState = "done" | "todo" | "open"
   const goals: Record<string, { goal: string; now: string; state: GoalState }> = {
     "/profile": { goal: "Set up your profile", now: profile.full_name ? "Done" : "Add your name", state: profile.full_name ? "done" : "todo" },

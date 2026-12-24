@@ -9,7 +9,7 @@ import { canonicalRole } from "@/lib/skills"
 import type { InterviewSessionSummary } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { isTestAccountEmail } from "@/modules/m1-user-management/services/authService"
-import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import type { AnswerRecord, Difficulty, InterviewType, Language, Persona, QuestionItem, ResumeContext, SetupConfig } from "./types"
 import { SetupPage } from "./components/setup/SetupPage"
 import { InterviewRoom } from "./components/room/InterviewRoom"
@@ -185,8 +185,8 @@ export function MockInterviewModule() {
     fetchReviewQuestions()
       .then((list) => !cancelled && setReview(list))
       .catch(() => {})
-    fetchResumes(userId, 1)
-      .then(([latest]) => {
+    Promise.all([fetchResumes(userId, 1), syncReadinessCheck(userId)])
+      .then(([[latest]]) => {
         if (cancelled) return
         // Start with the role the other modules work with. Only while nothing on the page has been changed yet.
         const { role } = currentTarget(userId, { resumes: latest ? [latest] : [], sessions: [] })

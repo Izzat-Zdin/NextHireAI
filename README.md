@@ -115,7 +115,7 @@ Each module has a **frontend folder** (React pages, components, services) and **
 | M1 | `m1-user-management/` | `Http/Controllers/Auth/*`, `Http/Controllers/Api/ProfileController.php`, `Models/User.php` |
 | M2 | `m2-ai-resume-analyzer/` | `Http/Controllers/Api/ResumeController.php`, `Models/Resume.php`, `Policies/ResumePolicy.php` |
 | M3 | `m3-mock-interview/` | `Http/Controllers/Api/InterviewSessionController.php`, `Services/Interview/*`, `Models/Interview*.php` |
-| M4 | `m4-interview-readiness/` | — (reads M2, M3 and M5 data) |
+| M4 | `m4-interview-readiness/` | `Http/Controllers/Api/ReadinessController.php`, `Models/ReadinessCheck.php` (also reads M2, M3 and M5 data) |
 | M5 | `m5-learning-recommendation/` | `Http/Controllers/Api/LearningController.php`, `Models/LearningProgress.php` |
 | M6 | `m6-recommendation-tracking/` | — (reads M2, M3 and M5 data) |
 | — | `dashboard/` | — |
@@ -145,9 +145,10 @@ Data flow: **page → service (.ts) → route → controller → model → datab
 | `reports` | Interview report summary | M3 |
 | `learning_resources` | Course / video / article catalogue | A2 (Wani) |
 | `learning_progress` | Each user's learning plan and progress | M5 (Shafinaz & Wani) |
+| `readiness_checks` | Answers of each readiness check (run `database/sql/20261225000001_readiness_checks.sql` once) | M4 (Izzat) |
 | `interview_session_summaries` | **View** (read-only): score and counts per session | M3 |
 
-M4 Readiness, M6 Progress and the Dashboard only **read** these tables. Exact columns for your tables are in your task file.
+M6 Progress and the Dashboard only **read** these tables, and so does M4 Readiness except for `readiness_checks`. Exact columns for your tables are in your task file.
 
 ---
 
