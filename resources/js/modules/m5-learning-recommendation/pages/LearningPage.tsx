@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Link } from "@/lib/router"
+import { Link, useSearchParams } from "@/lib/router"
 
 import {
   BookMarked,
@@ -53,12 +53,14 @@ import {
   fetchResources,
   fetchResumes,
   fetchSessions,
-  inferTargetRole,
+  openSkillGaps,
   rankResources,
   type RankedResource,
 } from "@/lib/insights"
 
 import { skillLabel } from "@/lib/skills"
+
+import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
 
 import type {
   InterviewSessionSummary,
@@ -126,7 +128,11 @@ export default function LearningPage() {
     useState<string | null>(null)
 
   // Tabs and filters
-  const [tab, setTab] = useState<Tab>("recommended")
+  // /learning?skill=star-method (the interview report links here) opens the catalogue filtered by that skill.
+  const [searchParams] = useSearchParams()
+  const skillParam = searchParams.get("skill")
+
+  const [tab, setTab] = useState<Tab>(skillParam ? "browse" : "recommended")
 
   const [search, setSearch] = useState("")
 
@@ -134,7 +140,7 @@ export default function LearningPage() {
     useState<TypeFilter>("All")
 
   const [skillFilter, setSkillFilter] =
-    useState<string | null>(null)
+    useState<string | null>(skillParam)
 
   // Load learning data
   const load = useCallback(async () => {
@@ -153,7 +159,7 @@ export default function LearningPage() {
         fetchResources(),
         fetchLearningProgress(userId),
         fetchResumes(userId, 1),
-        fetchSessions(userId),
+        fetchSessions(userId, 500),
       ])
 
       setResources(resourceRows)
@@ -180,22 +186,29 @@ export default function LearningPage() {
   // Target role
   const targetRole = useMemo(
     () =>
-      inferTargetRole({
+      currentTarget(userId ?? "", {
         resumes: latestResume ? [latestResume] : [],
         sessions,
-      }),
-    [latestResume, sessions]
+      }).role,
+    [userId, latestResume, sessions]
   )
 
-  // Skill gaps
+  // Skill gaps: the shared rule, so Home, Readiness and Progress count the same ones
   const gaps = useMemo(
     () =>
       deriveSkillGaps({
         targetRole,
         latestResume,
         sessions,
+        learning: progress,
+        resources,
       }),
-    [targetRole, latestResume, sessions]
+    [targetRole, latestResume, sessions, progress, resources]
+  )
+
+  const openGaps = useMemo(
+    () => openSkillGaps(gaps),
+    [gaps]
   )
 
   // Ranked learning resources
@@ -203,11 +216,11 @@ export default function LearningPage() {
     () =>
       rankResources(
         resources,
-        gaps,
+        openGaps,
         targetRole,
         progress
       ),
-    [resources, gaps, targetRole, progress]
+    [resources, openGaps, targetRole, progress]
   )
 
   const rankedById = useMemo(
@@ -224,10 +237,6 @@ export default function LearningPage() {
   // --------------------------------
   // Learning status categories
   // --------------------------------
-
-  const priorityGaps = gaps.filter(
-    (gap) => gap.priority === "High"
-  )
 
   // Saved Resources:
   // Only resources that have not started
@@ -450,26 +459,24 @@ export default function LearningPage() {
       icon: Target,
 
       title: `${
-        priorityGaps.length
-      } priority gap${
-        priorityGaps.length === 1 ? "" : "s"
-      }`,
+        openGaps.length
+      } skill gap${
+        openGaps.length === 1 ? "" : "s"
+      } to close`,
 
-      text: priorityGaps.length
-        ? priorityGaps
+      text: openGaps.length
+        ? openGaps
             .slice(0, 3)
             .map((gap) => gap.label)
             .join(", ") +
-          (priorityGaps.length > 3
+          (openGaps.length > 3
             ? ` +${
-                priorityGaps.length - 3
+                openGaps.length - 3
               } more`
             : "")
         : gaps.length
-          ? `${
-              gaps.length
-            } smaller gaps to polish`
-          : "No skill gaps detected, keep it up",
+          ? "All studied. Add them to your resume"
+          : "Your resume shows every skill, keep it up",
     },
 
     {
@@ -698,12 +705,16 @@ export default function LearningPage() {
 
                   <Badge
                     tone={
-                      PRIORITY_TONE[
-                        gap.priority
-                      ]
+                      gap.studied
+                        ? "green"
+                        : PRIORITY_TONE[
+                            gap.priority
+                          ]
                     }
                   >
-                    {gap.priority}
+                    {gap.studied
+                      ? "Studied"
+                      : gap.priority}
                   </Badge>
 
                 </UiButton>

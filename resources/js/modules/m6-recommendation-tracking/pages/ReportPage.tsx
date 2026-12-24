@@ -4,12 +4,12 @@ import { Link, useNavigate } from "@/lib/router"
 import { api } from "@/lib/api"
 import { Alert, Badge, Button, Card, LoadingState, PageIntro, ScoreRing } from "@/components/ui"
 import { errorMessage } from "@/lib/format"
-import { completedSessions, deriveSkillGaps, fetchLearningProgress, fetchResources, fetchResumes, fetchSessions, inferTargetRole } from "@/lib/insights"
+import { completedSessions, deriveSkillGaps, fetchLearningProgress, fetchResources, fetchResumes, fetchSessions, openSkillGaps } from "@/lib/insights"
 import { TARGET_ROLES } from "@/lib/skills"
 import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ReadinessLevel, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { COMPONENT_LABELS, COMPONENT_WEIGHTS, LEVEL_META, computeReadiness, type ComponentScores } from "@/modules/m4-interview-readiness/services/assessmentEngine"
-import { loadReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "../components/SkillProfile"
 
@@ -133,16 +133,13 @@ export default function ReportPage() {
   const firstInterview = done.at(-1) ?? null
   const resumeScore = latestResume ? clamp(latestResume.overall_score) : null
 
-  const targetRole = inferTargetRole({ resumes: data.resumes, sessions: data.sessions })
-  const gaps = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions })
+  // The same role, gaps, formula and answers as the other modules, so every page shows the same numbers.
+  const { role: targetRole, check } = currentTarget(profile.user_id, data)
+  const role = targetRole ?? TARGET_ROLES[0]
+  const gaps = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions, learning: data.learning, resources: data.resources })
+  const openGaps = openSkillGaps(gaps)
   const finished = new Set(data.learning.filter((l) => l.status === "Completed").map((l) => l.resource_id))
-  const studied = new Set(data.resources.filter((r) => finished.has(r.resource_id)).flatMap((r) => r.skill_tags))
-  const openGaps = gaps.filter((g) => !studied.has(g.tag))
-
-  // Same formula and answers as the Readiness page, so both show the same score.
-  const check = loadReadinessCheck(profile.user_id)
-  const role = check?.role ?? targetRole ?? TARGET_ROLES[0]
-  const readiness = computeReadiness({ role, ratings: check?.ratings ?? null, resumes: data.resumes, sessions: data.sessions, learning: data.learning })
+  const readiness = computeReadiness({ role, ratings: check?.ratings ?? null, resumes: data.resumes, sessions: data.sessions, learning: data.learning, resources: data.resources })
   const index = readiness.overall_score
   const lvl = LEVEL_META[readiness.readiness_level]
   const scores = readiness.component_scores
@@ -174,7 +171,7 @@ export default function ReportPage() {
     { label: "5 mock interviews", got: done.length >= 5 },
     { label: "Interview score 80+", got: best >= 80 },
     { label: "5 resources finished", got: finished.size >= 5 },
-    { label: "All priority gaps studied", got: gaps.length > 0 && openGaps.length === 0 },
+    { label: "All skill gaps closed", got: latestResume !== null && openGaps.length === 0 },
   ]
 
   const today = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
@@ -214,14 +211,14 @@ export default function ReportPage() {
               label={COMPONENT_LABELS.interview}
               value={readiness.evidence.interviews ? scores.interview : null}
               weight={COMPONENT_WEIGHTS.interview}
-              note={readiness.evidence.interviews ? `Average of your last ${readiness.evidence.interviews} ${readiness.evidence.roleInterviews ? `${role} ` : ""}interview${readiness.evidence.interviews === 1 ? "" : "s"}` : "No finished interview yet"}
+              note={readiness.evidence.interviews ? `Average of your last ${readiness.evidence.interviews} mock interview${readiness.evidence.interviews === 1 ? "" : "s"}${readiness.evidence.roleInterviews ? ` for ${role}` : ""}` : "No finished interview yet"}
             />
             <Bar
               icon={Layers}
               label={COMPONENT_LABELS.skills}
               value={scores.skills}
               weight={COMPONENT_WEIGHTS.skills}
-              note={check ? `Your ratings and your resume, against ${role} skills` : `Skills on your resume, against ${role} skills`}
+              note={check ? `Your ratings, resume and finished courses, against ${role} skills` : `Skills on your resume or studied, against ${role} skills`}
             />
             <Bar
               icon={FileText}

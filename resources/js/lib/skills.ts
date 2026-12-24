@@ -54,6 +54,9 @@ export const TARGET_ROLES = [
   "Customer Support Specialist",
 ]
 
+/** One name per role: older mock interviews were saved as "Customer Support". */
+export const canonicalRole = (role: string) => (role.trim() === "Customer Support" ? "Customer Support Specialist" : role.trim())
+
 /** Skills each target role is expected to demonstrate (most important first). */
 export const ROLE_SKILLS: Record<string, string[]> = {
   "Associate Product Analyst": ["sql", "product-analytics", "data-analysis", "ab-testing", "excel", "communication", "data-visualization", "prioritization"],

@@ -117,3 +117,6 @@ export function sessionSkillValue(evaluations: EvaluationResult[], skill: FocusS
     .filter((v): v is number => typeof v === "number")
   return values.length ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10 : null
 }
+
+/** Where a finished interview sends the user to learn: STAR resources, or the skill gaps of the role for a technical one. */
+export const learningLink = (type: InterviewType) => (type === "technical" ? "/learning" : "/learning?skill=star-method")

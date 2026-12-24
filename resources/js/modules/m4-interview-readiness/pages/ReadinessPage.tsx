@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useState } from "react"
 import { Alert, LoadingState, PageIntro } from "@/components/ui"
 import { errorMessage } from "@/lib/format"
-import { completedSessions, fetchLearningProgress, fetchResumes, fetchSessions, inferTargetRole } from "@/lib/insights"
+import { completedSessions, fetchLearningProgress, fetchResources, fetchResumes, fetchSessions } from "@/lib/insights"
 import { TARGET_ROLES } from "@/lib/skills"
-import type { InterviewSessionSummary, LearningProgressRow, ResumeRow } from "@/lib/types"
+import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { AssessmentResultView } from "../components/AssessmentResultView"
 import { AssessmentWizard } from "../components/AssessmentWizard"
 import { computeReadiness, type AssessmentResult } from "../services/assessmentEngine"
-import { loadReadinessCheck, saveReadinessCheck, type ReadinessCheck } from "../services/readinessCheck"
+import { currentTarget, saveReadinessCheck, type ReadinessCheck } from "../services/readinessCheck"
 import { moduleLabel } from "@/components/navigation"
 
 interface Data {
   resumes: ResumeRow[]
   sessions: InterviewSessionSummary[]
   learning: LearningProgressRow[]
+  resources: LearningResource[]
 }
 
 const assess = (check: ReadinessCheck, data: Data): AssessmentResult => ({
@@ -34,16 +35,18 @@ export default function ReadinessPage() {
   const load = useCallback(async () => {
     if (!profile) return
     try {
-      const [resumes, sessions, learning] = await Promise.all([
+      const [resumes, sessions, learning, resources] = await Promise.all([
         fetchResumes(profile.user_id),
         // Same window as the report: cancelled sessions also count towards the limit.
         fetchSessions(profile.user_id, 500),
         fetchLearningProgress(profile.user_id),
+        fetchResources(),
       ])
-      setData({ resumes, sessions, learning })
-      const saved = loadReadinessCheck(profile.user_id)
-      if (saved) {
-        setResult(assess(saved, { resumes, sessions, learning }))
+      const loaded = { resumes, sessions, learning, resources }
+      setData(loaded)
+      const { check } = currentTarget(profile.user_id, loaded)
+      if (check) {
+        setResult(assess(check, loaded))
         setMode("result")
       }
     } catch (err) {
@@ -58,7 +61,7 @@ export default function ReadinessPage() {
   if (!profile) return null
   if (!data) return error ? <Alert tone="error">{error}</Alert> : <LoadingState label="Loading readiness data…" />
 
-  const inferred = inferTargetRole({ resumes: data.resumes, sessions: data.sessions })
+  const { role: inferred, otherCheck } = currentTarget(profile.user_id, data)
   const defaultRole = result?.target_role ?? (inferred && TARGET_ROLES.includes(inferred) ? inferred : TARGET_ROLES[0])
 
   const submit = (role: string, ratings: Record<string, number>) => {
@@ -88,6 +91,12 @@ export default function ReadinessPage() {
         }
       />
       {error && <Alert tone="error" onClose={() => setError(null)}>{error}</Alert>}
+
+      {!result && otherCheck && inferred && (
+        <Alert tone="info">
+          Your last check was for {otherCheck.role}, but your latest resume is for {inferred}. Take the check again for {inferred}.
+        </Alert>
+      )}
 
       {showResult ? (
         <AssessmentResultView assessment={result} candidateName={profile.full_name || profile.email} onRetake={() => setMode("wizard")} />

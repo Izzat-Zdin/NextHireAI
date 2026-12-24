@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react"
 import { Link } from "@/lib/router"
 import { Check, ClipboardList, FileText, History, ListRestart, Mic, Plus, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
-import { ROLE_CHIPS } from "../../services/questions"
+import { TARGET_ROLES } from "@/lib/skills"
 import { PERSONAS, personaInfo } from "../../services/personas"
 import { FOCUS } from "../../services/focus"
 import type { ReviewQuestion } from "../../services/interviewService"
@@ -70,7 +70,7 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   const voiceInfo = useVoiceInfo(config.language, persona.voice.prefer)
   const isMalay = config.language === "ms-MY"
   const role = config.role.trim()
-  const roleIsChip = (ROLE_CHIPS as readonly string[]).includes(role)
+  const roleIsChip = TARGET_ROLES.includes(role)
 
   const strings = getInterviewStrings("en-MY")
   const added = (config.reviewQuestions ?? []).filter((text) => review.some((q) => q.question_text === text))
@@ -161,7 +161,7 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
           {/* 1. Job */}
           <SectionCard step={1} title="Which job are you practising for?" optional>
             <div role="group" aria-label="Common roles" className="flex flex-wrap gap-2">
-              {ROLE_CHIPS.map((chip) => {
+              {TARGET_ROLES.map((chip) => {
                 const selected = role === chip
                 return (
                   <button

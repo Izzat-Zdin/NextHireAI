@@ -25,12 +25,13 @@ import {
   fetchResources,
   fetchResumes,
   fetchSessions,
-  inferTargetRole,
+  openSkillGaps,
   monthlyTrend,
 } from "@/lib/insights"
 import { errorMessage, formatDate, scoreLabel, timeAgo } from "@/lib/format"
 import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
+import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import {
   learningInPeriod,
   nextSteps,
@@ -137,7 +138,8 @@ export default function ProgressPage() {
     try {
       const [resumes, sessions, progress, resources] = await Promise.all([
         fetchResumes(userId),
-        fetchSessions(userId),
+        // Cancelled sessions also count towards the limit, so ask for plenty (same as Home, Readiness and the report).
+        fetchSessions(userId, 500),
         fetchLearningProgress(userId),
         fetchResources(),
       ])
@@ -176,8 +178,9 @@ export default function ProgressPage() {
     const latestSession = done[0] ?? null
     const earliestSession = done[done.length - 1] ?? null
 
-    const targetRole = inferTargetRole({ resumes: allResumes, sessions: data.sessions })
-    const gaps = deriveSkillGaps({ targetRole, latestResume: allResumes[0] ?? null, sessions: data.sessions })
+    // The role and the gaps still to close are the same as on Home, Learning and Readiness.
+    const { role: targetRole } = currentTarget(userId ?? "", { resumes: allResumes, sessions: data.sessions })
+    const gaps = openSkillGaps(deriveSkillGaps({ targetRole, latestResume: allResumes[0] ?? null, sessions: data.sessions, learning: data.progress, resources: data.resources }))
 
     return {
       resumes,
@@ -206,9 +209,9 @@ export default function ProgressPage() {
       skills: latestResume && earliestResume ? skillChanges(targetRole, earliestResume, latestResume) : [],
       activity: recentActivity({ sessions, resumes, progress, resources: data.resources }),
     }
-  }, [data, months])
+  }, [data, months, userId])
 
-  const steps = useMemo(() => (data ? nextSteps(data) : []), [data])
+  const steps = useMemo(() => (data && view ? nextSteps({ ...data, targetRole: view.targetRole, gaps: view.gaps }) : []), [data, view])
 
   const intro = (
     <PageIntro
@@ -345,9 +348,9 @@ export default function ProgressPage() {
         <StatCard
           icon={Target}
           tone="amber"
-          label="Skill gaps"
+          label="Skill gaps to close"
           value={String(view.gaps.length)}
-          meta={view.gaps.length ? `${highGaps} high priority` : "No major gaps found"}
+          meta={view.gaps.length ? `${highGaps} high priority` : "None left"}
         />
       </div>
 

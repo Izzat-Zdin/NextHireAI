@@ -12,7 +12,7 @@ import type {
 /* Roles                                                                    */
 /* ------------------------------------------------------------------------ */
 
-/** The 6 role chips shown on the setup page, in this order. */
+/** Roles with their own question bank. The setup page offers every role in TARGET_ROLES; the others get the shared questions. */
 export const ROLE_CHIPS = [
   "Associate Product Analyst",
   "Software Engineer",
