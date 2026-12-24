@@ -9,6 +9,7 @@ import { skillLabel } from "@/lib/skills"
 import type { ResumeRow, ResumeSuggestion } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import DeleteResumeModal from "../components/DeleteResumeModal"
+import ResumeReviewPanel from "../components/ResumeReviewPanel"
 import ScoreSummaryCard from "../components/ScoreSummaryCard"
 import { countWords } from "../services/resumeAnalysis"
 import { formatFileSize } from "../services/resumeParser"
@@ -272,6 +273,8 @@ export default function ResumeResultPage() {
 
         <ScoreSummaryCard score={resume.overall_score} scores={resume.scores} targetRole={resume.target_role} />
       </div>
+
+      <ResumeReviewPanel key={resume.analysis_id} resume={resume} />
 
       <div className="mb-4 mt-8 flex flex-col gap-1 sm:mt-10 lg:flex-row lg:items-end lg:justify-between">
         <div>

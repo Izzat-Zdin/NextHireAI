@@ -41,9 +41,9 @@ const ACTION_VERBS = [
   "expanded", "headed", "supervised", "planned", "programmed", "tested", "evaluated", "identified", "maintained", "authored",
   "published", "raised", "recruited", "pioneered", "transformed", "championed", "shipped", "scaled", "modelled", "modeled",
 ]
-const ACTION_VERB_SET = new Set(ACTION_VERBS)
+export const ACTION_VERB_SET = new Set(ACTION_VERBS)
 
-const WEAK_PHRASES = [
+export const WEAK_PHRASES = [
   "responsible for",
   "helped with",
   "helped to",
@@ -58,7 +58,7 @@ const WEAK_PHRASES = [
   "in charge of",
 ]
 
-const BUZZWORDS = [
+export const BUZZWORDS = [
   "hardworking",
   "hard-working",
   "team player",
@@ -124,9 +124,9 @@ const SKILL_EVIDENCE: Record<string, string> = {
 // Regexes (data — kept)
 // ---------------------------------------------------------------------------
 
-const BULLET_RE = /^([•●▪◦‣∙·■►➢✓✔*–—\-o]|\d{1,2}[.)])\s+/
-const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
-const LINK_RE = /(linkedin\.com|github\.com|behance\.net|portfolio|https?:\/\/)/i
+export const BULLET_RE = /^([•●▪◦‣∙·■►➢✓✔*–—\-o]|\d{1,2}[.)])\s+/
+export const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
+export const LINK_RE = /(linkedin\.com|github\.com|behance\.net|portfolio|https?:\/\/)/i
 const MONTHS_RE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\b/gi
 
 /** Suggestions are sorted High -> Medium -> Low (ties keep insertion order). */
@@ -141,7 +141,7 @@ function escapeRegex(v: string) {
   );
 }
 
-function containsTerm(
+export function containsTerm(
   lower: string,
   term: string
 ) {
@@ -174,7 +174,7 @@ function truncate(
     : value;
 }
 
-function stripBullet(
+export function stripBullet(
   line: string
 ) {
 
@@ -183,7 +183,7 @@ function stripBullet(
     .trim();
 }
 
-function firstWord(
+export function firstWord(
   line: string
 ) {
 
@@ -195,7 +195,7 @@ function firstWord(
   return match?.[0] ?? "";
 }
 
-function hasPhone(
+export function hasPhone(
   text: string
 ) {
 
@@ -239,7 +239,7 @@ function normaliseHeading(
     .trim();
 }
 
-function headingKey(
+export function headingKey(
   line: string
 ): Exclude<SectionKey, "contact"> | null {
 
@@ -285,7 +285,7 @@ function headingKey(
   return null;
 }
 
-function isQuantified(
+export function isQuantified(
   line: string
 ) {
 
