@@ -9,7 +9,7 @@ import { TARGET_ROLES } from "@/lib/skills"
 import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ReadinessLevel, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { COMPONENT_LABELS, COMPONENT_WEIGHTS, LEVEL_META, computeReadiness, type ComponentScores } from "@/modules/m4-interview-readiness/services/assessmentEngine"
-import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "../components/SkillProfile"
 
@@ -94,6 +94,7 @@ export default function ReportPage() {
       fetchLearningProgress(profile.user_id),
       fetchResources(),
       api.get<TrendPoint[]>("/api/interview/trends?limit=12").catch(() => [] as TrendPoint[]),
+      syncReadinessCheck(profile.user_id),
     ])
       .then(([resumes, sessions, learning, resources, trends]) => setData({ resumes, sessions, learning, resources, trends }))
       .catch((err) => setError(errorMessage(err)))

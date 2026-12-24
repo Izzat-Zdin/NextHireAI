@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\InterviewTranscriptionController;
 use App\Http\Controllers\Api\InterviewVoiceController;
 use App\Http\Controllers\Api\LearningController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ReadinessController;
 use App\Http\Controllers\Api\ResumeController;
 use App\Http\Controllers\PageController;
 use Illuminate\Http\Request;
@@ -93,6 +94,10 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::post('/interview/sessions/{session}/cancel', [InterviewSessionController::class, 'cancel']);
         Route::post('/interview/sessions/{session}/pause', [InterviewSessionController::class, 'pause']);
         Route::delete('/interview/sessions/{session}', [InterviewSessionController::class, 'destroy']);
+
+        // Module 4
+        Route::get('/readiness', [ReadinessController::class, 'show']);
+        Route::post('/readiness', [ReadinessController::class, 'store'])->middleware('throttle:30,1');
 
         // Module 5 (+ catalogue shared with 4 and 6)
         Route::get('/learning/resources', [LearningController::class, 'resources']);

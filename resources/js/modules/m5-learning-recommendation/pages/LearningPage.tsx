@@ -60,7 +60,7 @@ import {
 
 import { skillLabel } from "@/lib/skills"
 
-import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 
 import type {
   InterviewSessionSummary,
@@ -160,6 +160,7 @@ export default function LearningPage() {
         fetchLearningProgress(userId),
         fetchResumes(userId, 1),
         fetchSessions(userId, 500),
+        syncReadinessCheck(userId),
       ])
 
       setResources(resourceRows)

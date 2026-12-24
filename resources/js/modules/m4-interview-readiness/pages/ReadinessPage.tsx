@@ -8,7 +8,7 @@ import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { AssessmentResultView } from "../components/AssessmentResultView"
 import { AssessmentWizard } from "../components/AssessmentWizard"
 import { computeReadiness, type AssessmentResult } from "../services/assessmentEngine"
-import { currentTarget, saveReadinessCheck, type ReadinessCheck } from "../services/readinessCheck"
+import { currentTarget, saveReadinessCheck, syncReadinessCheck, type ReadinessCheck } from "../services/readinessCheck"
 import { moduleLabel } from "@/components/navigation"
 
 interface Data {
@@ -28,20 +28,23 @@ export default function ReadinessPage() {
   const { profile } = useAuth()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // The ERD has no readiness table: the answers are kept in this browser and the score is computed again.
+  // Only the answers are saved (to the account); the score is computed again from the current evidence.
   const [result, setResult] = useState<AssessmentResult | null>(null)
+  const [inAccount, setInAccount] = useState(false)
   const [mode, setMode] = useState<"wizard" | "result">("wizard")
 
   const load = useCallback(async () => {
     if (!profile) return
     try {
-      const [resumes, sessions, learning, resources] = await Promise.all([
+      const [resumes, sessions, learning, resources, synced] = await Promise.all([
         fetchResumes(profile.user_id),
         // Same window as the report: cancelled sessions also count towards the limit.
         fetchSessions(profile.user_id, 500),
         fetchLearningProgress(profile.user_id),
         fetchResources(),
+        syncReadinessCheck(profile.user_id),
       ])
+      setInAccount(synced)
       const loaded = { resumes, sessions, learning, resources }
       setData(loaded)
       const { check } = currentTarget(profile.user_id, loaded)
@@ -69,7 +72,7 @@ export default function ReadinessPage() {
     try {
       const check: ReadinessCheck = { role, ratings, assessed_at: new Date().toISOString() }
       setResult(assess(check, data))
-      saveReadinessCheck(profile.user_id, check)
+      void saveReadinessCheck(profile.user_id, check).then(setInAccount)
       setMode("result")
       window.scrollTo({ top: 0, behavior: "smooth" })
     } catch (err) {
@@ -99,7 +102,7 @@ export default function ReadinessPage() {
       )}
 
       {showResult ? (
-        <AssessmentResultView assessment={result} candidateName={profile.full_name || profile.email} onRetake={() => setMode("wizard")} />
+        <AssessmentResultView assessment={result} inAccount={inAccount} candidateName={profile.full_name || profile.email} onRetake={() => setMode("wizard")} />
       ) : (
         <AssessmentWizard
           key={result?.assessed_at ?? "first"}

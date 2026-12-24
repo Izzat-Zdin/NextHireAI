@@ -31,7 +31,7 @@ import {
 import { errorMessage, formatDate, scoreLabel, timeAgo } from "@/lib/format"
 import type { InterviewSessionSummary, LearningProgressRow, LearningResource, ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
-import { currentTarget } from "@/modules/m4-interview-readiness/services/readinessCheck"
+import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import {
   learningInPeriod,
   nextSteps,
@@ -142,6 +142,7 @@ export default function ProgressPage() {
         fetchSessions(userId, 500),
         fetchLearningProgress(userId),
         fetchResources(),
+        syncReadinessCheck(userId),
       ])
       setData({ resumes, sessions, progress, resources })
     } catch (err) {
