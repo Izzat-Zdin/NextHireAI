@@ -114,6 +114,12 @@ export default function ResourceDetailPage() {
   const type = typeLabel(resource.resource_type)
   const hasLink = isSafeUrl(resource.resource_url)
 
+  // Same as Open on the course card: the course opens in a new tab and becomes In Progress.
+  const startLearning = () => {
+    if (isSafeUrl(resource.resource_url)) window.open(resource.resource_url, "_blank", "noopener,noreferrer")
+    void actions.start(resource)
+  }
+
   return (
     <div className="@container/page">
       <UiButton asChild variant="ghost" size="sm" className="mb-3 -ml-2 text-muted-foreground pointer-coarse:min-h-11">
@@ -268,8 +274,8 @@ export default function ResourceDetailPage() {
               </Button>
             )}
             {(!status || status === "Not Started") && (
-              <Button size="sm" disabled={busy} onClick={() => void actions.start(resource)}>
-                <Play /> Start learning
+              <Button size="sm" disabled={busy} onClick={startLearning}>
+                {hasLink ? <ExternalLink /> : <Play />} Start learning
               </Button>
             )}
             {status === "In Progress" && (
