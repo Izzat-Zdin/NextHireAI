@@ -91,7 +91,7 @@ export default function AdminUsersPage() {
       <PageIntro
         eyebrow="Admin · Module 1"
         title="User management"
-        description="Search, review and manage every NextHire account. Open a user to see their activity, change their role or deactivate access."
+        description="Search, review and manage every NextHire account. Open a user to see their activity or deactivate access."
       />
 
       {statsError && <Alert tone="error">{statsError}</Alert>}
