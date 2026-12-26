@@ -2,6 +2,7 @@ import type { EvaluationResult, FacialMetrics, SpeechMetrics, InterviewType } fr
 import { checkStar } from "./starCheck"
 import { getSuggestedAnswer } from "./suggestedAnswers"
 import { stripFollowUp } from "./followUp"
+import { checkTopic } from "./topicCheck"
 
 // Rule-based answer scoring. The same rules run on the server (app/Services/Interview/AnswerEvaluator.php),
 // which recomputes and stores the score, so a score sent from the browser is never trusted.
@@ -111,8 +112,8 @@ function termHits(text: string, terms: string[]) {
 
 const countMatches = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length
 
-/** Score caps for answers that are too short, gibberish, a keyword list, or one phrase repeated. */
-export const CAPS = { shortPerWord: 3, minWords: 8, noSentences: 20, stuffing: 45, repetitive: 30 }
+/** Score caps for answers that are too short, gibberish, a keyword list, one phrase repeated, or not about the question. */
+export const CAPS = { shortPerWord: 3, minWords: 8, noSentences: 20, stuffing: 45, repetitive: 30, offTopic: 40, weakTopic: 70 }
 
 export function evaluateAnswerLocally({
   question,
@@ -165,7 +166,7 @@ export function evaluateAnswerLocally({
   const keywordDensity = wordCount ? (tech.total + exampleHits + starHits) / wordCount : 0
   const stuffing = !tooShort && keywordDensity > 0.3
 
-  // 1. Relevance (0-10): content words shared with the question.
+  // 1. Relevance (0-10): content words shared with the question, and whether the answer is about its topic.
   const questionWords = new Set(
     question.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3 && !STOPWORDS.has(w)),
   )
@@ -173,6 +174,10 @@ export function evaluateAnswerLocally({
   const overlap = [...questionWords].filter((w) => answerWords.has(w)).length
   let relevance = 3 + Math.round((overlap / Math.max(1, questionWords.size)) * 7)
   if (wordCount > 25) relevance += 1
+  const topic = checkTopic(question, cleanAnswer, STOPWORDS)
+  if (topic === "on") relevance = Math.max(relevance, 7)
+  else if (topic === "weak") relevance = Math.min(relevance, 5)
+  else if (topic === "off") relevance = 2
   relevance = clamp(relevance, 1, 10)
 
   // 2. Clarity & structure (0-10).
@@ -211,6 +216,8 @@ export function evaluateAnswerLocally({
   if (noSentences) overallScore = Math.min(overallScore, CAPS.noSentences)
   if (stuffing) overallScore = Math.min(overallScore, CAPS.stuffing)
   if (repetitive) overallScore = Math.min(overallScore, CAPS.repetitive)
+  if (topic === "off") overallScore = Math.min(overallScore, CAPS.offTopic)
+  else if (topic === "weak") overallScore = Math.min(overallScore, CAPS.weakTopic)
   overallScore = clamp(overallScore, 0, 100)
 
   const wpm = speechMetrics?.speakingRateWordsPerMinute ?? null
@@ -229,6 +236,8 @@ export function evaluateAnswerLocally({
   const weaknesses: string[] = []
   if (tooShort) weaknesses.push(t.weakTooShort)
   else if (noSentences) weaknesses.push(t.weakNoSentences)
+  else if (topic === "off") weaknesses.push(t.weakOffTopic)
+  else if (topic === "weak") weaknesses.push(t.weakTopic)
   if (stuffing) weaknesses.push(t.weakStuffing)
   if (repetitive) weaknesses.push(t.weakRepetitive)
   if (!tooShort && wordCount < 35) weaknesses.push(t.weakBrief)
@@ -289,6 +298,8 @@ const EN = {
   strongTried: "You made an attempt; now build it into full sentences.",
   weakTooShort: "The answer is too short to assess. Answer in full sentences.",
   weakNoSentences: "This does not read as a sentence-based answer. Explain in your own words rather than listing words.",
+  weakOffTopic: "This does not seem to answer the question. Start with one sentence that answers it directly.",
+  weakTopic: "The link to the question is not clear. Use the words of the question in your first sentence.",
   weakStuffing: "The answer reads like a list of keywords. Explain what you did and why it mattered.",
   weakRepetitive: "The same words are repeated many times. Add new detail instead.",
   weakBrief: "The answer is relatively brief; interviewers expect deeper context.",
@@ -312,6 +323,8 @@ const MS: typeof EN = {
   strongTried: "Anda sudah mencuba; sekarang huraikan dalam ayat yang lengkap.",
   weakTooShort: "Jawapan terlalu pendek untuk dinilai. Jawab dalam ayat yang lengkap.",
   weakNoSentences: "Jawapan ini tidak berbentuk ayat. Terangkan dengan kata-kata sendiri, bukan senarai perkataan.",
+  weakOffTopic: "Jawapan ini nampaknya tidak menjawab soalan. Mulakan dengan satu ayat yang terus menjawabnya.",
+  weakTopic: "Kaitan dengan soalan kurang jelas. Guna perkataan daripada soalan dalam ayat pertama anda.",
   weakStuffing: "Jawapan berbunyi seperti senarai kata kunci. Terangkan apa yang anda buat dan kenapa ia penting.",
   weakRepetitive: "Perkataan yang sama diulang berkali-kali. Tambah butiran baharu.",
   weakBrief: "Huraian agak ringkas — penemuduga mengharapkan perincian yang lebih mendalam.",

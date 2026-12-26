@@ -103,6 +103,10 @@ class AnswerEvaluator
 
     public const CAP_REPETITIVE = 30;
 
+    public const CAP_OFF_TOPIC = 40;
+
+    public const CAP_WEAK_TOPIC = 70;
+
     /**
      * @param  string  $type  hr | behavioral | technical
      * @param  int|null  $clientFillers  filler count measured in the browser (can include "um"/"uh" from a filler-aware
@@ -164,6 +168,13 @@ class AnswerEvaluator
         if ($wordCount > 25) {
             $relevance++;
         }
+        $topic = TopicChecker::check($question, $clean);
+        $relevance = match ($topic) {
+            'on' => max($relevance, 7),
+            'weak' => min($relevance, 5),
+            'off' => 2,
+            default => $relevance,
+        };
         $relevance = self::clamp($relevance, 1, 10);
 
         // 2. Clarity
@@ -242,6 +253,11 @@ class AnswerEvaluator
         if ($repetitive) {
             $overall = min($overall, self::CAP_REPETITIVE);
         }
+        if ($topic === 'off') {
+            $overall = min($overall, self::CAP_OFF_TOPIC);
+        } elseif ($topic === 'weak') {
+            $overall = min($overall, self::CAP_WEAK_TOPIC);
+        }
         $overall = self::clamp($overall, 0, 100);
 
         $strengths = [];
@@ -268,6 +284,10 @@ class AnswerEvaluator
             $weaknesses[] = $t['weakTooShort'];
         } elseif ($noSentences) {
             $weaknesses[] = $t['weakNoSentences'];
+        } elseif ($topic === 'off') {
+            $weaknesses[] = $t['weakOffTopic'];
+        } elseif ($topic === 'weak') {
+            $weaknesses[] = $t['weakTopic'];
         }
         if ($stuffing) {
             $weaknesses[] = $t['weakStuffing'];
@@ -383,6 +403,8 @@ class AnswerEvaluator
             'strongTried' => 'You made an attempt; now build it into full sentences.',
             'weakTooShort' => 'The answer is too short to assess. Answer in full sentences.',
             'weakNoSentences' => 'This does not read as a sentence-based answer. Explain in your own words rather than listing words.',
+            'weakOffTopic' => 'This does not seem to answer the question. Start with one sentence that answers it directly.',
+            'weakTopic' => 'The link to the question is not clear. Use the words of the question in your first sentence.',
             'weakStuffing' => 'The answer reads like a list of keywords. Explain what you did and why it mattered.',
             'weakRepetitive' => 'The same words are repeated many times. Add new detail instead.',
             'weakBrief' => 'The answer is relatively brief; interviewers expect deeper context.',
@@ -407,6 +429,8 @@ class AnswerEvaluator
             'strongTried' => 'Anda sudah mencuba; sekarang huraikan dalam ayat yang lengkap.',
             'weakTooShort' => 'Jawapan terlalu pendek untuk dinilai. Jawab dalam ayat yang lengkap.',
             'weakNoSentences' => 'Jawapan ini tidak berbentuk ayat. Terangkan dengan kata-kata sendiri, bukan senarai perkataan.',
+            'weakOffTopic' => 'Jawapan ini nampaknya tidak menjawab soalan. Mulakan dengan satu ayat yang terus menjawabnya.',
+            'weakTopic' => 'Kaitan dengan soalan kurang jelas. Guna perkataan daripada soalan dalam ayat pertama anda.',
             'weakStuffing' => 'Jawapan berbunyi seperti senarai kata kunci. Terangkan apa yang anda buat dan kenapa ia penting.',
             'weakRepetitive' => 'Perkataan yang sama diulang berkali-kali. Tambah butiran baharu.',
             'weakBrief' => 'Huraian agak ringkas — penemuduga mengharapkan perincian yang lebih mendalam.',

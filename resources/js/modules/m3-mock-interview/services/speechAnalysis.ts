@@ -19,6 +19,11 @@ export const FILLER_WORDS = [
   "what to say",
   "so yeah",
   "or something",
+  "i guess",
+  "okay so",
+  "ok so",
+  "well",
+  "right",
   // Malay
   "ha",
   "haa",
@@ -34,6 +39,11 @@ export const FILLER_WORDS = [
   "maksud saya",
   "apa orang kata",
   "sebenarnya",
+  "lah",
+  "kan",
+  "apa ya",
+  "nak cakap apa",
+  "macam mana nak cakap",
 ]
 
 /** Hesitation sounds in any length: um, umm, uhm, uh, er, erm, eh, em, ah, aa, eee, hmm, mm. */
@@ -67,11 +77,49 @@ export interface FillerSpan {
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 // Longest phrases first so "you know" wins over shorter overlaps.
 const SORTED_FILLERS = [...FILLER_WORDS].sort((a, b) => b.length - a.length)
-const LIKE_NOT_FILLER = /^\s+(a|an|the|this|that|these|those|my|your|his|her|our|their|its|to|of|in|on|at|for|with)\b/i
+// Many fillers are also normal words ("I like coding", "what kind of work"), so the words around them decide.
+// Keep these patterns identical to app/Services/Interview/FillerDetector.php.
+const LIKE_NOT_FILLER = /^\s+(a|an|the|this|that|these|those|my|your|his|her|our|their|its|to|of|in|on|at|for|with|me|him|us|them|it|when|if)\b/i
+const LIKE_TALK_BEFORE = /(\b(is|are|am|was|were|it's|and|but|so|then)|,)\s+$/i
+const LIKE_TALK_AFTER = /^\s+(really|so|very|super|quite|too|maybe|around|about|not|oh|okay|ok|um+|uh+|i|we|you|he|she|they)\b/i
+const SENTENCE_START = /(^|[.!?])\s*$/
+/** A capital letter means a name: "tools, like Git", "syarikat, macam Petronas". */
+const NAME_AFTER = /^\s+(?!I\b)\p{Lu}/u
+const KIND_OF_NOT_FILLER = /\b(what|which|this|that|these|those|the|a|an|any|some|every|each|one|another|other|same|different|new|right|best|certain|all|my|your|our|their)\s+$/i
+const YOU_KNOW_NOT_FILLER = /\b(do|does|did|don't|if|as|what|that|how|when|before|because|would|will|can|should|let|than|people|things?)\s+$/i
 /** "macam mana", "macam ini", "macam biasa" and "macam-macam" are normal Malay, not fillers. */
 const MACAM_NOT_FILLER = /^(\s+(mana|ini|itu|tu|biasa|biasanya|sekarang|dulu|kita|saya)\b|-)/i
+const MACAM_TALK_AFTER = /^\s+(tak|tidak|susah|senang|nak|rasa|sikit|agak|kena|memang|lambat|cepat|teruk)\b/i
 /** Words that are only fillers when they open a sentence or clause, or are used more than once. */
 const CLAUSE_START_FILLERS = new Set(["actually", "basically", "sebenarnya"])
+/** A small word said twice or more in a row: "I I I went", "the the office". */
+const REPEATED_REGEX = /(?<![\p{L}\p{N}'-])(i|we|he|she|they|it|the|a|to|of|in|and|but|so|for|my|is|was|with|saya|kami|dia|yang|untuk|dan|di|ke|dengan)(?:[\s,]+\1)+(?![\p{L}\p{N}'-])/giu
+
+/** Whether the phrase found between `before` and `after` is said as a filler there. */
+function saidAsFiller(phrase: string, before: string, after: string, opensClause: boolean, occurrences: number): boolean {
+  const comma = after.startsWith(",")
+  switch (phrase) {
+    case "like":
+      if (comma) return true
+      if (LIKE_NOT_FILLER.test(after)) return false
+      return (SENTENCE_START.test(before) && !NAME_AFTER.test(after)) || (LIKE_TALK_BEFORE.test(before) && LIKE_TALK_AFTER.test(after))
+    case "macam":
+      if (MACAM_NOT_FILLER.test(after) || before.endsWith("-")) return false
+      return comma || (opensClause && !NAME_AFTER.test(after)) || MACAM_TALK_AFTER.test(after)
+    case "kind of":
+    case "sort of":
+      return !KIND_OF_NOT_FILLER.test(before)
+    case "you know":
+      return !YOU_KNOW_NOT_FILLER.test(before)
+    case "you see":
+      return opensClause
+    case "well":
+    case "right":
+      return opensClause && (comma || after.trim() === "")
+    default:
+      return !CLAUSE_START_FILLERS.has(phrase) || opensClause || occurrences >= 2
+  }
+}
 const VOCAL_REGEX = new RegExp(`(?<![\\p{L}\\p{N}'])(?:${VOCAL_FILLER_PATTERN})(?![\\p{L}\\p{N}'])`, "giu")
 const isClauseStart = (text: string, start: number) => {
   const before = text.slice(0, start).trimEnd()
@@ -93,9 +141,7 @@ export function findFillerSpans(text: string): FillerSpan[] {
     for (const match of text.matchAll(regex)) {
       const start = match.index ?? 0
       const end = start + match[0].length
-      if (phrase === "like" && LIKE_NOT_FILLER.test(text.slice(end))) continue
-      if (phrase === "macam" && (MACAM_NOT_FILLER.test(text.slice(end)) || text[start - 1] === "-")) continue
-      if (CLAUSE_START_FILLERS.has(phrase) && !isClauseStart(text, start) && (text.match(regex) ?? []).length < 2) continue
+      if (!saidAsFiller(phrase, text.slice(0, start), text.slice(end), isClauseStart(text, start), (text.match(regex) ?? []).length)) continue
       let overlaps = false
       for (let i = start; i < end; i++) if (taken[i]) overlaps = true
       if (overlaps) continue
@@ -112,6 +158,14 @@ export function findFillerSpans(text: string): FillerSpan[] {
     if (overlaps) continue
     for (let i = start; i < end; i++) taken[i] = true
     spans.push({ start, end, word: vocalFillerName(match[0]) })
+  }
+
+  for (const match of text.matchAll(REPEATED_REGEX)) {
+    const start = match.index ?? 0
+    const end = start + match[0].length
+    if (taken.slice(start, end).some(Boolean)) continue
+    const word = match[1].toLowerCase()
+    spans.push({ start, end, word: `${word} ${word}` })
   }
 
   return spans.sort((a, b) => a.start - b.start)
