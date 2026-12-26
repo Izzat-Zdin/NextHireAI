@@ -328,7 +328,7 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
 
           {/* 4. Settings */}
           <SectionCard step={4} title="Settings">
-            <div className="grid gap-5 sm:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-[1.25fr_0.8fr_1.3fr] sm:gap-4">
               <SegmentedToggle label="Difficulty" value={config.difficulty} options={DIFFICULTIES} onChange={(difficulty) => set({ difficulty })} />
               <SegmentedToggle
                 label="Questions"

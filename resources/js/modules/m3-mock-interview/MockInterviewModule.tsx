@@ -39,7 +39,7 @@ const DEFAULT_CONFIG: SetupConfig = {
   role: "",
   type: "hr",
   difficulty: "Medium",
-  questionCount: 3,
+  questionCount: 1,
   language: "en-MY",
   persona: "friendly",
   source: "none",
