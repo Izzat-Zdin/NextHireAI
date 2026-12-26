@@ -153,7 +153,10 @@ const en = {
   answeringNow: "Answering now",
   upNext: "Up next",
   scoreHidden: "Score",
-  scoresAfter: (total: number) => `Answer all ${total} questions. Scores and feedback for every answer appear together after the last question.`,
+  scoresAfter: (total: number) =>
+    total === 1
+      ? "Answer the question. Your score and feedback appear right after it."
+      : `Answer all ${total} questions. Scores and feedback for every answer appear together after the last question.`,
   scoresHiddenNote: "Scores are hidden until you finish, so you can stay focused.",
   modeHint: {
     speak: "Speak naturally. Your words appear as you talk.",
@@ -215,7 +218,7 @@ const en = {
       competitive: { label: "Competitive", desc: "Good foundation; a few STAR refinements needed." },
       developing: { label: "Developing", desc: "Needs more structured practice with concrete results." },
     },
-    answeredAll: (n: number, role: string) => `You answered all ${n} questions for the ${role} role.`,
+    answeredAll: (n: number, role: string) => `You answered ${n === 1 ? "the question" : `all ${n} questions`} for the ${role} role.`,
     answeredSome: (a: number, n: number, role: string) =>
       `You answered ${a} of ${n} questions for the ${role} role; ${n - a} ${n - a === 1 ? "was" : "were"} skipped.`,
     scoreLabel: "Score",
@@ -419,7 +422,8 @@ const ms: InterviewStrings = {
   answeringNow: "Sedang dijawab",
   upNext: "Seterusnya",
   scoreHidden: "Skor",
-  scoresAfter: (total) => `Jawab kesemua ${total} soalan. Skor dan maklum balas untuk setiap jawapan dipaparkan bersama selepas soalan terakhir.`,
+  scoresAfter: (total) => 
+    total === 1 ? "Jawab soalan ini. Skor dan maklum balas dipaparkan selepas itu." : `Jawab kesemua ${total} soalan. Skor dan maklum balas untuk setiap jawapan dipaparkan bersama selepas soalan terakhir.`,
   scoresHiddenNote: "Skor disembunyikan sehingga anda selesai, supaya anda boleh fokus.",
   modeHint: {
     speak: "Bercakap seperti biasa. Kata-kata anda dipaparkan semasa anda bercakap.",
@@ -479,7 +483,7 @@ const ms: InterviewStrings = {
       competitive: { label: "Kompetitif", desc: "Asas yang baik; sedikit penambahbaikan STAR diperlukan." },
       developing: { label: "Sedang berkembang", desc: "Perlukan lebih banyak latihan berstruktur dengan hasil yang konkrit." },
     },
-    answeredAll: (n, role) => `Anda menjawab kesemua ${n} soalan untuk peranan ${role}.`,
+    answeredAll: (n, role) => `Anda menjawab ${n === 1 ? "soalan ini" : `kesemua ${n} soalan`} untuk peranan ${role}.`,
     answeredSome: (a, n, role) => `Anda menjawab ${a} daripada ${n} soalan untuk peranan ${role}; ${n - a} soalan dilangkau.`,
     scoreLabel: "Skor",
     performance: "Skor prestasi",

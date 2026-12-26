@@ -40,7 +40,7 @@ const TYPES: { id: InterviewType; label: string; desc: string }[] = [
 ]
 const TYPE_IDS = TYPES.map((t) => t.id)
 const DIFFICULTIES: Difficulty[] = ["Easy", "Medium", "Hard"]
-const COUNTS = ["3", "5", "8"] as const
+const COUNTS = ["1", "3", "5"] as const
 const LANGUAGES = ["en-MY", "ms-MY"] as const
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring"

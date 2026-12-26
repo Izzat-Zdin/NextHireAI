@@ -207,7 +207,7 @@ export default function InterviewHistoryPage() {
                         <Badge tone={SESSION_STATUS_BADGE[session.status].tone}>{SESSION_STATUS_BADGE[session.status].label}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {INTERVIEW_TYPE_LABEL[session.interview_type]} · {session.question_count} questions · {formatDateTime(session.created_at)}
+                        {INTERVIEW_TYPE_LABEL[session.interview_type]} · {session.question_count} {session.question_count === 1 ? "question" : "questions"} · {formatDateTime(session.created_at)}
                       </p>
                       <div className="text-sm">{scoreBadge(session)}</div>
                     </div>
