@@ -69,7 +69,7 @@ export function ChoiceGroup<T extends string>({
   )
 }
 
-/** Row of small options (Easy / Medium / Hard, 1 / 3 / 5, English / Bahasa Melayu), highlighted like the cards above. */
+/** Segmented toggle (Easy / Medium / Hard, 1 / 3 / 5, English / Bahasa Melayu), with the selected part highlighted like the cards above. */
 export function SegmentedToggle<T extends string | number>({
   label,
   value,
@@ -98,7 +98,7 @@ export function SegmentedToggle<T extends string | number>({
       <span className="text-sm text-muted-foreground" aria-hidden="true">
         {label}
       </span>
-      <div role="radiogroup" aria-label={label} className="flex gap-1.5">
+      <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-lg bg-muted p-1">
         {options.map((option, index) => {
           const selected = option === value
           return (
@@ -114,9 +114,9 @@ export function SegmentedToggle<T extends string | number>({
               onClick={() => onChange(option)}
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cn(
-                "min-h-11 flex-auto rounded-xl border px-2 text-sm transition-colors hover:bg-accent/60",
+                "min-h-11 flex-auto rounded-md border-2 px-1.5 text-sm transition-colors",
                 focusRing,
-                selected ? "border-2 border-primary bg-[var(--iv-selected)] font-semibold text-foreground" : "border-border bg-card font-medium text-muted-foreground hover:text-foreground",
+                selected ? "border-primary bg-[var(--iv-selected)] font-semibold text-foreground" : "border-transparent font-medium text-muted-foreground hover:text-foreground",
               )}
             >
               {format(option)}
