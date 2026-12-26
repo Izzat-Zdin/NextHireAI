@@ -52,33 +52,11 @@ const W = 240
 const H = 64
 const PAD_X = 6
 const PAD_Y = 8
-/** Horizontal place of session i inside the chart, shared by the line and the dates under it. */
-const pointX = (i: number, count: number) => (count === 1 ? W / 2 : PAD_X + (i * (W - PAD_X * 2)) / (count - 1))
-
-/** Small dates under a chart: the day of every session, and the month where it starts or changes. */
-function DateAxis({ dates, active }: { dates: string[]; active: number | null }) {
-  const months = dates.map((d) => formatDate(d, { month: "short" }))
-  const shown = active ?? dates.length - 1
-  return (
-    <div className="relative h-7 text-[10px] leading-3 text-muted-foreground tabular-nums" aria-hidden="true">
-      {dates.map((date, i) => (
-        <span
-          key={i}
-          className={cn("absolute top-0 -translate-x-1/2 text-center", i === shown && "font-bold text-foreground")}
-          style={{ left: `${(pointX(i, dates.length) / W) * 100}%` }}
-        >
-          {formatDate(date, { day: "numeric" })}
-          {(i === 0 || months[i] !== months[i - 1]) && <span className="block font-medium">{months[i]}</span>}
-        </span>
-      ))}
-    </div>
-  )
-}
 
 function Sparkline({ values, metric, active, onActive, labels }: { values: (number | null)[]; metric: Metric; active: number | null; onActive: (i: number | null) => void; labels: string[] }) {
   const present = values.filter((v): v is number => v !== null)
   const max = metric.max ?? Math.max(1, ...present) * 1.15
-  const x = (i: number) => pointX(i, values.length)
+  const x = (i: number) => (values.length === 1 ? W / 2 : PAD_X + (i * (W - PAD_X * 2)) / (values.length - 1))
   const y = (v: number) => PAD_Y + (1 - (v - metric.min) / (max - metric.min || 1)) * (H - PAD_Y * 2)
 
   // Break the line where a session has no value (for example no camera).
@@ -88,36 +66,54 @@ function Sparkline({ values, metric, active, onActive, labels }: { values: (numb
     d += `${i === 0 || values[i - 1] === null ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`
   })
   const last = values.length - 1
+  const [hovered, setHovered] = useState(false)
   const step = values.length > 1 ? (W - PAD_X * 2) / (values.length - 1) : W
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true" onMouseLeave={() => onActive(null)}>
-      {/* Recessive baseline and mid grid line */}
-      <line x1={0} x2={W} y1={H - PAD_Y} y2={H - PAD_Y} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--border)" strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" opacity={0.6} />
-      {active !== null && <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="var(--muted-foreground)" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.5} />}
-      <path d={d} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      {values.map((v, i) =>
-        v === null ? null : (
-          <circle
-            key={i}
-            cx={x(i)}
-            cy={y(v)}
-            r={i === active || (active === null && i === last) ? 4 : 2}
-            fill="var(--primary)"
-            stroke="var(--card)"
-            strokeWidth={i === active || (active === null && i === last) ? 2 : 0}
-            vectorEffect="non-scaling-stroke"
-          />
-        ),
+    <div
+      className="relative"
+      aria-hidden="true"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false)
+        onActive(null)
+      }}
+    >
+      {/* The date of the session under the pointer, only on the chart being hovered. Below the line, so it never hides the score. */}
+      {hovered && active !== null && (
+        <span
+          className="pointer-events-none absolute top-full z-10 -mt-1 rounded-md border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground shadow-md"
+          style={{ left: `${(x(active) / W) * 100}%`, transform: `translateX(-${(x(active) / W) * 100}%)` }}
+        >
+          {labels[active]}
+        </span>
       )}
-      {/* Hit targets wider than the marks: one column per session */}
-      {values.map((_, i) => (
-        <rect key={`hit-${i}`} x={x(i) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => onActive(i)}>
-          <title>{labels[i]}</title>
-        </rect>
-      ))}
-    </svg>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full overflow-visible" preserveAspectRatio="none">
+        {/* Recessive baseline and mid grid line */}
+        <line x1={0} x2={W} y1={H - PAD_Y} y2={H - PAD_Y} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--border)" strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" opacity={0.6} />
+        {active !== null && <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="var(--muted-foreground)" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.5} />}
+        <path d={d} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        {values.map((v, i) =>
+          v === null ? null : (
+            <circle
+              key={i}
+              cx={x(i)}
+              cy={y(v)}
+              r={i === active || (active === null && i === last) ? 4 : 0}
+              fill="var(--primary)"
+              stroke="var(--card)"
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+            />
+          ),
+        )}
+        {/* Hit targets wider than the marks: one column per session */}
+        {values.map((_, i) => (
+          <rect key={`hit-${i}`} x={x(i) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => onActive(i)} />
+        ))}
+      </svg>
+    </div>
   )
 }
 
@@ -144,6 +140,8 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
     )
 
   const labels = points.map((p) => formatDate(p.date, { day: "numeric", month: "short" }))
+  // Two sessions can share a day, so the hover label also gives the time.
+  const hoverLabels = points.map((p) => formatDate(p.date, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))
   const metrics = METRICS.filter((m) => points.some((p) => p[m.key] !== null))
   const shown = active ?? points.length - 1
   const weak = findWeakSpot(points)
@@ -215,7 +213,7 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
       ) : (
         <>
           <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
-            {active === null ? "Latest session" : "Session"} · <span className="font-medium text-foreground">{labels[shown]}</span> · {points[shown].role}. Hover a chart to compare sessions.
+            {active === null ? "Latest session" : "Session"} · <span className="font-medium text-foreground">{labels[shown]}</span> · {points[shown].role}. Hover a chart to see each session&apos;s date and score.
           </p>
           <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
             {metrics.map((m) => {
@@ -237,8 +235,7 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
                     </div>
                     <strong className="shrink-0 font-heading text-xl font-bold tabular-nums">{value === null ? "–" : m.format(value)}</strong>
                   </div>
-                  <Sparkline values={values} metric={m} active={active} onActive={setActive} labels={labels} />
-                  <DateAxis dates={points.map((p) => p.date)} active={active} />
+                  <Sparkline values={values} metric={m} active={active} onActive={setActive} labels={hoverLabels} />
                   <p
                     className={cn(
                       "flex items-center gap-1 text-xs font-medium",
