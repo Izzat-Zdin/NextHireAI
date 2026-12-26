@@ -21,8 +21,8 @@ class AnswerEvaluatorTest extends TestCase
         return [
             'gibberish' => [self::PROBLEM, 'asdf qwer', 'behavioral', 'Software Engineer', false, 6],
             'keyword list' => [self::PROBLEM, 'project team result api database 25% deploy test kpi metrics framework sql server git action outcome improved', 'behavioral', 'Software Engineer', false, 20],
-            'strong STAR answer' => [self::PROBLEM, 'In my last internship at a logistics company, our team had a reporting process that took two days every week. My task was to cut that time. I analysed the steps, wrote a Python script that pulled the data from our SQL database and built the report automatically, and tested it with my supervisor for two weeks. As a result, the report took 20 minutes instead of two days, which saved the team about 15 hours a week.', 'behavioral', 'Software Engineer', false, 83],
-            'many fillers' => ['Why do you want to work here?', 'Um, actually I think, like, I want to grow. I actually like the company culture and, you know, basically the people seem nice. I mean the role fits me.', 'hr', '', false, 58],
+            'strong STAR answer' => [self::PROBLEM, 'In my last internship at a logistics company, our team had a reporting process that took two days every week. My task was to cut that time. I analysed the steps, wrote a Python script that pulled the data from our SQL database and built the report automatically, and tested it with my supervisor for two weeks. As a result, the report took 20 minutes instead of two days, which saved the team about 15 hours a week.', 'behavioral', 'Software Engineer', false, 88],
+            'many fillers' => ['Why do you want to work here?', 'Um, actually I think, like, I want to grow. I actually like the company culture and, you know, basically the people seem nice. I mean the role fits me.', 'hr', '', false, 60],
             'malay customer service' => ['Ceritakan pengalaman anda menyelesaikan masalah pelanggan.', 'Semasa saya bekerja di sebuah hotel, ada pelanggan yang membuat aduan tentang bilik yang kotor. Tugas saya ialah menyelesaikan aduan itu dengan cepat. Saya minta maaf, kemudian saya hubungi bahagian kebersihan dan tukar bilik dalam masa 10 minit. Hasilnya pelanggan itu berpuas hati dan memberi maklum balas lima bintang. Macam mana pun, saya belajar macam-macam daripada pengalaman itu, macam, cara berkomunikasi.', 'behavioral', 'Customer Service Executive', true, 90],
             'one word repeated' => ['How do you prioritise tasks?', str_repeat('good ', 22), 'hr', 'Accountant', false, 20],
             'accountant technical' => ['Explain how you would reconcile a bank statement.', 'I would first compare the bank statement with the ledger and list every difference. Then I check timing items such as outstanding cheques and deposits in transit, and correct any errors in the cash book. Finally I prepare the reconciliation report for my manager before the month-end deadline.', 'technical', 'Accountant', false, 83],
@@ -42,7 +42,7 @@ class AnswerEvaluatorTest extends TestCase
         $stored = $main."\n\n[Follow-up: What was the result in the end, and how did you know it worked?]\n".$followUp;
 
         // Same score as the browser scorer gives the stored text (services/followUp.ts format).
-        $this->assertSame(75, AnswerEvaluator::evaluate(self::PROBLEM, $stored, 'behavioral', 'Software Engineer', false)['overallScore']);
+        $this->assertSame(83, AnswerEvaluator::evaluate(self::PROBLEM, $stored, 'behavioral', 'Software Engineer', false)['overallScore']);
         // The bracketed question is dropped: identical to the two answers without it.
         $this->assertSame(
             AnswerEvaluator::evaluate(self::PROBLEM, $main.' '.$followUp, 'behavioral', 'Software Engineer', false),
@@ -94,6 +94,11 @@ class AnswerEvaluatorTest extends TestCase
             'uhm and erm' => ['Uhm, so erm I led the team', ['um' => 1, 'erm' => 1]],
             'malay hesitations' => ['Saya rasa eh, aaa, sebenarnya saya suka kerja ni, emm', ['eh' => 1, 'aa' => 1, 'sebenarnya' => 1, 'em' => 1]],
             'new phrases' => ['You see, it was hard, how to say, but we finished or something', ['you see' => 1, 'how to say' => 1, 'or something' => 1]],
+            'words said twice' => ['I I I went to the the office', ['i i' => 1, 'the the' => 1]],
+            'spoken openers' => ['Well, I guess it was, like, really hard. Okay so, right, we finished', ['well' => 1, 'i guess' => 1, 'like' => 1, 'okay so' => 1, 'right' => 1]],
+            'malay particles' => ['Saya kan, buat lah projek tu', ['kan' => 1, 'lah' => 1]],
+            'like, kind of and you know as normal words' => ['I like programming. I used tools like Git. What kind of work do you like? How do you know it works?', []],
+            'macam before a name' => ['Projek macam NextHireAI membantu graduan', []],
             'normal words are not fillers' => ['The umbrella summer team handled the erratic server', []],
         ];
     }
@@ -107,6 +112,19 @@ class AnswerEvaluatorTest extends TestCase
         ksort($perWord);
         $this->assertSame($expected, $perWord);
         $this->assertSame(array_sum($expected), $result['total']);
+    }
+
+    public function test_an_answer_about_something_else_cannot_score_well(): void
+    {
+        $story = 'During my holiday, our team of cousins had a big dinner. My task was to cook rice. I made the rice and tested the taste three times. As a result, everybody finished two plates and the plan was a success for the whole family.';
+        $result = AnswerEvaluator::evaluate(self::PROBLEM, $story, 'behavioral', 'Software Engineer', false);
+        $this->assertSame(AnswerEvaluator::CAP_OFF_TOPIC, $result['overallScore']);
+        $this->assertStringContainsString('does not seem to answer the question', $result['weaknesses'][0]);
+
+        // A good work story, but told for a different question.
+        $work = 'During my internship, our team had a slow report page. My task was to make it faster. I checked the SQL query, added an index and tested it with real data. As a result, the page loaded in two seconds instead of twelve.';
+        $this->assertSame(88, AnswerEvaluator::evaluate(self::PROBLEM, $work, 'behavioral', 'Software Engineer', false)['overallScore']);
+        $this->assertSame(AnswerEvaluator::CAP_WEAK_TOPIC, AnswerEvaluator::evaluate('Why do you want to work for our company?', $work, 'hr', 'Software Engineer', false)['overallScore']);
     }
 
     public function test_client_filler_count_can_only_raise_the_count(): void
