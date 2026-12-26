@@ -66,36 +66,54 @@ function Sparkline({ values, metric, active, onActive, labels }: { values: (numb
     d += `${i === 0 || values[i - 1] === null ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`
   })
   const last = values.length - 1
+  const [hovered, setHovered] = useState(false)
   const step = values.length > 1 ? (W - PAD_X * 2) / (values.length - 1) : W
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true" onMouseLeave={() => onActive(null)}>
-      {/* Recessive baseline and mid grid line */}
-      <line x1={0} x2={W} y1={H - PAD_Y} y2={H - PAD_Y} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--border)" strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" opacity={0.6} />
-      {active !== null && <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="var(--muted-foreground)" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.5} />}
-      <path d={d} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      {values.map((v, i) =>
-        v === null ? null : (
-          <circle
-            key={i}
-            cx={x(i)}
-            cy={y(v)}
-            r={i === active || (active === null && i === last) ? 4 : 0}
-            fill="var(--primary)"
-            stroke="var(--card)"
-            strokeWidth={2}
-            vectorEffect="non-scaling-stroke"
-          />
-        ),
+    <div
+      className="relative"
+      aria-hidden="true"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false)
+        onActive(null)
+      }}
+    >
+      {/* The date of the session under the pointer, only on the chart being hovered. Below the line, so it never hides the score. */}
+      {hovered && active !== null && (
+        <span
+          className="pointer-events-none absolute top-full z-10 -mt-1 rounded-md border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground shadow-md"
+          style={{ left: `${(x(active) / W) * 100}%`, transform: `translateX(-${(x(active) / W) * 100}%)` }}
+        >
+          {labels[active]}
+        </span>
       )}
-      {/* Hit targets wider than the marks: one column per session */}
-      {values.map((_, i) => (
-        <rect key={`hit-${i}`} x={x(i) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => onActive(i)}>
-          <title>{labels[i]}</title>
-        </rect>
-      ))}
-    </svg>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-16 w-full overflow-visible" preserveAspectRatio="none">
+        {/* Recessive baseline and mid grid line */}
+        <line x1={0} x2={W} y1={H - PAD_Y} y2={H - PAD_Y} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--border)" strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" opacity={0.6} />
+        {active !== null && <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="var(--muted-foreground)" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.5} />}
+        <path d={d} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        {values.map((v, i) =>
+          v === null ? null : (
+            <circle
+              key={i}
+              cx={x(i)}
+              cy={y(v)}
+              r={i === active || (active === null && i === last) ? 4 : 0}
+              fill="var(--primary)"
+              stroke="var(--card)"
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+            />
+          ),
+        )}
+        {/* Hit targets wider than the marks: one column per session */}
+        {values.map((_, i) => (
+          <rect key={`hit-${i}`} x={x(i) - step / 2} y={0} width={step} height={H} fill="transparent" onMouseEnter={() => onActive(i)} />
+        ))}
+      </svg>
+    </div>
   )
 }
 
@@ -122,6 +140,8 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
     )
 
   const labels = points.map((p) => formatDate(p.date, { day: "numeric", month: "short" }))
+  // Two sessions can share a day, so the hover label also gives the time.
+  const hoverLabels = points.map((p) => formatDate(p.date, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))
   const metrics = METRICS.filter((m) => points.some((p) => p[m.key] !== null))
   const shown = active ?? points.length - 1
   const weak = findWeakSpot(points)
@@ -193,7 +213,7 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
       ) : (
         <>
           <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
-            {active === null ? "Latest session" : "Session"} · <span className="font-medium text-foreground">{labels[shown]}</span> · {points[shown].role}. Hover a chart to compare sessions.
+            {active === null ? "Latest session" : "Session"} · <span className="font-medium text-foreground">{labels[shown]}</span> · {points[shown].role}. Hover a chart to see each session&apos;s date and score.
           </p>
           <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
             {metrics.map((m) => {
@@ -215,7 +235,7 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
                     </div>
                     <strong className="shrink-0 font-heading text-xl font-bold tabular-nums">{value === null ? "–" : m.format(value)}</strong>
                   </div>
-                  <Sparkline values={values} metric={m} active={active} onActive={setActive} labels={labels} />
+                  <Sparkline values={values} metric={m} active={active} onActive={setActive} labels={hoverLabels} />
                   <p
                     className={cn(
                       "flex items-center gap-1 text-xs font-medium",
