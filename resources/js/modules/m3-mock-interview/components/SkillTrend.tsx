@@ -52,11 +52,33 @@ const W = 240
 const H = 64
 const PAD_X = 6
 const PAD_Y = 8
+/** Horizontal place of session i inside the chart, shared by the line and the dates under it. */
+const pointX = (i: number, count: number) => (count === 1 ? W / 2 : PAD_X + (i * (W - PAD_X * 2)) / (count - 1))
+
+/** Small dates under a chart: the day of every session, and the month where it starts or changes. */
+function DateAxis({ dates, active }: { dates: string[]; active: number | null }) {
+  const months = dates.map((d) => formatDate(d, { month: "short" }))
+  const shown = active ?? dates.length - 1
+  return (
+    <div className="relative h-7 text-[10px] leading-3 text-muted-foreground tabular-nums" aria-hidden="true">
+      {dates.map((date, i) => (
+        <span
+          key={i}
+          className={cn("absolute top-0 -translate-x-1/2 text-center", i === shown && "font-bold text-foreground")}
+          style={{ left: `${(pointX(i, dates.length) / W) * 100}%` }}
+        >
+          {formatDate(date, { day: "numeric" })}
+          {(i === 0 || months[i] !== months[i - 1]) && <span className="block font-medium">{months[i]}</span>}
+        </span>
+      ))}
+    </div>
+  )
+}
 
 function Sparkline({ values, metric, active, onActive, labels }: { values: (number | null)[]; metric: Metric; active: number | null; onActive: (i: number | null) => void; labels: string[] }) {
   const present = values.filter((v): v is number => v !== null)
   const max = metric.max ?? Math.max(1, ...present) * 1.15
-  const x = (i: number) => (values.length === 1 ? W / 2 : PAD_X + (i * (W - PAD_X * 2)) / (values.length - 1))
+  const x = (i: number) => pointX(i, values.length)
   const y = (v: number) => PAD_Y + (1 - (v - metric.min) / (max - metric.min || 1)) * (H - PAD_Y * 2)
 
   // Break the line where a session has no value (for example no camera).
@@ -81,10 +103,10 @@ function Sparkline({ values, metric, active, onActive, labels }: { values: (numb
             key={i}
             cx={x(i)}
             cy={y(v)}
-            r={i === active || (active === null && i === last) ? 4 : 0}
+            r={i === active || (active === null && i === last) ? 4 : 2}
             fill="var(--primary)"
             stroke="var(--card)"
-            strokeWidth={2}
+            strokeWidth={i === active || (active === null && i === last) ? 2 : 0}
             vectorEffect="non-scaling-stroke"
           />
         ),
@@ -216,6 +238,7 @@ export function SkillTrend({ refreshKey }: { refreshKey: number }) {
                     <strong className="shrink-0 font-heading text-xl font-bold tabular-nums">{value === null ? "–" : m.format(value)}</strong>
                   </div>
                   <Sparkline values={values} metric={m} active={active} onActive={setActive} labels={labels} />
+                  <DateAxis dates={points.map((p) => p.date)} active={active} />
                   <p
                     className={cn(
                       "flex items-center gap-1 text-xs font-medium",
