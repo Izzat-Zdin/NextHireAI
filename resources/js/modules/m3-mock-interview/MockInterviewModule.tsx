@@ -57,7 +57,7 @@ function readLocalSetup(): { difficulty?: Difficulty; questionCount?: number } {
     const parsed = JSON.parse(raw)
     return {
       difficulty: ["Easy", "Medium", "Hard"].includes(parsed?.difficulty) ? parsed.difficulty : undefined,
-      questionCount: [3, 5, 8].includes(parsed?.questionCount) ? parsed.questionCount : undefined,
+      questionCount: [1, 3, 5].includes(parsed?.questionCount) ? parsed.questionCount : undefined,
     }
   } catch {
     return {}
@@ -319,7 +319,7 @@ export function MockInterviewModule() {
     })
     // Questions to review replace the last bank questions, so the session keeps its length.
     const fits = new Set(reviewFor(review, config.type, config.language).map((q) => q.question_text))
-    const reviewTexts = (config.reviewQuestions ?? []).filter((text) => fits.has(text)).slice(0, 2)
+    const reviewTexts = (config.reviewQuestions ?? []).filter((text) => fits.has(text)).slice(0, Math.min(2, sessionQuestions.length))
     if (reviewTexts.length) {
       const taken = new Set(reviewTexts.map((t) => t.trim().toLowerCase()))
       const kept = sessionQuestions.filter((q) => !taken.has(q.text.trim().toLowerCase())).slice(0, Math.max(0, sessionQuestions.length - reviewTexts.length))

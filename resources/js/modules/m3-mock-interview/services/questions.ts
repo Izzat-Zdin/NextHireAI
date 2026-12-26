@@ -820,7 +820,7 @@ function buildJobAdTemplates(jobAdText: string, type: InterviewType, isMalay: bo
 export interface QuestionRequest {
   role: string // may be "" (general questions) or any free text the user typed
   type: InterviewType
-  count: number // 3, 5 or 8
+  count: number // 1, 3 or 5
   language: Language
   difficulty: Difficulty
   source?: QuestionSource // "none" | "resume" | "jobAd"

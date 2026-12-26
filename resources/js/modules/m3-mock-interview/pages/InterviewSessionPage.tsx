@@ -142,7 +142,7 @@ export default function InterviewSessionPage() {
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {formatDateTime(session.completed_at ?? session.created_at)} · {personaInfo(session.persona).name} · {session.question_count} questions ·{" "}
+            {formatDateTime(session.completed_at ?? session.created_at)} · {personaInfo(session.persona).name} · {session.question_count} {session.question_count === 1 ? "question" : "questions"} ·{" "}
             {LANGUAGE_LABEL[session.language]}
           </p>
         </div>
