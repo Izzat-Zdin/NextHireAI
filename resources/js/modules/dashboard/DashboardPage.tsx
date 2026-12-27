@@ -12,6 +12,7 @@ import { Button as UiButton } from "@/components/shadcn/button"
 import { Card as UiCard } from "@/components/shadcn/card"
 import { Alert, Badge, Button, Card, EmptyState, LoadingState, ScoreRing, StatCard, TrendChart } from "@/components/ui"
 import { errorMessage, timeAgo } from "@/lib/format"
+import { roleSkills, skillLabel } from "@/lib/skills"
 import {
   completedSessions,
   deriveSkillGaps,
@@ -87,6 +88,9 @@ export default function DashboardPage() {
   const bestScore = done.length ? Math.round(Math.max(...done.map((s) => Number(s.average_score)))) : 0
   const gaps: SkillGap[] = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions, learning: data.learning, resources: data.resources })
   const openGaps = openSkillGaps(gaps)
+  // Skills the target job needs, and how many of them the latest resume shows.
+  const jobSkills = roleSkills(targetRole)
+  const matchedSkills = jobSkills.filter((tag) => latestResume?.detected_skills?.includes(tag))
   const ranked: RankedResource[] = rankResources(data.resources, openGaps, targetRole, data.learning)
   const learningDone = new Set(data.learning.filter((item) => item.status === "Completed").map((item) => item.resource_id))
   const gapNote = (gap: SkillGap) =>
@@ -232,14 +236,16 @@ export default function DashboardPage() {
         />
         <StatCard
           icon={Target}
-          label="Skill gaps to close"
-          value={`${openGaps.length} skill${openGaps.length === 1 ? "" : "s"}`}
+          label="Job skills on your resume"
+          value={latestResume ? `${matchedSkills.length}/${jobSkills.length}` : "—"}
           meta={
-            openGaps[0]
-              ? `${openGaps[0].label} first`
-              : gaps.length
-                ? "All studied. Update your resume"
-                : `Your resume shows every ${targetRole ?? "role"} skill`
+            !latestResume
+              ? "Analyse a resume to check"
+              : openGaps[0]
+                ? `${openGaps.length} gap${openGaps.length === 1 ? "" : "s"} to close · ${openGaps[0].label} first`
+                : gaps.length
+                  ? "All studied. Update your resume"
+                  : `Every ${targetRole ?? "target role"} skill`
           }
           tone="amber"
         />
@@ -286,7 +292,7 @@ export default function DashboardPage() {
             />
           )}
         </Card>
-        <Card title="Priority skill gaps">
+        <Card title={gaps.length ? "Priority skill gaps" : "Your job skills"}>
           {gaps.length ? (
             <div className="flex flex-col gap-4">
               {gaps.slice(0, 4).map((gap) => (
@@ -304,7 +310,17 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : (
-            <p className="text-sm leading-relaxed text-muted-foreground">No gaps left: your latest resume shows every skill {targetRole ?? "your target role"} needs.</p>
+            <>
+              <p className="text-sm leading-relaxed text-muted-foreground">Your latest resume shows every skill {targetRole ? `${/^[aeiou]/i.test(targetRole) ? "an" : "a"} ${targetRole}` : "your target role"} needs.</p>
+              <ul className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                {matchedSkills.map((tag) => (
+                  <li key={tag} className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                    <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    <span className="min-w-0">{skillLabel(tag)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           {gaps.length > 0 && openGaps.length === 0 ? (
             <>
