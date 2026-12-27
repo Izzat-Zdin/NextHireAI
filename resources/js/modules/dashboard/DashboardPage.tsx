@@ -11,7 +11,7 @@ const MODULE_ICONS: Record<string, LucideIcon> = Object.fromEntries(
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Card as UiCard } from "@/components/shadcn/card"
 import { Alert, Badge, Button, Card, EmptyState, LoadingState, ScoreRing, StatCard, TrendChart } from "@/components/ui"
-import { errorMessage, timeAgo } from "@/lib/format"
+import { errorMessage, formatDate, timeAgo } from "@/lib/format"
 import { roleSkills, skillLabel } from "@/lib/skills"
 import {
   completedSessions,
@@ -105,7 +105,7 @@ export default function DashboardPage() {
             : "Analyse a resume to check"
   // Only recommend something that closes a gap or fits the role, and is not finished yet.
   const topPick = ranked.find((item) => item.score > 0 && !learningDone.has(item.resource.resource_id))
-  const chronological = [...done].reverse().slice(-8)
+  const chronological = [...done].reverse().slice(-5)
   const lastScore = chronological.at(-1) ? Number(chronological.at(-1)!.average_score) : 0
   // Change in points from the very first interview (not just the first bar shown) to the latest.
   const firstEver = done.at(-1)
@@ -253,7 +253,7 @@ export default function DashboardPage() {
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
         <Card
-          title="Interview score trend"
+          title={chronological.length > 1 ? `Interview score trend (last ${chronological.length})` : "Interview score trend"}
           action={
             <Link
               className="inline-flex items-center gap-1 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11"
@@ -277,7 +277,12 @@ export default function DashboardPage() {
                   </Badge>
                 )}
               </div>
-              <TrendChart values={chronological.map((s) => Number(s.average_score))} labels={chronological.map((_, i) => `S${done.length - chronological.length + i + 1}`)} />
+              <TrendChart
+                values={chronological.map((s) => Number(s.average_score))}
+                labels={chronological.map((s) => formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short" }))}
+                details={chronological.map((s) => `${formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${s.role}`)}
+                goal={{ value: 75, label: "75+ is interview-ready" }}
+              />
             </>
           ) : (
             <EmptyState
