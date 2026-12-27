@@ -272,7 +272,9 @@ export function ScoreRing({ value, label, color: _color = "blue" }: { value: num
   )
 }
 
-export function TrendChart({ values, labels }: { values: number[]; labels: string[] }) {
+/** Bars from 0 to 100. `details` shows a small text beside the cursor while it is on a bar; `goal` draws a dashed line at that score. */
+export function TrendChart({ values, labels, details, goal }: { values: number[]; labels: string[]; details?: string[]; goal?: { value: number; label: string } }) {
+  const [tip, setTip] = useState<{ index: number; x: number; y: number; flip: boolean } | null>(null)
   if (!values.length) {
     return (
       <div className="flex flex-col items-center gap-1 py-8 text-center">
@@ -282,19 +284,58 @@ export function TrendChart({ values, labels }: { values: number[]; labels: strin
     )
   }
   return (
-    <div className="h-56 pt-3">
-      <div className="flex h-full items-end gap-2 border-b bg-[repeating-linear-gradient(to_top,transparent,transparent_47px,var(--border)_48px)] sm:gap-3">
-        {values.map((value, index) => (
-          <div className="flex h-full min-w-0 flex-1 flex-col items-center justify-end" key={`${labels[index]}-${index}`}>
-            <span className="mb-1 text-xs font-semibold tabular-nums">{Math.round(value)}</span>
+    <div className="pt-3">
+      {/* The top padding leaves room for the number on a 100 bar, so every bar keeps its true height. */}
+      <div className="h-48 border-b pt-6">
+        <div className="relative flex h-full gap-2 sm:gap-3">
+          {[50, 100].map((line) => (
+            <div key={line} className="absolute inset-x-0 border-t" style={{ bottom: `${line}%` }} aria-hidden="true" />
+          ))}
+          {goal && <div className="absolute inset-x-0 border-t border-dashed border-muted-foreground" style={{ bottom: `${goal.value}%` }} aria-hidden="true" />}
+          {values.map((value, index) => (
             <div
-              className={cn("w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-primary" : "bg-primary/35")}
-              style={{ height: `${Math.max(8, value)}%` }}
-            />
-            <span className="h-7 truncate pt-1.5 text-xs text-muted-foreground">{labels[index]}</span>
-          </div>
+              className="relative flex h-full min-w-0 flex-1 items-end justify-center"
+              key={`${labels[index]}-${index}`}
+            >
+              <div
+                className={cn("relative w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-primary" : "bg-[color-mix(in_oklab,var(--primary)_35%,var(--card))]")}
+                style={{ height: `${Math.min(100, Math.max(2, value))}%` }}
+                onMouseMove={(event) => {
+                  if (!details?.[index]) return
+                  const box = event.currentTarget.parentElement!.parentElement!.getBoundingClientRect()
+                  const x = event.clientX - box.left
+                  setTip({ index, x, y: event.clientY - box.top, flip: x > box.width / 2 })
+                }}
+                onMouseLeave={() => setTip(null)}
+              >
+                <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded-sm bg-card px-1 text-xs font-semibold tabular-nums">{Math.round(value)}</span>
+              </div>
+            </div>
+          ))}
+          {/* Sits beside the cursor, on the side with more room. */}
+          {tip && details?.[tip.index] && (
+            <span
+              className="pointer-events-none absolute z-10 rounded border bg-popover px-1.5 py-0.5 text-[11px] whitespace-nowrap text-popover-foreground shadow-sm"
+              style={{ left: tip.x, top: tip.y, transform: `translate(${tip.flip ? "calc(-100% - 10px)" : "12px"}, -50%)` }}
+            >
+              {details[tip.index]}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex gap-2 pt-1.5 text-xs text-muted-foreground sm:gap-3">
+        {values.map((_, index) => (
+          <span key={`${labels[index]}-${index}`} className="min-w-0 flex-1 text-center leading-tight sm:truncate">
+            {labels[index]}
+          </span>
         ))}
       </div>
+      {goal && (
+        <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="w-5 border-t border-dashed border-muted-foreground" aria-hidden="true" />
+          {goal.label}
+        </p>
+      )}
     </div>
   )
 }
