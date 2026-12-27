@@ -11,7 +11,8 @@ import {
   UserCheck,
   UserX,
 } from "lucide-react"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, Modal, Spinner, StatCard, useFlash, type Tone } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, Modal, Spinner, StatCard, useFlash, type Tone } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { Avatar } from "@/components/AppShell"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Separator } from "@/components/shadcn/separator"
@@ -120,7 +121,7 @@ export default function AdminUserDetailPage() {
     return (
       <>
         {back}
-        <LoadingState label="Loading user…" />
+        <PageSkeleton kind="report" label="Loading user…" intro={false} />
       </>
     )
   }

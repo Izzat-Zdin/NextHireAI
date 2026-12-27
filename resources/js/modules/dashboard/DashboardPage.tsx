@@ -10,7 +10,9 @@ const MODULE_ICONS: Record<string, LucideIcon> = Object.fromEntries(
 )
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Card as UiCard } from "@/components/shadcn/card"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, ScoreRing, StatCard, TrendChart } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, ScoreRing, StatCard, TrendChart } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
+import { Skeleton } from "@/components/shadcn/skeleton"
 import { errorMessage, formatDate, timeAgo } from "@/lib/format"
 import { roleSkills, skillLabel } from "@/lib/skills"
 import {
@@ -72,7 +74,7 @@ export default function DashboardPage() {
   }, [profile])
 
   if (!profile) return null
-  if (!data) return error ? <Alert tone="error">{error}</Alert> : <LoadingState label="Preparing your dashboard…" />
+  if (!data) return error ? <Alert tone="error">{error}</Alert> : <PageSkeleton kind="dashboard" label="Preparing your dashboard…" />
 
   const firstName = (profile.full_name || "there").split(" ")[0]
   const latestResume = data.resumes[0] ?? null
@@ -354,7 +356,10 @@ export default function DashboardPage() {
           }
         >
           {trends === null ? (
-            <LoadingState label="Loading your skills…" />
+            <div className="grid min-h-64 place-items-center" role="status">
+              <span className="sr-only">Loading your skills…</span>
+              <Skeleton className="size-48 rounded-full" />
+            </div>
           ) : skill.known.length ? (
             <>
               <SkillRadar axes={axes} />

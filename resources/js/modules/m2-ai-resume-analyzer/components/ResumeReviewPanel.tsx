@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { AlertTriangle, CheckCircle2, CircleDashed, Lightbulb, XCircle, type LucideIcon } from "lucide-react"
 import type { PDFDocumentProxy } from "pdfjs-dist"
-import { Card, LoadingState } from "@/components/ui"
+import { Card } from "@/components/ui"
+import { Skeleton } from "@/components/shadcn/skeleton"
 import type { ResumeRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { loadResumePages, type PageBox, type ResumePage } from "../services/resumePages"
@@ -275,7 +276,10 @@ export default function ResumeReviewPanel({ resume }: { resume: ResumeRow }) {
 
       {state === "loading" ? (
         <Card>
-          <LoadingState label="Opening your resume…" />
+          <div role="status">
+            <span className="sr-only">Opening your resume…</span>
+            <Skeleton className="h-96 w-full" />
+          </div>
         </Card>
       ) : unreadable ? (
         <Card>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react"
-import { Link, NavLink, useLocation, useNavigate } from "@/lib/router"
+import { Link, NavLink, useLocation, useNavigate, usePendingPath } from "@/lib/router"
 import type { ReactNode } from "react"
 import { ChevronsUpDown, LogOut, Settings, UserRound } from "lucide-react"
 import { Avatar as UiAvatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar"
@@ -25,6 +25,7 @@ import {
   SidebarTrigger,
 } from "@/components/shadcn/sidebar"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { PageSkeleton, skeletonKind } from "@/components/PageSkeleton"
 import { MobileNavBar, PausedDot } from "@/components/MobileNavBar"
 import { NavChromeProvider, useNavChrome } from "@/components/nav-chrome"
 import { ADMIN_NAV, HOME_NAV, MODULE_NAV, isActivePath, pageTitle, type NavItem } from "@/components/navigation"
@@ -75,9 +76,8 @@ const rowClass =
   "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! " +
   "focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-[18px]"
 
-function NavEntry({ item, pausedCount = 0 }: { item: NavItem; pausedCount?: number }) {
-  const location = useLocation()
-  const active = isActivePath(location.pathname, item)
+function NavEntry({ item, pathname, pausedCount = 0 }: { item: NavItem; pathname: string; pausedCount?: number }) {
+  const active = isActivePath(pathname, item)
   const showDot = item.match === "/interview" && pausedCount > 0
   return (
     <SidebarMenuItem>
@@ -117,6 +117,12 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
   const navigate = useNavigate()
   const location = useLocation()
   const { immersive } = useNavChrome()
+  // While the next page is on its way, the menu and title already point to it and its skeleton is shown.
+  const pendingPath = usePendingPath()
+  const shownPath = pendingPath ?? location.pathname
+  useEffect(() => {
+    if (pendingPath) window.scrollTo({ top: 0 })
+  }, [pendingPath])
   const pausedCount = usePausedSessionCount(profile?.user_id, location.pathname)
 
   // Avatar comes from the auth provider (e.g. Google); the ERD users table has no avatar column.
@@ -184,18 +190,18 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
             // Admins get the admin workspace only: user management and learning resources.
             <SidebarMenu className="gap-1">
               {ADMIN_NAV.map((item) => (
-                <NavEntry key={item.to} item={item} />
+                <NavEntry key={item.to} item={item} pathname={shownPath} />
               ))}
             </SidebarMenu>
           ) : (
             <>
               <SidebarMenu className="gap-1">
-                <NavEntry item={HOME_NAV} />
+                <NavEntry item={HOME_NAV} pathname={shownPath} />
               </SidebarMenu>
               <NavDivider />
               <SidebarMenu className="gap-1">
                 {MODULE_NAV.map((item) => (
-                  <NavEntry key={item.to} item={item} pausedCount={pausedCount} />
+                  <NavEntry key={item.to} item={item} pathname={shownPath} pausedCount={pausedCount} />
                 ))}
               </SidebarMenu>
             </>
@@ -236,7 +242,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
               N
             </span>
           </Link>
-          <strong className="min-w-0 flex-1 truncate font-heading text-sm font-semibold sm:text-base">{pageTitle(location.pathname)}</strong>
+          <strong className="min-w-0 flex-1 truncate font-heading text-sm font-semibold sm:text-base">{pageTitle(shownPath)}</strong>
           <ThemeToggle className="size-9 pointer-coarse:size-11" />
         </header>
         <div
@@ -246,7 +252,9 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
             !immersive && "max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))]",
           )}
         >
-          {children}
+          {pendingPath && <PageSkeleton kind={skeletonKind(pendingPath)} />}
+          {/* Hidden, not removed: if the page change is cancelled, nothing typed here is lost. */}
+          <div className={pendingPath ? "hidden" : "contents"}>{children}</div>
         </div>
       </SidebarInset>
 

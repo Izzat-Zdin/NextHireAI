@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import { ArrowRight, Award, BookOpen, FileText, Layers, Lock, Mic, Printer, Target, TrendingDown, TrendingUp, UserCheck, type LucideIcon } from "lucide-react"
 import { Link, useNavigate } from "@/lib/router"
 import { api } from "@/lib/api"
-import { Alert, Badge, Button, Card, LoadingState, PageIntro, ScoreRing } from "@/components/ui"
+import { Alert, Badge, Button, Card, PageIntro, ScoreRing } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { errorMessage } from "@/lib/format"
 import { completedSessions, deriveSkillGaps, fetchLearningProgress, fetchResources, fetchResumes, fetchSessions, openSkillGaps } from "@/lib/insights"
 import { TARGET_ROLES } from "@/lib/skills"
@@ -123,7 +124,7 @@ export default function ReportPage() {
     return (
       <div className="flex flex-col gap-4">
         {intro}
-        {error ? <Alert tone="error">{error}</Alert> : <LoadingState label="Building your report…" />}
+        {error ? <Alert tone="error">{error}</Alert> : <PageSkeleton kind="report" label="Building your report…" intro={false} />}
       </div>
     )
 

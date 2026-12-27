@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useParams } from "@/lib/router"
 import { ArrowLeft, Bookmark, CircleCheck, CircleCheckBig, ExternalLink, FileQuestion, Play, RotateCcw, Trash2 } from "lucide-react"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, PageIntro, Progress } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, PageIntro, Progress } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Separator } from "@/components/shadcn/separator"
 import { errorMessage, formatDate } from "@/lib/format"
@@ -63,7 +64,7 @@ export default function ResourceDetailPage() {
       .slice(0, RELATED_LIMIT)
   }, [resource, catalogue])
 
-  if (loading) return <LoadingState label="Loading resource…" />
+  if (loading) return <PageSkeleton kind="report" label="Loading resource…" />
 
   if (loadError) {
     return (

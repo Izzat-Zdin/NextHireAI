@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate } from "@/lib/router"
 import { ChevronLeft, ChevronRight, RefreshCw, Search, ShieldCheck, UserCheck, UserPlus, Users, UserX } from "lucide-react"
-import { Alert, Button, Card, EmptyState, Field, LoadingState, PageIntro, SelectField, StatCard } from "@/components/ui"
+import { Alert, Button, Card, EmptyState, Field, PageIntro, SelectField, StatCard } from "@/components/ui"
+import { RowsSkeleton } from "@/components/PageSkeleton"
 import { Avatar } from "@/components/AppShell"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
 import { cn } from "@/lib/utils"
@@ -126,7 +127,10 @@ export default function AdminUsersPage() {
             </Button>
           </div>
         ) : loading && !rows.length ? (
-          <LoadingState label="Loading users…" />
+          <div className="px-4 sm:px-5" role="status">
+            <span className="sr-only">Loading users…</span>
+            <RowsSkeleton count={7} />
+          </div>
         ) : !rows.length ? (
           <EmptyState
             icon={filtered ? Search : UserPlus}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react"
 import { Link } from "@/lib/router"
 import { ExternalLink, Layers, Library, LinkIcon, Pencil, Plus, RotateCcw, Search, Target, Trash2 } from "lucide-react"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, Modal, PageIntro, SelectField, Spinner, StatCard, useFlash } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, Modal, PageIntro, SelectField, Spinner, StatCard, useFlash } from "@/components/ui"
+import { RowsSkeleton } from "@/components/PageSkeleton"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/shadcn/input-group"
 import { Label } from "@/components/shadcn/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
@@ -195,7 +196,10 @@ export default function AdminResourcesPage() {
         </div>
 
         {loading ? (
-          <LoadingState label="Loading resources…" />
+          <div className="px-4 sm:px-5" role="status">
+            <span className="sr-only">Loading resources…</span>
+            <RowsSkeleton count={7} />
+          </div>
         ) : !resources.length ? (
           <EmptyState
             icon={Library}

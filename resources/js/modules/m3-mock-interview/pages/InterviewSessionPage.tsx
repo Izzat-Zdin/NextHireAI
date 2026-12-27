@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import { moduleLabel } from "@/components/navigation"
 import { Link, useNavigate, useParams } from "@/lib/router"
 import { ArrowLeft, BookOpen, ChevronDown, Download, MessageSquareText, Minus, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react"
-import { Alert, Button, Card, EmptyState, LoadingState, Modal } from "@/components/ui"
+import { Alert, Button, Card, EmptyState, Modal } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { errorMessage, formatDateTime, scoreLabel } from "@/lib/format"
 import type { InterviewLanguageDb, InterviewTypeDb } from "@/lib/types"
 import { deleteSession, getSessionDetail, type SessionDetail } from "../services/interviewService"
@@ -69,7 +70,7 @@ export default function InterviewSessionPage() {
       })
   }, [sessionId])
 
-  if (detail === undefined) return <LoadingState label="Loading session report…" />
+  if (detail === undefined) return <PageSkeleton kind="report" label="Loading session report…" />
   if (!detail)
     return (
       <Card>

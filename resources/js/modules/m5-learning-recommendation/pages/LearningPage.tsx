@@ -20,9 +20,9 @@ import {
   Button,
   Card,
   EmptyState,
-  LoadingState,
   PageIntro,
 } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 
 import {
   Alert as UiAlert,
@@ -432,9 +432,7 @@ export default function LearningPage() {
     (loading && !resources.length && !loadError)
   ) {
     return (
-      <LoadingState
-        label="Loading your learning recommendations…"
-      />
+      <PageSkeleton kind="cards" label="Loading your learning recommendations…" />
     )
   }
 
