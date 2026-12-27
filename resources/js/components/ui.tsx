@@ -272,7 +272,7 @@ export function ScoreRing({ value, label, color: _color = "blue" }: { value: num
   )
 }
 
-/** Bars from 0 to 100. `details` shows a small text beside the cursor on hover; `goal` draws a dashed line at that score. */
+/** Bars from 0 to 100. `details` shows a small text beside the cursor while it is on a bar; `goal` draws a dashed line at that score. */
 export function TrendChart({ values, labels, details, goal }: { values: number[]; labels: string[]; details?: string[]; goal?: { value: number; label: string } }) {
   const [tip, setTip] = useState<{ index: number; x: number; y: number; flip: boolean } | null>(null)
   if (!values.length) {
@@ -287,7 +287,7 @@ export function TrendChart({ values, labels, details, goal }: { values: number[]
     <div className="pt-3">
       {/* The top padding leaves room for the number on a 100 bar, so every bar keeps its true height. */}
       <div className="h-48 border-b pt-6">
-        <div className="relative flex h-full gap-2 sm:gap-3" onMouseLeave={() => setTip(null)}>
+        <div className="relative flex h-full gap-2 sm:gap-3">
           {[50, 100].map((line) => (
             <div key={line} className="absolute inset-x-0 border-t" style={{ bottom: `${line}%` }} aria-hidden="true" />
           ))}
@@ -296,18 +296,19 @@ export function TrendChart({ values, labels, details, goal }: { values: number[]
             <div
               className="relative flex h-full min-w-0 flex-1 items-end justify-center"
               key={`${labels[index]}-${index}`}
-              onMouseMove={(event) => {
-                if (!details?.[index]) return
-                const box = event.currentTarget.parentElement!.getBoundingClientRect()
-                const x = event.clientX - box.left
-                setTip({ index, x, y: event.clientY - box.top, flip: x > box.width / 2 })
-              }}
             >
               <div
                 className={cn("relative w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-primary" : "bg-[color-mix(in_oklab,var(--primary)_35%,var(--card))]")}
                 style={{ height: `${Math.min(100, Math.max(2, value))}%` }}
+                onMouseMove={(event) => {
+                  if (!details?.[index]) return
+                  const box = event.currentTarget.parentElement!.parentElement!.getBoundingClientRect()
+                  const x = event.clientX - box.left
+                  setTip({ index, x, y: event.clientY - box.top, flip: x > box.width / 2 })
+                }}
+                onMouseLeave={() => setTip(null)}
               >
-                <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded-sm bg-card px-1 text-xs font-semibold tabular-nums">{Math.round(value)}</span>
+                <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded-sm bg-card px-1 text-xs font-semibold tabular-nums">{Math.round(value)}</span>
               </div>
             </div>
           ))}
