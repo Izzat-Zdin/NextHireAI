@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "@/lib/router"
 import { ChevronRight, Eye, FileText, Plus, Trash2, TrendingUp, Trophy } from "lucide-react"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, PageIntro, StatCard, TrendChart } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, PageIntro, StatCard, TrendChart } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
 import { errorMessage, formatDate, scoreTone } from "@/lib/format"
@@ -43,7 +44,7 @@ export default function ResumeHistoryPage() {
     }
   }, [rows])
 
-  if (rows === null) return <LoadingState label="Loading your analyses…" />
+  if (rows === null) return <PageSkeleton kind="history" label="Loading your analyses…" />
 
   const latest = rows[0]
   const previous = rows[1]

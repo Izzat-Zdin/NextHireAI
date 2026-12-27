@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "@/lib/router"
 import { Award, MessageSquareText, Mic, Play, Trash2, TrendingUp } from "lucide-react"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, Modal, PageIntro, StatCard, TrendChart } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, Modal, PageIntro, StatCard, TrendChart } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { average, errorMessage, formatDate, formatDateTime, scoreTone } from "@/lib/format"
 import { completedSessions, fetchSessions } from "@/lib/insights"
 import type { InterviewSessionSummary, InterviewTypeDb, SessionStatus } from "@/lib/types"
@@ -62,7 +63,7 @@ export default function InterviewHistoryPage() {
     }
   }
 
-  if (redirecting || (!sessions && !error)) return <LoadingState label="Loading interview history…" />
+  if (redirecting || (!sessions && !error)) return <PageSkeleton kind="history" label="Loading interview history…" />
 
   const scoreBadge = (session: InterviewSessionSummary) =>
     session.average_score !== null ? (

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate, useParams } from "@/lib/router"
 import { AlertTriangle, ArrowRight, BookOpen, CheckCircle2, Download, FileQuestion, RotateCcw, Trash2, X, XCircle } from "lucide-react"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, PageIntro, Spinner, type Tone } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, PageIntro, Spinner, type Tone } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Separator } from "@/components/shadcn/separator"
 import { errorMessage, formatDateTime } from "@/lib/format"
@@ -109,7 +110,7 @@ export default function ResumeResultPage() {
     }
   }, [resumeId])
 
-  if (resume === undefined) return <LoadingState label="Loading your resume report…" />
+  if (resume === undefined) return <PageSkeleton kind="report" label="Loading your resume report…" />
 
   if (!resume) {
     return (

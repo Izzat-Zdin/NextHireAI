@@ -2,7 +2,7 @@
 // Vite + React Router version of NextHire keep their imports and props unchanged.
 // Only the subset used by the app is implemented: Link, NavLink, Navigate,
 // useNavigate, useParams, useLocation, useSearchParams.
-import { useEffect, useMemo, type AnchorHTMLAttributes, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type AnchorHTMLAttributes, type ReactNode } from "react"
 import { Link as InertiaLink, router, usePage } from "@inertiajs/react"
 import { isActivePath } from "@/components/navigation"
 
@@ -95,6 +95,28 @@ export function useLocation(): LocationLike {
     const hash = typeof window === "undefined" ? "" : window.location.hash
     return { pathname: parsed.pathname, search: parsed.search, hash, state: stateFor(parsed.pathname) }
   }, [url])
+}
+
+/** The path being opened while a page change is under way, otherwise null. Filters and searches on the same page do not count. */
+export function usePendingPath(): string | null {
+  const [pending, setPending] = useState<string | null>(null)
+  useEffect(() => {
+    const offStart = router.on("start", (event) => {
+      const { visit } = event.detail
+      if (visit.method !== "get" || visit.prefetch || visit.only.length) return
+      if (visit.url.pathname !== window.location.pathname) setPending(visit.url.pathname)
+    })
+    const offFinish = router.on("finish", (event) => {
+      // A second click cancels the first visit: only the visit being waited for may end the skeleton.
+      const { pathname } = event.detail.visit.url
+      setPending((current) => (current === pathname ? null : current))
+    })
+    return () => {
+      offStart()
+      offFinish()
+    }
+  }, [])
+  return pending
 }
 
 /** Route parameters are shared by HandleInertiaRequests as `params` (route key → value). */

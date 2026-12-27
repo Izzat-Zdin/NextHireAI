@@ -17,7 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Card as UiCard } from "@/components/shadcn/card"
-import { Alert, Badge, Button, Card, EmptyState, LoadingState, PageIntro, SelectField, StatCard, TrendChart, type Tone } from "@/components/ui"
+import { Alert, Badge, Button, Card, EmptyState, PageIntro, SelectField, StatCard, TrendChart, type Tone } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import {
   completedSessions,
   deriveSkillGaps,
@@ -237,7 +238,7 @@ export default function ProgressPage() {
     return (
       <>
         {intro}
-        <LoadingState label="Loading your progress…" />
+        <PageSkeleton kind="history" label="Loading your progress…" intro={false} />
       </>
     )
   }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
-import { Alert, LoadingState, PageIntro } from "@/components/ui"
+import { Alert, PageIntro } from "@/components/ui"
+import { PageSkeleton } from "@/components/PageSkeleton"
 import { errorMessage } from "@/lib/format"
 import { completedSessions, fetchLearningProgress, fetchResources, fetchResumes, fetchSessions } from "@/lib/insights"
 import { TARGET_ROLES } from "@/lib/skills"
@@ -62,7 +63,7 @@ export default function ReadinessPage() {
   }, [load])
 
   if (!profile) return null
-  if (!data) return error ? <Alert tone="error">{error}</Alert> : <LoadingState label="Loading readiness data…" />
+  if (!data) return error ? <Alert tone="error">{error}</Alert> : <PageSkeleton kind="form" label="Loading readiness data…" />
 
   const { role: inferred, otherCheck } = currentTarget(profile.user_id, data)
   const defaultRole = result?.target_role ?? (inferred && TARGET_ROLES.includes(inferred) ? inferred : TARGET_ROLES[0])
