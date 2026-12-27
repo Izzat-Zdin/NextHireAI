@@ -280,7 +280,7 @@ export default function DashboardPage() {
               <TrendChart
                 values={chronological.map((s) => Number(s.average_score))}
                 labels={chronological.map((s) => formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short" }))}
-                details={chronological.map((s) => `${formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} · ${s.role}`)}
+                details={chronological.map((s) => formatDate(s.completed_at ?? s.created_at, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}
                 goal={{ value: 75, label: "75+ is interview-ready" }}
               />
             </>
