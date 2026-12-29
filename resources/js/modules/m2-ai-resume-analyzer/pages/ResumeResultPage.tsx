@@ -16,7 +16,6 @@ import { countWords } from "../services/resumeAnalysis"
 import { formatFileSize } from "../services/resumeParser"
 import { getDownloadUrl, getResume } from "../services/resumeService"
 import { SECTION_KEYS, SECTION_LABELS } from "../types"
-import { moduleLabel } from "@/components/navigation"
 
 const PRIORITY_TONE: Record<ResumeSuggestion["priority"], Tone> = { High: "red", Medium: "amber", Low: "slate" }
 
@@ -164,7 +163,6 @@ export default function ResumeResultPage() {
       {/* File names can be long with no spaces: let the h1 wrap anywhere, and stack the actions below the title until there is room. */}
       <div className="min-w-0 [&_h1]:[overflow-wrap:anywhere] sm:max-xl:[&>div]:flex-col sm:max-xl:[&>div]:items-start">
         <PageIntro
-          eyebrow={moduleLabel(2)}
           title={resume.file_name}
           description={`Analysed for ${resume.target_role} on ${formatDateTime(resume.analyzed_at)}.`}
           action={

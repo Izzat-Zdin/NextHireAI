@@ -10,7 +10,6 @@ import type { ResumeRow } from "@/lib/types"
 import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import DeleteResumeModal from "../components/DeleteResumeModal"
 import { listResumes } from "../services/resumeService"
-import { moduleLabel } from "@/components/navigation"
 
 const TREND_POINTS = 10
 
@@ -54,7 +53,6 @@ export default function ResumeHistoryPage() {
   return (
     <>
       <PageIntro
-        eyebrow={moduleLabel(2)}
         title="Resume history"
         description="Track how your resume score improves as you apply the suggestions."
         action={

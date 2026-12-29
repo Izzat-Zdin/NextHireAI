@@ -73,11 +73,10 @@ export function FlowBar({ step, s, compact = false }: { step: FlowStep; s: Inter
 }
 
 /** Page title block used by the room, feedback and report pages. */
-export function PageHeading({ eyebrow, title, subtitle, children }: { eyebrow: string; title: string; subtitle?: string; children?: ReactNode }) {
+export function PageHeading({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1 basis-64">
-        <p className="mb-1 text-xs font-medium text-muted-foreground">{eyebrow}</p>
         <h1 className="font-heading text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>

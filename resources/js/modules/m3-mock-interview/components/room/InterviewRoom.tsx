@@ -19,7 +19,6 @@ import { QuestionCard, VideoStage } from "./VideoStage"
 import { AnswerCard, type AnswerMode, type UploadedFile } from "./AnswerCard"
 import { QuestionPanel, QuestionProgress } from "./QuestionPanel"
 import { Button } from "@/components/shadcn/button"
-import { moduleLabel } from "@/components/navigation"
 import { useImmersiveNav } from "@/components/nav-chrome"
 import { cn } from "@/lib/utils"
 
@@ -509,7 +508,6 @@ export function InterviewRoom({
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5" lang={isMalay ? "ms" : "en"}>
       <PageHeading
-        eyebrow={moduleLabel(3)}
         title={roleTitle}
         subtitle={`${s.typeName[config.type]} · ${persona.name}${mode === "speak" ? "" : ` · ${s.cameraOffMode(s.methods[mode].label)}`}`}
       >

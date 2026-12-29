@@ -12,7 +12,6 @@ import { ProfilePhotoEditor } from "../components/ProfilePhotoEditor"
 import { useAuth } from "../context/AuthContext"
 import { authService } from "../services/authService"
 import { profileService } from "../services/profileService"
-import { moduleLabel } from "@/components/navigation"
 
 interface ActivityCounts {
   resumes: number
@@ -183,8 +182,7 @@ export default function ProfilePage() {
     <>
       <ScrollToHash />
       <PageIntro
-        eyebrow={moduleLabel(1)}
-        title="Your account"
+        title="User profile management"
         description="Manage your name, sign-in details and password. Your resume, interview and learning activity is summarised here too."
       />
       {flash && <Alert tone="success" onClose={() => setFlash(null)}>{flash}</Alert>}

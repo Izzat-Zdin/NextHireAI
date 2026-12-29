@@ -13,7 +13,6 @@ import { SkillTrend } from "../components/SkillTrend"
 import { Button as UiButton } from "@/components/shadcn/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table"
 import { cn } from "@/lib/utils"
-import { moduleLabel } from "@/components/navigation"
 
 export default function InterviewHistoryPage() {
   const { profile } = useAuth()
@@ -98,8 +97,7 @@ export default function InterviewHistoryPage() {
   return (
     <>
       <PageIntro
-        eyebrow={moduleLabel(3)}
-        title="Interview history"
+        title="AI mock interview"
         description="Review every practice session, revisit feedback and watch your scores improve over time."
         action={
           <Button onClick={() => navigate("/interview")}>

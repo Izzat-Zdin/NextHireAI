@@ -9,7 +9,6 @@ import { FollowUpNote } from "./FollowUpNote"
 import { RetryPractice } from "./RetryPractice"
 import { splitFollowUp } from "../services/followUp"
 import { Button } from "@/components/shadcn/button"
-import { moduleLabel } from "@/components/navigation"
 import { cn } from "@/lib/utils"
 
 interface FeedbackViewProps {
@@ -95,7 +94,7 @@ export function FeedbackView({ config, answers, initialIndex = 0, onContinue }: 
 
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5" lang={config.language === "ms-MY" ? "ms" : "en"}>
-      <PageHeading eyebrow={moduleLabel(3)} title={s.feedbackTitle} subtitle={s.feedbackSub(answered, total)}>
+      <PageHeading title={s.feedbackTitle} subtitle={s.feedbackSub(answered, total)}>
         <Button type="button" className="min-h-10 font-semibold" onClick={onContinue}>
           {s.continueReport} <ArrowRight aria-hidden="true" />
         </Button>

@@ -103,7 +103,6 @@ export default function ReportPage() {
 
   const intro = (
     <PageIntro
-      eyebrow="Module 6 · Recommendation & Progress Tracking"
       title="Career Readiness Report"
       description="Everything NextHire knows about your progress, on one page: your readiness, skill profile, progress and next steps."
       action={

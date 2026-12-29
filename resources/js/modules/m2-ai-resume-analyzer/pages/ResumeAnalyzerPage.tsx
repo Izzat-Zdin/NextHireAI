@@ -14,7 +14,6 @@ import { analyzeResume, SCORE_WEIGHTS } from "../services/resumeAnalysis"
 import { MIN_TEXT_LENGTH, parsePastedText, parseResumeFile } from "../services/resumeParser"
 import { listResumes, uploadAndSave } from "../services/resumeService"
 import { SCORE_LABELS, type AnalysisStep } from "../types"
-import { moduleLabel } from "@/components/navigation"
 
 type InputMode = "upload" | "paste"
 
@@ -92,8 +91,7 @@ export default function ResumeAnalyzerPage() {
   return (
     <>
       <PageIntro
-        eyebrow={moduleLabel(2)}
-        title="AI Resume Analyzer"
+        title="AI resume analyzer"
         description="Upload your resume to get an instant score, see which skills recruiters for your target role expect, and get specific, prioritised improvements."
         action={
           <UiButton asChild variant="outline" className="pointer-coarse:min-h-11">

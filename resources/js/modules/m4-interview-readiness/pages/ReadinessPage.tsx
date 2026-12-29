@@ -10,7 +10,6 @@ import { AssessmentResultView } from "../components/AssessmentResultView"
 import { AssessmentWizard } from "../components/AssessmentWizard"
 import { computeReadiness, type AssessmentResult } from "../services/assessmentEngine"
 import { currentTarget, saveReadinessCheck, syncReadinessCheck, type ReadinessCheck } from "../services/readinessCheck"
-import { moduleLabel } from "@/components/navigation"
 
 interface Data {
   resumes: ResumeRow[]
@@ -86,8 +85,7 @@ export default function ReadinessPage() {
   return (
     <>
       <PageIntro
-        eyebrow={moduleLabel(4)}
-        title={showResult ? "Your career readiness" : "Measure your career readiness"}
+        title="Interview & career readiness"
         description={
           showResult
             ? "See how ready you are for your target role, where you are strong, and exactly what to work on next."
