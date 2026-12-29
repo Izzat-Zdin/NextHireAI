@@ -1,5 +1,5 @@
 // Single source of truth for the app navigation: short nav labels, routes, icons, and the full
-// FYP module names shown as a small label above each page title.
+// FYP module names.
 import { BookOpen, FileText, Gauge, Home, Library, MessageSquare, TrendingUp, User, Users, type LucideIcon } from "lucide-react"
 
 export interface NavItem {
@@ -60,24 +60,17 @@ export const MODULES: ModuleInfo[] = [
   // { number: 6, name: "Recommendation & Progress Tracking", to: "/progress" },
 ]
 
-/** "Module 3 · AI Mock Interview Engine" */
-export const moduleLabel = (number: number) => {
-  const info = MODULES.find((m) => m.number === number)
-  return info ? `Module ${info.number} · ${info.name}` : ""
-}
-
 export const moduleForPath = (pathname: string) => MODULES.find((m) => pathname === m.to || pathname.startsWith(`${m.to}/`)) ?? null
 
-/** Short title for the top bar. */
+/** Top bar text: only the module number. The page itself shows its title and description once (PageIntro). */
 export function pageTitle(pathname: string): string {
   if (pathname === "/") return "Home"
-  if (pathname.startsWith("/admin/users")) return "Admin · Users"
-  if (pathname.startsWith("/admin/resources")) return "Admin · Learning resources"
-  if (pathname.startsWith("/report")) return "Career Readiness Report"
-  // The Learning page shows its own name as the page title, so the bar only gives the module number.
-  if (pathname === "/learning") return "Module 5"
+  if (pathname.startsWith("/admin/users")) return "Admin · Module 1"
+  if (pathname.startsWith("/admin/resources")) return "Admin · Module 2"
+  // Module 6 is not in MODULES while it is hidden from the sidebar.
+  if (pathname === "/progress" || pathname.startsWith("/report")) return "Module 6"
   const module = moduleForPath(pathname)
-  return module ? moduleLabel(module.number) : "NextHire"
+  return module ? `Module ${module.number}` : "NextHire"
 }
 
 export const isActivePath = (pathname: string, item: Pick<NavItem, "to" | "end" | "match">) => {

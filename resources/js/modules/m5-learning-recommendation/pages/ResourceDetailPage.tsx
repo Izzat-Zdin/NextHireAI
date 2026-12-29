@@ -14,7 +14,6 @@ import { ProgressSlider } from "../components/ProgressSlider"
 import { useLearningProgress } from "../hooks/useLearningProgress"
 import { learningService } from "../services/learningService"
 import { DEFAULT_TYPE_ICON, isSafeUrl, STATUS_LABEL, STATUS_TONE, TYPE_ICON, typeLabel } from "../resourceMeta"
-import { moduleLabel } from "@/components/navigation"
 
 const RELATED_LIMIT = 4
 
@@ -130,7 +129,6 @@ export default function ResourceDetailPage() {
       </UiButton>
 
       <PageIntro
-        eyebrow={moduleLabel(5)}
         title={resource.title}
         description={[type, resource.skill_name ? `Builds ${resource.skill_name}` : null].filter(Boolean).join(" · ")}
         action={

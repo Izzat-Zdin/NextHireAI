@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { moduleLabel } from "@/components/navigation"
 import { Link, useNavigate, useParams } from "@/lib/router"
 import { ArrowLeft, BookOpen, ChevronDown, Download, MessageSquareText, Minus, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react"
 import { Alert, Button, Card, EmptyState, Modal } from "@/components/ui"
@@ -127,8 +126,7 @@ export default function InterviewSessionPage() {
           </Link>
         </UiButton>
         <div className="min-w-0 flex-1 basis-60">
-          <p className="text-xs font-medium text-muted-foreground">{moduleLabel(3)} · History</p>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-heading text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
               {session.role} · {TYPE_LABEL[session.interview_type]}
             </h1>

@@ -10,7 +10,6 @@ import { FOCUS, learningLink, sessionSkillValue } from "../services/focus"
 import { personaInfo } from "../services/personas"
 import { FlowBar, PageHeading, formatClock, improvementPoints, scoreBarClass, scoreTextClass } from "./room/RoomParts"
 import { Button } from "@/components/shadcn/button"
-import { moduleLabel } from "@/components/navigation"
 import { cn } from "@/lib/utils"
 import { Link } from "@/lib/router"
 
@@ -105,7 +104,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
 
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5" lang={config.language === "ms-MY" ? "ms" : "en"}>
-      <PageHeading eyebrow={moduleLabel(3)} title={r.title} subtitle={`${role} · ${s.typeName[config.type]} · ${personaInfo(config.persona).name} · ${date}`}>
+      <PageHeading title={r.title} subtitle={`${role} · ${s.typeName[config.type]} · ${personaInfo(config.persona).name} · ${date}`}>
         <Button asChild variant="outline" className="min-h-10">
           <Link to="/interview/history">
             <History aria-hidden="true" /> {r.history}

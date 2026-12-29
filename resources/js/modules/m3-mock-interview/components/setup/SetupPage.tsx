@@ -14,7 +14,6 @@ import { ChoiceGroup, SegmentedToggle } from "../shared/Choice"
 import { Button } from "@/components/shadcn/button"
 import { Textarea } from "@/components/shadcn/textarea"
 import { cn } from "@/lib/utils"
-import { moduleLabel } from "@/components/navigation"
 import { PageIntro } from "@/components/ui"
 import { getInterviewStrings } from "../../i18n/interviewStrings"
 import { FlowBar } from "../room/RoomParts"
@@ -84,7 +83,6 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col">
       <PageIntro
-        eyebrow={moduleLabel(3)}
         title="New mock interview"
         description="Pick the interview type and interviewer, check your camera and mic, then answer every question before you see your feedback."
         action={

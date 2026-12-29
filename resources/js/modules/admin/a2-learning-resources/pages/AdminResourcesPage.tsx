@@ -146,7 +146,6 @@ export default function AdminResourcesPage() {
   return (
     <div className="@container/page">
       <PageIntro
-        eyebrow="Admin · Module 2"
         title="Learning resource management"
         description="Curate the courses, certifications and practice material that power learner recommendations. Tag each resource with skills so it reaches learners with matching gaps."
       />

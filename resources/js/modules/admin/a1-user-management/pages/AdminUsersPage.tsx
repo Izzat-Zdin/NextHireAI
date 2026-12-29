@@ -90,7 +90,6 @@ export default function AdminUsersPage() {
   return (
     <div className="@container/page">
       <PageIntro
-        eyebrow="Admin · Module 1"
         title="User management"
         description="Search, review and manage every NextHire account. Open a user to see their activity or deactivate access."
       />

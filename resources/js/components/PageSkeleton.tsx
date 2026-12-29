@@ -87,7 +87,6 @@ function Lines({ count }: { count: number }) {
 function Intro() {
   return (
     <div className="mb-6 flex max-w-3xl flex-col gap-2.5">
-      <Skeleton className="h-3.5 w-44" />
       <Skeleton className="h-8 w-64 max-w-full" />
       <Skeleton className="h-4 w-full max-w-xl" />
     </div>

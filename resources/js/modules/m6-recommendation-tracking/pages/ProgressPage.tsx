@@ -47,7 +47,6 @@ import {
   type SkillStatus,
   type StepKind,
 } from "../services/progressInsights"
-import { moduleLabel } from "@/components/navigation"
 
 interface ProgressData {
   resumes: ResumeRow[]
@@ -220,8 +219,7 @@ export default function ProgressPage() {
 
   const intro = (
     <PageIntro
-      eyebrow={moduleLabel(6)}
-      title="Your progress"
+      title="Recommendation & progress tracking"
       description="Track how your interview performance, resume and skills have changed over time, and see what to do next."
       action={
         <div className="flex items-end gap-2">

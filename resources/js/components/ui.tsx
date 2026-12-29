@@ -232,12 +232,10 @@ export function SelectField({
 }
 
 export function PageIntro({
-  eyebrow,
   title,
   description,
   action,
 }: {
-  eyebrow: string
   title: string
   description: string
   action?: ReactNode
@@ -245,7 +243,6 @@ export function PageIntro({
   return (
     <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0 max-w-3xl space-y-1.5">
-        <p className="text-sm font-medium text-muted-foreground">{eyebrow}</p>
         <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
         <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
       </div>
