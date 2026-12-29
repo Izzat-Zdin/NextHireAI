@@ -82,7 +82,7 @@ function NavEntry({ item, pathname, pausedCount = 0 }: { item: NavItem; pathname
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={item.label} className={rowClass}>
-        <NavLink to={item.to} end={item.end} match={item.match} aria-label={item.label} className="relative">
+        <NavLink to={item.to} end={item.end} match={item.match} prefetch aria-label={item.label} className="relative">
           <item.icon aria-hidden="true" />
           <span className="group-data-[collapsible=icon]:sr-only">{item.label}</span>
           {showDot && (
