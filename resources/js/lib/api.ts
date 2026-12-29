@@ -2,6 +2,8 @@
 // Replaces the direct Supabase client of the original app: every data read/write
 // goes through a Laravel controller that enforces ownership with Policies.
 
+import { cachedText, clearApiCache, isCached } from "@/lib/apiCache"
+
 export class ApiError extends Error {
   status: number
   errors?: Record<string, string[]>
@@ -24,7 +26,7 @@ function csrfHeaders(): Record<string, string> {
   return meta?.content ? { "X-CSRF-TOKEN": meta.content } : {}
 }
 
-async function request<T>(method: string, url: string, body?: unknown, init?: { form?: FormData }): Promise<T> {
+async function send(method: string, url: string, body?: unknown, init?: { form?: FormData }): Promise<string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",
@@ -38,15 +40,9 @@ async function request<T>(method: string, url: string, body?: unknown, init?: { 
     payload = JSON.stringify(body)
   }
   const response = await fetch(url, { method, headers, body: payload, credentials: "same-origin" })
-  if (response.status === 204) return undefined as T
   const text = await response.text()
-  let data: unknown = null
-  try {
-    data = text ? JSON.parse(text) : null
-  } catch {
-    data = null
-  }
   if (!response.ok) {
+    const data = parse(text)
     if (response.status === 401 || response.status === 419) {
       // Session expired: go back to the login page like the original ProtectedRoute did.
       window.location.href = "/login"
@@ -56,7 +52,26 @@ async function request<T>(method: string, url: string, body?: unknown, init?: { 
       (response.status === 403 ? "You do not have permission to do that." : `Request failed (${response.status}).`)
     throw new ApiError(message, response.status, (data as { errors?: Record<string, string[]> } | null)?.errors)
   }
-  return data as T
+  // 204 = done, nothing to say.
+  return response.status === 204 ? "" : text
+}
+
+function parse(text: string): unknown {
+  try {
+    return text ? JSON.parse(text) : null
+  } catch {
+    return null
+  }
+}
+
+async function request<T>(method: string, url: string, body?: unknown, init?: { form?: FormData }): Promise<T> {
+  if (method === "GET") return parse(isCached(url) ? await cachedText(url, () => send("GET", url)) : await send("GET", url)) as T
+  clearApiCache()
+  try {
+    return parse(await send(method, url, body, init)) as T
+  } finally {
+    clearApiCache()
+  }
 }
 
 export const api = {

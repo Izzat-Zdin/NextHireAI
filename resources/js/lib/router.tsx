@@ -13,11 +13,13 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   end?: boolean
   /** NavLink only: path prefix that marks the link active, when it differs from `to`. */
   match?: string
+  /** Fetch the page while the cursor rests on the link, so it is ready when clicked. Any write forgets it (apiCache). */
+  prefetch?: boolean
   children?: ReactNode
 }
 
 /** `<Link to="/x">` → Inertia `<Link href="/x">`. In-page anchors (#hash) stay plain anchors. */
-export function Link({ to, replace, state: _state, end: _end, match: _match, children, ...rest }: LinkProps) {
+export function Link({ to, replace, state: _state, end: _end, match: _match, prefetch, children, ...rest }: LinkProps) {
   if (to.startsWith("#")) {
     return (
       <a href={to} {...rest}>
@@ -26,7 +28,7 @@ export function Link({ to, replace, state: _state, end: _end, match: _match, chi
     )
   }
   return (
-    <InertiaLink href={to} replace={replace} {...(rest as object)}>
+    <InertiaLink href={to} replace={replace} {...(prefetch ? { prefetch: "hover" as const, cacheFor: ["30s", "5m"] as ["30s", "5m"] } : {})} {...(rest as object)}>
       {children}
     </InertiaLink>
   )
