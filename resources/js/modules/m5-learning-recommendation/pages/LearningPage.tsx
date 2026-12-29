@@ -20,7 +20,6 @@ import {
   Button,
   Card,
   EmptyState,
-  PageIntro,
 } from "@/components/ui"
 import { PageSkeleton } from "@/components/PageSkeleton"
 
@@ -80,8 +79,6 @@ import {
   RESOURCE_TYPES,
   typeLabel,
 } from "../resourceMeta"
-
-import { moduleLabel } from "@/components/navigation"
 
 // Four separate learning tabs
 type Tab = "recommended" | "saved" | "plan" | "browse"
@@ -528,27 +525,21 @@ export default function LearningPage() {
   return (
     <div className="@container/page">
 
-      {/* Page header */}
-      <PageIntro
-        eyebrow={moduleLabel(5)}
-        title="Learning recommendations"
-        description="Explore recommended learning resources, save courses for later, and manage your learning plan."
-        action={
-          <UiButton
-            asChild
-            variant="outline"
-            className="pointer-coarse:min-h-11"
-          >
-            <Link to="/resume">
-              <FileText />
-
-              {latestResume
-                ? "Analyse another resume"
-                : "Analyse a resume"}
-            </Link>
-          </UiButton>
-        }
-      />
+      {/* Page header: the module number is in the top bar, so it is not repeated here */}
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 max-w-3xl space-y-1.5">
+          <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">Learning recommendations</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Explore recommended learning resources, save courses for later, and manage your learning plan.
+          </p>
+        </div>
+        <UiButton asChild variant="outline" className="shrink-0 pointer-coarse:min-h-11">
+          <Link to="/resume">
+            <FileText />
+            {latestResume ? "Analyse another resume" : "Analyse a resume"}
+          </Link>
+        </UiButton>
+      </div>
 
       {/* Resume information */}
       {!latestResume && (
@@ -755,15 +746,15 @@ export default function LearningPage() {
               [
                 [
                   "recommended",
-                  "Recommended for you",
+                  "Recommended",
                 ],
                 [
                   "saved",
-                  `Saved Resources (${savedItems.length})`,
+                  `Saved (${savedItems.length})`,
                 ],
                 [
                   "plan",
-                  `My learning plan (${planItems.length})`,
+                  `My plan (${planItems.length})`,
                 ],
                 [
                   "browse",

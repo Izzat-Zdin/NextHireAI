@@ -74,6 +74,8 @@ export function pageTitle(pathname: string): string {
   if (pathname.startsWith("/admin/users")) return "Admin · Users"
   if (pathname.startsWith("/admin/resources")) return "Admin · Learning resources"
   if (pathname.startsWith("/report")) return "Career Readiness Report"
+  // The Learning page shows its own name as the page title, so the bar only gives the module number.
+  if (pathname === "/learning") return "Module 5"
   const module = moduleForPath(pathname)
   return module ? moduleLabel(module.number) : "NextHire"
 }
