@@ -87,7 +87,7 @@ function SelfTile({
 }) {
   return (
     <div className="relative flex size-full items-center justify-center bg-[#2a2d33]">
-      <video ref={setVideoElement} autoPlay playsInline muted className={cn("absolute inset-0 size-full -scale-x-100 object-cover", !cameraOn && "hidden")} />
+      <video ref={setVideoElement} autoPlay playsInline muted className={cn("absolute inset-0 size-full -scale-x-100 object-contain", !cameraOn && "hidden")} />
       {!cameraOn && <UserRound className={cn("text-[#8a9099]", size === "large" ? "size-16" : "size-8")} aria-hidden="true" />}
       <span
         className={cn(
@@ -168,7 +168,7 @@ export function VideoStage({
   const self = (size: "large" | "small") => (
     <SelfTile s={s} setVideoElement={setVideoElement} cameraOn={cameraOn} eyeContact={eyeContact} recording={recording} paused={paused} size={size} />
   )
-  const pip = "absolute top-3 right-3 z-10 aspect-[4/3] w-24 overflow-hidden rounded-xl border border-white/30 shadow-lg outline-none transition-transform hover:scale-[1.03] focus-visible:ring-[3px] focus-visible:ring-white/60 sm:w-44"
+  const pip = "absolute top-3 right-3 z-10 aspect-[4/3] w-24 sm:aspect-video overflow-hidden rounded-xl border border-white/30 shadow-lg outline-none transition-transform hover:scale-[1.03] focus-visible:ring-[3px] focus-visible:ring-white/60 sm:w-44"
 
   return (
     <section aria-label={s.interviewerRegion} className="flex flex-col gap-3 overflow-hidden rounded-2xl bg-[var(--iv-panel)] p-3 text-[var(--iv-panel-fg)] sm:gap-4 sm:p-4">
@@ -216,8 +216,8 @@ export function VideoStage({
       {/* Stage. With the camera off, side by side becomes the interviewer with a small self tile. */}
       {shown === "grid" ? (
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          <div className="aspect-[4/3] overflow-hidden rounded-xl bg-white/5">{interviewer("medium")}</div>
-          <div className="aspect-[4/3] overflow-hidden rounded-xl">{self("large")}</div>
+          <div className="aspect-[4/3] overflow-hidden rounded-xl bg-white/5 sm:aspect-video">{interviewer("medium")}</div>
+          <div className="aspect-[4/3] overflow-hidden rounded-xl sm:aspect-video">{self("large")}</div>
         </div>
       ) : (
         <div className="relative aspect-[4/3] max-h-[440px] w-full overflow-hidden rounded-xl sm:aspect-video">

@@ -328,11 +328,11 @@ export function AnswerCard(props: {
 
       <div className="flex flex-col gap-3 border-t pt-4 @lg:flex-row @lg:items-center">
         <p className="min-w-0 flex-1 text-xs text-muted-foreground tabular-nums">{meta}</p>
-        <div className="grid grid-cols-2 gap-2 @lg:flex">
-          <Button type="button" variant="outline" className="min-h-11" onClick={props.onReRecord} disabled={props.busy || props.asking}>
+        <div className="flex flex-wrap gap-2 @lg:flex-nowrap">
+          <Button type="button" variant="outline" className="min-h-11 grow @lg:grow-0" onClick={props.onReRecord} disabled={props.busy || props.asking}>
             <RotateCcw aria-hidden="true" /> {mode === "speak" ? s.reRecord : s.clear}
           </Button>
-          <Button type="button" className="min-h-11 font-semibold" onClick={props.onNext} disabled={props.busy || props.asking}>
+          <Button type="button" className="min-h-11 grow font-semibold @lg:grow-0" onClick={props.onNext} disabled={props.busy || props.asking}>
             {props.busy ? (
               <>
                 <Loader2 className="animate-spin" aria-hidden="true" /> {s.scoring}

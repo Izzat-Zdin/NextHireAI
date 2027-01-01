@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react"
+import { useId, useState, type ReactNode, type SyntheticEvent } from "react"
 import { Link } from "@/lib/router"
 import { Check, ClipboardList, FileText, History, ListRestart, Mic, Plus, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
@@ -64,6 +64,12 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   const ids = useId()
   const media = useMediaPreview()
   const voice = useInterviewerVoice(config.persona, config.language)
+  const [cameraShape, setCameraShape] = useState(16 / 9)
+  const readCameraShape = (e: SyntheticEvent<HTMLVideoElement>) => {
+    const { videoWidth, videoHeight } = e.currentTarget
+    // A phone held upright gives a tall picture: keep that frame square so the card does not grow too long.
+    if (videoWidth && videoHeight) setCameraShape(Math.max(1, videoWidth / videoHeight))
+  }
   const set = (patch: Partial<SetupConfig>) => onChange({ ...config, ...patch })
   const persona = personaInfo(config.persona)
   const voiceInfo = useVoiceInfo(config.language, persona.voice.prefer)
@@ -363,14 +369,25 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
               </span>
             </div>
 
-            <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-[var(--iv-panel)]">
+            {/* The frame takes the shape of the camera picture, so nothing is cut off. */}
+            <div
+              className="relative flex items-center justify-center overflow-hidden rounded-xl bg-[var(--iv-panel)]"
+              style={{ aspectRatio: media.cameraOn ? cameraShape : 16 / 9 }}
+            >
               <video
                 ref={media.setVideoElement}
                 autoPlay
                 playsInline
                 muted
-                className={cn("size-full -scale-x-100 object-cover", media.cameraOn ? "block" : "hidden")}
+                onResize={readCameraShape}
+                onLoadedMetadata={readCameraShape}
+                className={cn("absolute inset-0 size-full -scale-x-100 object-contain", media.cameraOn ? "block" : "hidden")}
               />
+              {media.cameraOn && (
+                <svg viewBox="0 0 160 90" className="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+                  <ellipse cx="80" cy="45" rx="23" ry="31" fill="none" stroke="white" strokeOpacity="0.85" strokeWidth="2" strokeDasharray="6 6" vectorEffect="non-scaling-stroke" />
+                </svg>
+              )}
               {!media.cameraOn && <UserRound className="size-10 text-[#8a9099]" aria-hidden="true" />}
               <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">Preview · never recorded</span>
               {media.micOn && (
@@ -379,12 +396,15 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
                   onClick={() => void media.setCameraOn(!media.cameraOn)}
                   aria-pressed={media.cameraOn}
                   aria-label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
-                  className="absolute bottom-2.5 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-white/15 text-white outline-none hover:bg-white/25 focus-visible:ring-[3px] focus-visible:ring-white/60"
+                  className="absolute right-2.5 bottom-2.5 grid size-10 place-items-center rounded-full bg-black/55 text-white outline-none hover:bg-black/70 focus-visible:ring-[3px] focus-visible:ring-white/60"
                 >
                   {media.cameraOn ? <VideoOff className="size-4" /> : <Video className="size-4" />}
                 </button>
               )}
             </div>
+            {media.cameraOn && (
+              <p className="text-xs leading-relaxed text-muted-foreground">Keep your face inside the outline. Move back a little if it is too close.</p>
+            )}
             {media.cameraProblem && (
               <p className="text-sm text-[var(--iv-warn-fg)]">
                 {media.cameraProblem === "denied" ? "Camera access was blocked. You can still practise without it." : "No camera found. You can still practise without it."}
