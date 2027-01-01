@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { AlertCircle, ArrowRight, FileAudio, Info, Keyboard, Loader2, Mic, RotateCcw, Upload, X } from "lucide-react"
 import type { InterviewStrings } from "../../i18n/interviewStrings"
 import { countWords } from "../../services/speechAnalysis"
@@ -102,7 +102,7 @@ export function AnswerCard(props: {
   suggestion?: string | null
   /** The mic was blocked, so the room switched to Type: say why. */
   micBlockedNote?: boolean
-  /** Show the live STAR checklist (behavioural and HR questions). */
+  /** Show the live STAR checklist while typing (behavioural and HR questions); when speaking it sits under the question. */
   starGuide?: boolean
 }) {
   const { s, mode, transcript } = props
@@ -114,6 +114,13 @@ export function AnswerCard(props: {
   const live = `${transcript} ${props.interim}`.trim()
   const words = countWords(live)
   const wpm = props.seconds >= 5 && words > 0 ? Math.round(words / (props.seconds / 60)) : null
+  // Keep the newest words in view
+  const transcriptBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = transcriptBox.current
+    if (box) box.scrollTop = box.scrollHeight
+  }, [transcript, props.interim])
+
   const speakBlocked = mode === "speak" && (!props.speechSupported || props.speechError === "not-allowed" || props.speechError === "network")
   const recordingNow = props.listening && !props.paused
 
@@ -123,7 +130,7 @@ export function AnswerCard(props: {
       : `${s.words(countWords(transcript))} · ${s.aimWords}`
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="@container flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground sm:p-5">
+    <section aria-labelledby={`${ids}-title`} className={cn("@container flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground sm:p-5", mode === "speak" && "h-full")}>
       <div className="flex flex-col gap-3 @lg:flex-row @lg:items-start @lg:justify-between">
         <div className="min-w-0">
           <h3 id={`${ids}-title`} className="text-base font-semibold">
@@ -147,7 +154,7 @@ export function AnswerCard(props: {
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-3 sm:p-4">
+            <div className="flex grow flex-col gap-2 rounded-xl border bg-muted/30 p-3 sm:p-4">
               <p
                 className={cn(
                   "flex items-center gap-2 text-xs font-semibold",
@@ -162,7 +169,10 @@ export function AnswerCard(props: {
                 {props.asking ? s.micOffWhileSpeaking(props.interviewerName) : props.paused ? s.paused : recordingNow ? `${s.recording} ${formatClock(props.seconds)}` : s.startingMic}
                 <span className="font-normal text-muted-foreground">· {s.liveTranscript}</span>
               </p>
-              <TranscriptText text={transcript} interim={props.interim} empty={s.transcriptEmpty} className="min-h-24 border-0 bg-transparent p-0 text-[15px]" />
+              {/* Long answers scroll inside, so the card stays level with the question list */}
+              <div ref={transcriptBox} tabIndex={words > 40 ? 0 : undefined} className="lg:h-0 lg:min-h-[163px] lg:grow lg:overflow-y-auto lg:[scrollbar-width:thin]">
+                <TranscriptText text={transcript} interim={props.interim} empty={s.transcriptEmpty} className="min-h-24 border-0 bg-transparent p-0 text-[15px]" />
+              </div>
             </div>
             <div className="relative h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={s.timerLabel(props.seconds)}>
               <div
@@ -171,7 +181,6 @@ export function AnswerCard(props: {
               />
               <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${Math.min(100, (props.seconds / BAR_MAX) * 100)}%` }} />
             </div>
-            <AnswerGuide s={s} text={live} star={Boolean(props.starGuide)} length={{ value: props.seconds, ...LENGTH_BANDS.speak }} />
           </>
         ))}
 

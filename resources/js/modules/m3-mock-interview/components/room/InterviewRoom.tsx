@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CornerDownRight, Pause, Play } from "lucide-react"
+import { CornerDownRight } from "lucide-react"
 import type { AnswerRecord, FacialMetrics, QuestionItem, SetupConfig, SpeechMetrics } from "../../types"
 import { getInterviewStrings } from "../../i18n/interviewStrings"
 import { personaInfo } from "../../services/personas"
 import { addHeardFillers, analyzeTranscript, combineMetrics, mergeVocalFillers } from "../../services/speechAnalysis"
 import { pickFollowUp, withFollowUp } from "../../services/followUp"
 import { FOCUS } from "../../services/focus"
+import { coachStep } from "../../services/answerCoach"
 import { evaluateAnswerLocally } from "../../services/evaluation"
 import { SKIPPED_ANSWER_TEXT } from "../../services/answerStatus"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
@@ -173,6 +174,10 @@ export function InterviewRoom({
   useEffect(() => () => {
     if (upload) URL.revokeObjectURL(upload.url)
   }, [upload])
+
+  const liveStream = speech.getStream
+  const recorderStream = recorder.getStream
+  const getVoiceStream = useCallback(() => liveStream() ?? recorderStream(), [liveStream, recorderStream])
 
   // ---------------------------------------------------------------- recording helpers
   const startRecording = useCallback(() => {
@@ -499,32 +504,25 @@ export function InterviewRoom({
 
   // ---------------------------------------------------------------- render
   const avatarState: AvatarState = saving || scoring ? "thinking" : voice.speaking ? "speaking" : !asking && mode === "speak" ? "listening" : "idle"
-  const roleTitle = config.role.trim() || s.generalRole
+  const roleTitle = config.role.trim() ? s.roomTitle(config.role.trim()) : s.generalRole
   const questionLabel = followUp ? `${s.questionXofY(index + 1, total)} · ${s.followUpTag}` : s.questionXofY(index + 1, total)
   const questionText = followUp?.question ?? question.text
   const tip = followUp ? null : config.focus ? FOCUS[config.focus].tip[isMalay ? "ms" : "en"] : question.type !== "technical" ? s.starTip : null
+  const guide = asking ? s.coachListen : paused ? s.coachPaused : s.coach[coachStep(followUp ? "technical" : question.type, speech.transcript, seconds)]
   const panelProps = { s, questions, answers, index, seconds, recording }
 
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col gap-4 sm:gap-5" lang={isMalay ? "ms" : "en"}>
       <PageHeading
         title={roleTitle}
-        subtitle={`${s.typeName[config.type]} · ${persona.name}${mode === "speak" ? "" : ` · ${s.cameraOffMode(s.methods[mode].label)}`}`}
+        subtitle={`${s.roomSubtitle(s.typeName[config.type], persona.name)}${mode === "speak" ? "" : ` · ${s.cameraOffMode(s.methods[mode].label)}`}`}
       >
-        <span
-          className={cn(
-            "flex min-h-9 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold tabular-nums",
-            recording ? "bg-red-50 text-[#b42318] dark:bg-red-950 dark:text-[#ff8a7a]" : "bg-muted text-muted-foreground",
-          )}
-        >
-          <span aria-hidden="true" className={cn("size-2 rounded-full", recording ? "bg-[#b42318] dark:bg-[#ff8a7a]" : "bg-muted-foreground")} />
-          {recording ? s.recording : s.session} · {formatClock(sessionSeconds)}
+        {/* Pause sits on the camera, next to the other call buttons */}
+        <span className="flex min-h-9 items-center gap-2 px-1 text-sm font-medium text-muted-foreground tabular-nums">
+          <span aria-hidden="true" className={cn("size-2 rounded-full", recording ? "bg-[#b42318] dark:bg-[#ff8a7a]" : "bg-muted-foreground/60")} />
+          <span className="sr-only">{recording ? s.recording : s.session} </span>
+          {formatClock(sessionSeconds)}
         </span>
-        {mode === "speak" && (
-          <Button type="button" variant="outline" className="min-h-10" onClick={togglePause} disabled={asking || saving}>
-            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />} {paused ? s.resume : s.pause}
-          </Button>
-        )}
         <Button
           type="button"
           variant="outline"
@@ -539,7 +537,7 @@ export function InterviewRoom({
       <FlowBar step="interview" s={s} compact />
 
       {/* Desktop: video and question list on the left, the answer box on the right. Phone: video, then answer. */}
-      <div className="grid min-w-0 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid min-w-0 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
         <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:col-start-1 lg:row-start-1">
           <div className="lg:hidden">
             <QuestionProgress {...panelProps} />
@@ -553,10 +551,14 @@ export function InterviewRoom({
               mouthOpen={voice.mouthOpen}
               questionLabel={questionLabel}
               questionText={questionText}
-              tip={tip}
+              tip={config.focus ? tip : null}
+              guide={guide}
+              spoken={`${speech.transcript} ${speech.interim}`}
+              seconds={seconds}
               asking={asking}
               recording={recording}
               paused={paused}
+              getVoiceStream={getVoiceStream}
               setVideoElement={media.setVideoElement}
               cameraOn={media.cameraOn}
               eyeContact={face.status === "ready" ? face.lookingNow : null}
@@ -583,7 +585,13 @@ export function InterviewRoom({
           )}
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div
+          className={cn(
+            "min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1",
+            // Speaking: ends level with "Your questions". Typing and uploading: as tall as its content.
+            mode === "speak" ? "lg:self-stretch" : "lg:sticky lg:top-20",
+          )}
+        >
           <AnswerCard
             s={s}
             mode={mode}
@@ -616,7 +624,7 @@ export function InterviewRoom({
           />
         </div>
 
-        <div className="min-w-0 max-lg:hidden lg:col-start-1 lg:row-start-2">
+        <div className={cn("min-w-0 max-lg:hidden lg:col-start-1 lg:row-start-2", mode === "speak" && "lg:self-stretch")}>
           <QuestionPanel {...panelProps} />
         </div>
       </div>
