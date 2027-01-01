@@ -94,7 +94,7 @@ export function InterviewRoom({
   const persona = personaInfo(config.persona)
   const total = questions.length
 
-  // The nav gets out of the way while the room is open (sidebar collapses, mobile bar hides).
+  // The nav gets out of the way while the room is open (the bottom bar on phones hides).
   useImmersiveNav()
 
   const voice = useInterviewerVoice(config.persona, config.language)

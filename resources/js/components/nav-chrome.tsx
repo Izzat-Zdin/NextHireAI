@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 
 interface NavChromeValue {
-  /** True while a screen wants the navigation out of the way (the interview room). */
+  /** True while a screen wants the phone navigation out of the way (the interview room). */
   immersive: boolean
   setImmersive: (value: boolean) => void
 }
@@ -18,7 +18,7 @@ export function NavChromeProvider({ children }: { children: ReactNode }) {
 
 export const useNavChrome = () => useContext(NavChromeContext)
 
-/** Collapses the sidebar and hides the mobile bar while the calling screen is mounted. */
+/** Hides the bottom bar on phones while the calling screen is mounted. */
 export function useImmersiveNav(active = true) {
   const { setImmersive } = useNavChrome()
   useEffect(() => {

@@ -5,6 +5,7 @@ import type { InterviewStrings } from "../../i18n/interviewStrings"
 import { personaInfo } from "../../services/personas"
 import { AvatarStatusIndicator, InterviewerAvatar, type AvatarState } from "../avatar/InterviewerAvatar"
 import { InterviewerVideo, useInterviewerClips } from "../avatar/InterviewerVideo"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
 const control =
@@ -163,7 +164,9 @@ export function VideoStage({
 }) {
   const info = personaInfo(persona)
   const [layout, setLayout] = useState<StageLayout>("grid")
-  const shown: StageLayout = !cameraOn && layout === "grid" ? "speaker" : layout
+  // On a phone the tiles are small, so an empty camera tile gives its space to the interviewer.
+  const isMobile = useIsMobile()
+  const shown: StageLayout = isMobile && !cameraOn && layout === "grid" ? "speaker" : layout
   const interviewer = (size: "large" | "medium" | "small") => <InterviewerTile persona={persona} state={state} mouthOpen={mouthOpen} s={s} size={size} />
   const self = (size: "large" | "small") => (
     <SelfTile s={s} setVideoElement={setVideoElement} cameraOn={cameraOn} eyeContact={eyeContact} recording={recording} paused={paused} size={size} />
@@ -172,17 +175,21 @@ export function VideoStage({
 
   return (
     <section aria-label={s.interviewerRegion} className="flex flex-col gap-3 overflow-hidden rounded-2xl bg-[var(--iv-panel)] p-3 text-[var(--iv-panel-fg)] sm:gap-4 sm:p-4">
-      {/* Top bar: who and which question, plus the layout switch */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-2 rounded-full bg-white/10 py-1 pr-3 pl-1.5 text-xs font-medium">
+      {/* Top bar: question number, the question and the layout switch. One row on a desktop, so the video and the question list fit on one screen. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:flex-nowrap lg:items-start">
+        <div className="flex flex-wrap items-center gap-2 lg:mt-0.5 lg:shrink-0">
+          <span className="flex items-center gap-2 rounded-full bg-white/10 py-1 pr-3 pl-1.5 text-xs font-medium lg:hidden">
             <InterviewerAvatar persona={persona} state="idle" size={22} decorative />
             {info.name}
             <Volume2 className={cn("size-3.5", state === "speaking" ? "text-[var(--iv-meter)]" : "text-white/40")} aria-hidden="true" />
           </span>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">{questionLabel}</span>
+          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold lg:py-1.5">{questionLabel}</span>
         </div>
-        <div role="radiogroup" aria-label={s.layoutLabel} className="flex gap-0.5 rounded-full bg-white/10 p-0.5">
+        <div className="order-last w-full min-w-0 rounded-xl bg-white/10 px-4 py-3 sm:px-5 sm:py-4 lg:order-none lg:w-auto lg:flex-1 lg:bg-transparent lg:p-0">
+          <h2 className="font-heading text-lg leading-snug font-semibold [overflow-wrap:anywhere] sm:text-xl">{questionText}</h2>
+          {tip && <p className="mt-1.5 text-xs text-[var(--iv-panel-muted)] sm:text-sm lg:mt-0.5">{tip}</p>}
+        </div>
+        <div role="radiogroup" aria-label={s.layoutLabel} className="flex shrink-0 gap-0.5 rounded-full bg-white/10 p-0.5">
           {LAYOUTS.map(({ id, icon: Icon }) => {
             const selected = shown === id
             return (
@@ -200,27 +207,21 @@ export function VideoStage({
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
-                <span className="max-sm:hidden">{s.layouts[id]}</span>
+                <span className="max-sm:hidden lg:max-2xl:hidden">{s.layouts[id]}</span>
               </button>
             )
           })}
         </div>
       </div>
 
-      {/* Question first: it is what the candidate reads most. */}
-      <div className="rounded-xl bg-white/10 px-4 py-3 sm:px-5 sm:py-4">
-        <h2 className="font-heading text-lg leading-snug font-semibold [overflow-wrap:anywhere] sm:text-xl">{questionText}</h2>
-        {tip && <p className="mt-1.5 text-xs text-[var(--iv-panel-muted)] sm:text-sm">{tip}</p>}
-      </div>
-
-      {/* Stage. With the camera off, side by side becomes the interviewer with a small self tile. */}
+      {/* Stage. */}
       {shown === "grid" ? (
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div className="aspect-[4/3] overflow-hidden rounded-xl bg-white/5 sm:aspect-video">{interviewer("medium")}</div>
           <div className="aspect-[4/3] overflow-hidden rounded-xl sm:aspect-video">{self("large")}</div>
         </div>
       ) : (
-        <div className="relative aspect-[4/3] max-h-[440px] w-full overflow-hidden rounded-xl sm:aspect-video">
+        <div className="relative aspect-[4/3] max-h-[440px] w-full lg:max-h-[max(240px,38svh)] overflow-hidden rounded-xl sm:aspect-video">
           {shown === "speaker" ? interviewer("large") : self("large")}
           <button type="button" onClick={() => setLayout(shown === "speaker" ? "self" : "speaker")} aria-label={s.swapView} title={s.swapView} className={pip}>
             {shown === "speaker" ? self("small") : <span className="block size-full bg-[#22302f]">{interviewer("small")}</span>}
@@ -296,7 +297,7 @@ export function QuestionCard({
       className="flex flex-col gap-4 rounded-2xl bg-[var(--iv-panel)] p-4 text-[var(--iv-panel-fg)] sm:flex-row sm:items-center sm:gap-5 sm:p-5"
     >
       <div className="flex shrink-0 items-center gap-3 sm:w-28 sm:flex-col sm:gap-1.5 sm:text-center">
-        <InterviewerAvatar persona={persona} state={state} size={64} className="max-sm:size-12" />
+        <InterviewerVideo persona={persona} state={state} avatarSize={64} avatarClassName="max-sm:size-12" className="size-12 rounded-full bg-transparent sm:size-16" />
         <div className="min-w-0">
           <p className="text-sm font-semibold">{info.name}</p>
           <p className="flex items-center gap-1.5 text-xs text-[var(--iv-panel-muted)] sm:justify-center">

@@ -158,13 +158,9 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
   )
 
   return (
-    // While the interview room is open the sidebar stays collapsed; the user's own choice is kept
-    // in `open` and comes back untouched when the room closes.
     <SidebarProvider
-      open={immersive ? false : open}
-      onOpenChange={(next) => {
-        if (!immersive) onOpenChange(next)
-      }}
+      open={open}
+      onOpenChange={onOpenChange}
       style={{ "--sidebar-width": "220px", "--sidebar-width-icon": "64px" } as CSSProperties}
     >
       <ScrollToTop />
@@ -232,7 +228,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
 
       <SidebarInset className="min-w-0">
         <header className="no-print sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-4">
-          {!immersive && <SidebarTrigger className="-ml-1 hidden size-9 md:inline-flex" aria-label="Collapse or expand the sidebar" />}
+          <SidebarTrigger className="-ml-1 hidden size-9 md:inline-flex" aria-label="Collapse or expand the sidebar" />
           <Link
             to={homePath}
             className="-ml-1.5 grid size-11 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden"
