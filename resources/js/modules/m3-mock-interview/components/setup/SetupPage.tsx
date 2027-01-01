@@ -1,13 +1,12 @@
 import { useId, useState, type ReactNode, type SyntheticEvent } from "react"
 import { Link } from "@/lib/router"
-import { ClipboardList, FileText, History, Mic, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
+import { Check, ClipboardList, FileText, History, Mic, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
 import { TARGET_ROLES } from "@/lib/skills"
 import { PERSONAS, personaInfo } from "../../services/personas"
 import { FOCUS } from "../../services/focus"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
-import { useVoiceInfo } from "../../hooks/interviewerVoices"
 import { InterviewerAvatar } from "../avatar/InterviewerAvatar"
 import { ChoiceGroup, SegmentedToggle } from "../shared/Choice"
 import { Button } from "@/components/shadcn/button"
@@ -57,6 +56,54 @@ function SectionCard({ step, title, optional, children }: { step: number; title:
   )
 }
 
+const STATUS_TONE: Record<string, string> = {
+  Good: "text-emerald-700 dark:text-emerald-300",
+  Blocked: "text-[var(--iv-warn-fg)]",
+  "Not found": "text-[var(--iv-warn-fg)]",
+}
+
+/** One line of the ready check: what is checked, its state (or a button), and help only when something is wrong. */
+function CheckRow({
+  icon,
+  label,
+  status,
+  meter,
+  action,
+  children,
+}: {
+  icon: ReactNode
+  label: string
+  status?: string
+  meter?: ReactNode
+  action?: ReactNode
+  children?: ReactNode
+}) {
+  const help = Array.isArray(children) ? children.some(Boolean) : Boolean(children)
+  return (
+    <li className="py-2.5 first:pt-0 last:pb-0">
+      <div className="flex min-h-7 items-center gap-2.5">
+        <span className="text-muted-foreground [&>svg]:size-4" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="min-w-0 truncate">{label}</span>
+        <span className="flex min-w-0 flex-1 items-center">{meter}</span>
+        {status && (
+          <span className={cn("flex shrink-0 items-center gap-1 text-xs font-semibold", STATUS_TONE[status] ?? "text-muted-foreground")}>
+            {status === "Good" && <Check className="size-3.5" aria-hidden="true" />}
+            {status}
+          </span>
+        )}
+        {action}
+      </div>
+      {help && (
+        <p className="mt-1 text-xs leading-relaxed text-[var(--iv-warn-fg)]" role="status">
+          {children}
+        </p>
+      )}
+    </li>
+  )
+}
+
 export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat }: SetupPageProps) {
   const ids = useId()
   const media = useMediaPreview()
@@ -69,7 +116,6 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   }
   const set = (patch: Partial<SetupConfig>) => onChange({ ...config, ...patch })
   const persona = personaInfo(config.persona)
-  const voiceInfo = useVoiceInfo(config.language, persona.voice.prefer)
   const isMalay = config.language === "ms-MY"
   const role = config.role.trim()
   const roleIsChip = TARGET_ROLES.includes(role)
@@ -81,7 +127,9 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
     void media.startMic()
     void media.setCameraOn(true)
   }
+  const cameraStatus = media.cameraProblem === "denied" ? "Blocked" : media.cameraProblem ? "Not found" : media.cameraOn ? "Good" : "Off"
   const micReady = media.micOn && !media.micProblem
+  const readyCount = Number(media.cameraOn) + Number(micReady)
 
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col">
@@ -325,16 +373,16 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
           <section aria-labelledby={`${ids}-check`} className="flex flex-col gap-4 rounded-2xl border bg-card p-5 text-card-foreground">
             <div className="flex items-center justify-between gap-3">
               <h2 id={`${ids}-check`} className="text-base font-semibold">
-                Camera & mic check
+                Ready check
               </h2>
               <span
                 className={cn(
                   "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
-                  micReady ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-muted text-muted-foreground",
+                  readyCount === 2 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-muted text-muted-foreground",
                 )}
               >
-                <span aria-hidden="true" className={cn("size-1.5 rounded-full", micReady ? "bg-emerald-500" : "bg-muted-foreground")} />
-                {micReady ? "Ready" : "Not tested"}
+                <span aria-hidden="true" className={cn("size-1.5 rounded-full", readyCount === 2 ? "bg-emerald-500" : "bg-muted-foreground")} />
+                {readyCount === 2 ? "Ready" : `${readyCount} of 2 ready`}
               </span>
             </div>
 
@@ -358,20 +406,24 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
                 </svg>
               )}
               {!media.cameraOn && (
-                <div className={cn("flex flex-col items-center gap-3", !media.micOn && "pt-5")}>
-                  <UserRound className="size-9 text-[#8a9099]" aria-hidden="true" />
-                  {!media.micOn && (
-                    <button
-                      type="button"
-                      onClick={testDevices}
-                      className="flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium whitespace-nowrap text-[#16181d] outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
-                    >
-                      <Video className="size-4" aria-hidden="true" /> Test camera & mic
-                    </button>
+                <div className="flex flex-col items-center gap-2.5">
+                  {media.micOn ? (
+                    <UserRound className="size-10 text-[#8a9099]" aria-hidden="true" />
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={testDevices}
+                        className="flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium whitespace-nowrap text-[#16181d] outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
+                      >
+                        <Video className="size-4" aria-hidden="true" /> Test camera & mic
+                      </button>
+                      <span className="text-xs text-white/70">Never recorded</span>
+                    </>
                   )}
                 </div>
               )}
-              <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">Preview · never recorded</span>
+              {media.cameraOn && <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">Never recorded</span>}
               {(media.micOn || media.cameraOn) && (
                 <button
                   type="button"
@@ -387,60 +439,63 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
             {media.cameraOn && (
               <p className="text-xs leading-relaxed text-muted-foreground">Keep your face inside the outline. Move back a little if it is too close.</p>
             )}
-            {media.cameraProblem && (
-              <p className="text-sm text-[var(--iv-warn-fg)]">
-                {media.cameraProblem === "denied" ? "Camera access was blocked. You can still practise without it." : "No camera found. You can still practise without it."}
-              </p>
-            )}
 
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Microphone</span>
-                <span className="font-semibold">{micStatus}</span>
-              </div>
-              <div
-                className="h-1.5 overflow-hidden rounded-full bg-muted"
-                role="meter"
-                aria-label="Microphone level"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={media.micLevel}
+            <ul className="flex flex-col divide-y text-sm">
+              <CheckRow icon={<Video />} label="Camera" status={cameraStatus}>
+                {media.cameraProblem &&
+                  (media.cameraProblem === "denied"
+                    ? "Allow it from the lock icon in the address bar. You can still practise without it."
+                    : "No camera found. You can still practise without it.")}
+              </CheckRow>
+              <CheckRow
+                icon={<Mic />}
+                label="Microphone"
+                status={micStatus}
+                meter={
+                  media.micOn && (
+                    <span
+                      className="h-1.5 w-full max-w-24 overflow-hidden rounded-full bg-muted"
+                      role="meter"
+                      aria-label="Microphone level"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={media.micLevel}
+                    >
+                      <span className="block h-full rounded-full bg-emerald-500 transition-[width] duration-75" style={{ width: `${media.micLevel}%` }} />
+                    </span>
+                  )
+                }
               >
-                <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-75" style={{ width: `${media.micLevel}%` }} />
-              </div>
-            </div>
-            {media.micProblem === "denied" && (
-              <p className="text-sm text-[var(--iv-warn-fg)]">The browser blocked the microphone. Allow it from the lock icon in the address bar, or type your answers.</p>
-            )}
-
-            <div className="flex flex-col gap-2">
-              {/* Camera works but the mic does not: the picture fills the box, so the retry sits here. */}
-              {media.cameraOn && media.micProblem && (
-                <Button type="button" variant="outline" className="min-h-11" onClick={() => void media.startMic()}>
-                  <Mic aria-hidden="true" /> Test mic again
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                onClick={() => (voice.speaking ? voice.cancel() : void voice.speak(isMalay ? persona.greeting.ms : persona.greeting.en))}
-                disabled={!voiceInfo.supported}
+                {media.micProblem &&
+                  (media.micProblem === "denied" ? "Allow it from the lock icon in the address bar, or type your answers." : "No microphone found. You can type your answers.")}
+                {/* The test button in the box is gone once the picture shows, so the retry sits here. */}
+                {media.cameraOn && media.micProblem && (
+                  <button type="button" onClick={() => void media.startMic()} className="ml-1 font-semibold text-primary underline underline-offset-2">
+                    Test again
+                  </button>
+                )}
+              </CheckRow>
+              <CheckRow
+                icon={<Volume2 />}
+                label={`${persona.name}'s voice`}
+                action={
+                  voice.supported && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-9 rounded-full px-4 pointer-coarse:min-h-11"
+                      aria-label={voice.speaking ? "Stop" : `Hear ${persona.name}`}
+                      onClick={() => (voice.speaking ? voice.cancel() : void voice.speak(isMalay ? persona.greeting.ms : persona.greeting.en))}
+                    >
+                      {voice.speaking ? "Stop" : "Play"}
+                    </Button>
+                  )
+                }
               >
-                <Volume2 aria-hidden="true" /> {voice.speaking ? "Stop" : `Hear ${persona.name}`}
-              </Button>
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground" aria-live="polite">
-              {!voiceInfo.supported
-                ? "This browser cannot read questions aloud. They are shown on screen instead."
-                : !voiceInfo.name
-                  ? voiceInfo.loaded
-                    ? "No voice for this language was found in this browser. Questions are shown on screen; Microsoft Edge can read them aloud."
-                    : "Loading voices…"
-                  : isMalay && !voiceInfo.matchesLanguage
-                    ? `This browser has no Malay voice, so questions are read with ${voiceInfo.name}. Open NextHire in Microsoft Edge for a natural Malay voice.`
-                    : `Questions are read aloud with ${voiceInfo.name}. Headphones help so ${persona.name}'s voice isn't picked up by your mic.`}
-            </p>
+                {!voice.supported && "This browser cannot read questions aloud. They are shown on screen instead."}
+              </CheckRow>
+            </ul>
 
             <div className="flex flex-col gap-2">
               <Button
@@ -457,6 +512,9 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
               >
                 <Video aria-hidden="true" /> {loading ? "Preparing…" : "Start interview"}
               </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                {TYPES.find((t) => t.id === config.type)?.label} · {config.questionCount} {config.questionCount === 1 ? "question" : "questions"} · {isMalay ? "Bahasa Melayu" : "English"}
+              </p>
               {config.source === "jobAd" && !config.jobAdText.trim() && (
                 <p className="text-sm text-[var(--iv-warn-fg)]">Paste the job ad, or turn off "Paste a job ad", to start.</p>
               )}
