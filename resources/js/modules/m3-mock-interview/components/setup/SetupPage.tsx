@@ -77,6 +77,10 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
   const toggleSource = (source: "resume" | "jobAd") => set({ source: config.source === source ? "none" : source })
 
   const micStatus = media.micProblem === "denied" ? "Blocked" : media.micProblem ? "Not found" : !media.micOn ? "Off" : media.micLevel > 6 ? "Good" : "Quiet"
+  const testDevices = () => {
+    void media.startMic()
+    void media.setCameraOn(true)
+  }
   const micReady = media.micOn && !media.micProblem
 
   return (
@@ -353,9 +357,22 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
                   <ellipse cx="80" cy="45" rx="23" ry="31" fill="none" stroke="white" strokeOpacity="0.85" strokeWidth="2" strokeDasharray="6 6" vectorEffect="non-scaling-stroke" />
                 </svg>
               )}
-              {!media.cameraOn && <UserRound className="size-10 text-[#8a9099]" aria-hidden="true" />}
+              {!media.cameraOn && (
+                <div className={cn("flex flex-col items-center gap-3", !media.micOn && "pt-5")}>
+                  <UserRound className="size-9 text-[#8a9099]" aria-hidden="true" />
+                  {!media.micOn && (
+                    <button
+                      type="button"
+                      onClick={testDevices}
+                      className="flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium whitespace-nowrap text-[#16181d] outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
+                    >
+                      <Video className="size-4" aria-hidden="true" /> Test camera & mic
+                    </button>
+                  )}
+                </div>
+              )}
               <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">Preview · never recorded</span>
-              {media.micOn && (
+              {(media.micOn || media.cameraOn) && (
                 <button
                   type="button"
                   onClick={() => void media.setCameraOn(!media.cameraOn)}
@@ -396,24 +413,17 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
               <p className="text-sm text-[var(--iv-warn-fg)]">The browser blocked the microphone. Allow it from the lock icon in the address bar, or type your answers.</p>
             )}
 
-            <div className="grid grid-cols-2 gap-2 [&>*:only-child]:col-span-2">
-              {!media.micOn && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-auto min-h-11 min-w-0 whitespace-normal px-2 leading-tight"
-                  onClick={() => {
-                    void media.startMic()
-                    void media.setCameraOn(true)
-                  }}
-                >
-                  <Mic aria-hidden="true" /> Test camera and mic
+            <div className="flex flex-col gap-2">
+              {/* Camera works but the mic does not: the picture fills the box, so the retry sits here. */}
+              {media.cameraOn && media.micProblem && (
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => void media.startMic()}>
+                  <Mic aria-hidden="true" /> Test mic again
                 </Button>
               )}
               <Button
                 type="button"
                 variant="outline"
-                className="h-auto min-h-11 min-w-0 whitespace-normal px-2 leading-tight"
+                className="min-h-11"
                 onClick={() => (voice.speaking ? voice.cancel() : void voice.speak(isMalay ? persona.greeting.ms : persona.greeting.en))}
                 disabled={!voiceInfo.supported}
               >
