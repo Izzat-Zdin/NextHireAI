@@ -99,7 +99,7 @@ export function ProfilePhotoEditor({
       onClick={url ? undefined : openPicker}
       disabled={busy !== null}
       aria-label={url ? "Profile photo options" : "Add profile photo"}
-      className="group relative shrink-0 self-start rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-wait"
+      className="group relative shrink-0 self-start rounded-lg outline-none [&_[data-slot=avatar]]:size-20 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-wait"
     >
       <Avatar name={name} url={url} large />
       {/* Hover veil (desktop) */}
@@ -114,9 +114,9 @@ export function ProfilePhotoEditor({
       )}
       <span
         aria-hidden="true"
-        className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-foreground shadow-sm transition-colors group-hover:bg-accent"
+        className="absolute -right-1.5 -bottom-1.5 flex size-8 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm"
       >
-        <Camera className="size-3.5" />
+        <Camera className="size-4" />
       </span>
     </button>
   )
