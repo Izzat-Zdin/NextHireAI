@@ -35,8 +35,8 @@ function PasswordInput({
   const [visible, setVisible] = useState(false)
   const id = useId()
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-2.5">
+      <label htmlFor={id} className="text-sm leading-none text-muted-foreground">
         {label}
       </label>
       <InputGroup className="h-11 bg-transparent">
