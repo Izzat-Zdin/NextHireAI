@@ -1,34 +1,20 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { Link, useLocation } from "@/lib/router"
-import { BookOpen, ChevronRight, FileText, KeyRound, Mail, MessageSquareText, Pencil, Save, X, type LucideIcon } from "lucide-react"
+import { Link } from "@/lib/router"
+import { BookOpen, CalendarDays, ChevronRight, FileText, KeyRound, Mail, MessageSquareText, Pencil, Save, X, type LucideIcon } from "lucide-react"
 import { buttonVariants } from "@/components/shadcn/button"
-import { Separator } from "@/components/shadcn/separator"
 import { Alert, Badge, Button, Card, Field, PageIntro, Spinner, useFlash } from "@/components/ui"
 import { errorMessage, formatDate } from "@/lib/format"
 import { fetchLearningProgress, fetchResumes, fetchSessions } from "@/lib/insights"
 import { cn } from "@/lib/utils"
-import { PasswordField } from "../components/AuthLayout"
+import { ChangePasswordDialog } from "../components/ChangePasswordDialog"
 import { ProfilePhotoEditor } from "../components/ProfilePhotoEditor"
 import { useAuth } from "../context/AuthContext"
-import { authService } from "../services/authService"
 import { profileService } from "../services/profileService"
 
 interface ActivityCounts {
   resumes: number
   interviews: number
   learning: number
-}
-
-/** "Settings" in the user menu links to /profile#settings: scroll to the password section once the page is in. */
-function ScrollToHash() {
-  const { hash } = useLocation()
-  useEffect(() => {
-    if (!hash) return
-    const target = document.getElementById(hash.slice(1))
-    target?.scrollIntoView({ block: "start" })
-    ;(target?.querySelector("h2, h3") as HTMLElement | null)?.focus?.()
-  }, [hash])
-  return null
 }
 
 function GoogleMark() {
@@ -42,7 +28,7 @@ function GoogleMark() {
   )
 }
 
-function ActivityRow({
+function StatCard({
   icon: Icon,
   label,
   value,
@@ -56,20 +42,17 @@ function ActivityRow({
   linkLabel: string
 }) {
   return (
-    <li className="flex min-w-0 items-center gap-3 rounded-lg border p-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-md border bg-muted text-foreground">
-        <Icon className="size-[18px]" aria-hidden="true" />
+    <li className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm">
+      <span className="grid size-11 shrink-0 place-items-center rounded-lg border bg-muted text-foreground">
+        <Icon className="size-5" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <strong className="block font-heading text-xl font-bold leading-tight tabular-nums">{value}</strong>
         <p className="text-sm leading-snug text-muted-foreground">{label}</p>
+        <strong className="block font-heading text-2xl font-bold leading-tight tabular-nums">{value}</strong>
       </div>
       <Link
         to={to}
-        className={cn(
-          buttonVariants({ variant: "ghost", size: "sm" }),
-          "shrink-0 gap-1 px-2 text-muted-foreground hover:text-foreground has-[>svg]:px-2 pointer-coarse:min-h-11",
-        )}
+        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "shrink-0 gap-1 px-2 text-primary has-[>svg]:px-2 pointer-coarse:min-h-11")}
         aria-label={`${linkLabel}: ${label}`}
       >
         {linkLabel} <ChevronRight aria-hidden="true" />
@@ -78,11 +61,15 @@ function ActivityRow({
   )
 }
 
-function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+/** `stack` puts the value under its label on phones, for long values such as an email address. */
+function DetailRow({ label, hint, stack, children }: { label: string; hint?: string; stack?: boolean; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-4 py-3 text-sm">
-      <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right font-medium [overflow-wrap:anywhere]">{children}</dd>
+    <div className={cn("flex min-h-15 min-w-0 items-center justify-between gap-4 py-2.5 text-sm", stack && "max-sm:flex-col max-sm:items-start max-sm:gap-1")}>
+      <dt className="text-muted-foreground">
+        {label}
+        {hint && <span className="mt-0.5 block text-xs">{hint}</span>}
+      </dt>
+      <dd className={cn("min-w-0 text-right font-medium [overflow-wrap:anywhere]", stack && "max-sm:text-left")}>{children}</dd>
     </div>
   )
 }
@@ -94,9 +81,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [flash, setFlash] = useFlash()
-  const [pw, setPw] = useState({ current: "", next: "", confirm: "" })
-  const [pwSaving, setPwSaving] = useState(false)
-  const [pwError, setPwError] = useState<string | null>(null)
+  const [pwOpen, setPwOpen] = useState(false)
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [activity, setActivity] = useState<ActivityCounts | null>(null)
   const [activityError, setActivityError] = useState(false)
@@ -159,36 +144,18 @@ export default function ProfilePage() {
     }
   }
 
-  const changePassword = async () => {
-    setPwError(null)
-    if (!pw.current) return setPwError("Enter your current password.")
-    if (pw.next.length < 8) return setPwError("Password must be at least 8 characters.")
-    if (pw.next !== pw.confirm) return setPwError("Passwords do not match.")
-    setPwSaving(true)
-    try {
-      await authService.updatePassword(pw.current, pw.next)
-      setPw({ current: "", next: "", confirm: "" })
-      setFlash("Password updated.")
-    } catch (err) {
-      setPwError(errorMessage(err))
-    } finally {
-      setPwSaving(false)
-    }
-  }
-
   const count = (value: number | undefined) => (activityError ? "—" : value === undefined ? "…" : String(value))
 
   return (
     <>
-      <ScrollToHash />
       <PageIntro
         title="User profile management"
-        description="Manage your name, sign-in details and password. Your resume, interview and learning activity is summarised here too."
+        description="Manage your name, sign-in details and password."
       />
       {flash && <Alert tone="success" onClose={() => setFlash(null)}>{flash}</Alert>}
       {photoError && <Alert tone="error" onClose={() => setPhotoError(null)}>{photoError}</Alert>}
 
-      <Card className="mb-6">
+      <Card className="mb-4">
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
           <ProfilePhotoEditor
             name={displayName}
@@ -205,102 +172,94 @@ export default function ProfilePage() {
               void refreshProfile()
             }}
           />
-          <div className="min-w-0 flex-1">
-            <h2 className="font-heading text-lg font-semibold leading-tight tracking-tight break-words sm:text-xl">
-              {profile.full_name || "Unnamed user"}
-            </h2>
-            <p className="mt-1 flex flex-col gap-x-2 gap-y-0.5 text-sm text-muted-foreground sm:flex-row sm:flex-wrap">
-              <span className="min-w-0 [overflow-wrap:anywhere]">{profile.email}</span>
-              <span className="hidden sm:inline" aria-hidden="true">·</span>
-              <span className="whitespace-nowrap">Joined {formatDate(profile.created_at)}</span>
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Badge tone={profile.role === "admin" ? "violet" : "slate"}>{profile.role === "admin" ? "Administrator" : "User"}</Badge>
-              <Badge tone={profile.status === "active" ? "green" : "red"}>{profile.status === "active" ? "Active" : "Inactive"}</Badge>
-              <Badge tone="slate">{isGoogle ? "Google sign-in" : "Email sign-in"}</Badge>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <Card
-            className="@container"
-            title="Account details"
-            action={
-              editing ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="secondary" onClick={cancelEdit} disabled={saving}>
-                    <X /> Cancel
-                  </Button>
-                  <Button size="sm" onClick={() => void save()} disabled={saving}>
-                    {saving ? <Spinner label="Saving…" /> : <><Save /> Save</>}
-                  </Button>
-                </div>
-              ) : (
-                <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
-                  <Pencil /> Edit name
+          {editing ? (
+            <form
+              noValidate
+              className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void save()
+              }}
+            >
+              <div className="min-w-0 flex-1 sm:max-w-md">
+                <Field label="Full name" value={name} onChange={setName} required autoComplete="name" />
+              </div>
+              <div className="flex gap-2 sm:ml-auto">
+                <Button type="submit" disabled={saving}>
+                  {saving ? <Spinner label="Saving…" /> : <><Save /> Save</>}
                 </Button>
-              )
-            }
-          >
-            {error && <Alert tone="error" onClose={() => setError(null)}>{error}</Alert>}
-            <div className="grid min-w-0 gap-4 @md:grid-cols-2">
-              <Field label="Full name" value={editing ? name : profile.full_name} onChange={setName} disabled={!editing} required autoComplete="name" />
-              <Field label="Email address" value={profile.email} disabled hint="Email is managed by your sign-in account." />
-            </div>
-            <Separator className="mt-6" />
-            <dl className="divide-y">
-              <DetailRow label="Sign-in method">
-                <span className="inline-flex items-center gap-1.5">
-                  {isGoogle ? <GoogleMark /> : <Mail className="size-3.5 text-muted-foreground" aria-hidden="true" />}
-                  {isGoogle ? "Google" : "Email and password"}
-                </span>
-              </DetailRow>
-              <DetailRow label="Role">{profile.role === "admin" ? "Administrator" : "User"}</DetailRow>
-              <DetailRow label="Status">{profile.status === "active" ? "Active" : "Inactive"}</DetailRow>
-              <DetailRow label="Joined">{formatDate(profile.created_at)}</DetailRow>
-              <DetailRow label="Last updated">{formatDate(profile.updated_at)}</DetailRow>
-            </dl>
-          </Card>
-
-          <div id="settings" className="scroll-mt-20" aria-hidden="true" />
-          {isGoogle ? (
-            <Card title="Password">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                You sign in with Google, so there is no NextHire password to change. Manage your password and security in your Google account.
-              </p>
-            </Card>
+                <Button type="button" variant="secondary" onClick={cancelEdit} disabled={saving}>
+                  <X /> Cancel
+                </Button>
+              </div>
+            </form>
           ) : (
-            <Card className="@container" title="Change password">
-              {pwError && <Alert tone="error">{pwError}</Alert>}
-              <div className="grid min-w-0 gap-4 @md:grid-cols-2">
-                <div className="@md:col-span-2">
-                  <PasswordField label="Current password" value={pw.current} onChange={(v) => setPw({ ...pw, current: v })} autoComplete="current-password" />
-                  <p className="mt-1.5 text-xs text-muted-foreground">Forgot it? Sign out, then choose “Forgot password” on the sign-in page.</p>
+            <>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h2 className="min-w-0 font-heading text-xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
+                    {profile.full_name || "Unnamed user"}
+                  </h2>
+                  <Badge tone={profile.status === "active" ? "green" : "red"}>{profile.status === "active" ? "Active" : "Inactive"}</Badge>
                 </div>
-                <PasswordField label="New password" value={pw.next} onChange={(v) => setPw({ ...pw, next: v })} autoComplete="new-password" />
-                <PasswordField label="Confirm new password" value={pw.confirm} onChange={(v) => setPw({ ...pw, confirm: v })} autoComplete="new-password" />
+                <p className="mt-2 flex flex-col gap-x-5 gap-y-1 text-sm text-muted-foreground sm:flex-row sm:flex-wrap">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <Mail className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{profile.email}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+                    Joined {formatDate(profile.created_at)}
+                  </span>
+                </p>
               </div>
-              <div className="mt-5 flex">
-                <Button className="max-sm:w-full" onClick={() => void changePassword()} disabled={pwSaving || !pw.current || !pw.next}>
-                  {pwSaving ? <Spinner label="Updating…" /> : <><KeyRound /> Update password</>}
-                </Button>
-              </div>
-            </Card>
+              <Button className="self-start sm:self-center" variant="secondary" onClick={() => setEditing(true)}>
+                <Pencil /> Edit name
+              </Button>
+            </>
           )}
         </div>
+        {error && <div className="mt-4"><Alert tone="error" onClose={() => setError(null)}>{error}</Alert></div>}
+      </Card>
 
-        <Card title="Your activity">
-          {activityError && <p className="mb-3 text-sm text-muted-foreground">Activity could not be loaded right now.</p>}
-          <ul className="flex flex-col gap-3">
-            <ActivityRow icon={FileText} label="Resumes analysed" value={count(activity?.resumes)} to="/resume/history" linkLabel="History" />
-            <ActivityRow icon={MessageSquareText} label="Interviews finished" value={count(activity?.interviews)} to="/interview/history" linkLabel="History" />
-            <ActivityRow icon={BookOpen} label="Learning completed" value={count(activity?.learning)} to="/progress" linkLabel="Progress" />
-          </ul>
+      {activityError && <p className="mb-3 text-sm text-muted-foreground">Activity could not be loaded right now.</p>}
+      <ul className="mb-4 grid gap-4 lg:grid-cols-3">
+        <StatCard icon={FileText} label="Resumes analysed" value={count(activity?.resumes)} to="/resume/history" linkLabel="History" />
+        <StatCard icon={MessageSquareText} label="Interviews finished" value={count(activity?.interviews)} to="/interview/history" linkLabel="History" />
+        <StatCard icon={BookOpen} label="Learning completed" value={count(activity?.learning)} to="/progress" linkLabel="Progress" />
+      </ul>
+
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <Card title="Account details">
+          <dl className="divide-y">
+            <DetailRow label="Full name">{profile.full_name || "Unnamed user"}</DetailRow>
+            <DetailRow label="Email address" hint="Managed by your sign-in account" stack>{profile.email}</DetailRow>
+            <DetailRow label="Role">{profile.role === "admin" ? "Administrator" : "User"}</DetailRow>
+            <DetailRow label="Last updated">{formatDate(profile.updated_at)}</DetailRow>
+          </dl>
+        </Card>
+
+        <Card title="Sign-in & security">
+          <dl className="divide-y">
+            <DetailRow label="Sign-in method">
+              <span className="inline-flex items-center gap-1.5">
+                {isGoogle ? <GoogleMark /> : <Mail className="size-4 text-muted-foreground" aria-hidden="true" />}
+                {isGoogle ? "Google" : "Email and password"}
+              </span>
+            </DetailRow>
+            {isGoogle ? (
+              <DetailRow label="Password">Managed in your Google account</DetailRow>
+            ) : (
+              <DetailRow label="Password" hint="At least 8 characters">
+                <Button variant="secondary" onClick={() => setPwOpen(true)}>
+                  <KeyRound /> Change password
+                </Button>
+              </DetailRow>
+            )}
+          </dl>
         </Card>
       </div>
+      {!isGoogle && <ChangePasswordDialog open={pwOpen} onOpenChange={setPwOpen} onChanged={() => setFlash("Password updated.")} />}
     </>
   )
 }

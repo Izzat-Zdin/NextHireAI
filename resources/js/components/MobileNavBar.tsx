@@ -115,7 +115,7 @@ export function MobileNavBar({
                 className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <UserRound className="size-5 text-muted-foreground" aria-hidden="true" />
-                Profile &amp; settings
+                Profile
               </button>
             </li>
             <li>

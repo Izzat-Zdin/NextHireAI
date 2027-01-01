@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react"
 import { Link, NavLink, useLocation, useNavigate, usePendingPath } from "@/lib/router"
 import type { ReactNode } from "react"
-import { ChevronsUpDown, LogOut, Settings, UserRound } from "lucide-react"
+import { ChevronsUpDown, LogOut, UserRound } from "lucide-react"
 import { Avatar as UiAvatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar"
 import {
   DropdownMenu,
@@ -147,9 +147,6 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
       <DropdownMenuItem className="min-h-10" onSelect={() => navigate("/profile")}>
         <UserRound aria-hidden="true" /> Profile
       </DropdownMenuItem>
-      <DropdownMenuItem className="min-h-10" onSelect={() => navigate("/profile#settings")}>
-        <Settings aria-hidden="true" /> Settings
-      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem className="min-h-10" variant="destructive" onSelect={() => void logout()}>
         <LogOut aria-hidden="true" /> Log out
@@ -215,7 +212,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
                 <Avatar name={name} url={avatarUrl} />
                 <span className="flex min-w-0 flex-1 flex-col leading-tight group-data-[collapsible=icon]:hidden">
                   <span className="truncate text-sm font-medium">{name}</span>
-                  <span className="truncate text-xs text-muted-foreground">Profile &amp; settings</span>
+                  <span className="truncate text-xs text-muted-foreground">My account</span>
                 </span>
                 <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" aria-hidden="true" />
               </button>
