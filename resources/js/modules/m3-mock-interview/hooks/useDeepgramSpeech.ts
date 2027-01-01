@@ -256,6 +256,8 @@ export function useDeepgramSpeech(language: Language, onDrop?: () => void) {
   // Deepgram keeps "um" / "uh" in the words themselves, so nothing is missing from the transcript.
   const heardFillersNow = useCallback((_interim: string): Record<string, number> => NO_FILLERS, [])
   const getTranscript = useCallback(() => transcriptRef.current, [])
+  /** The open mic, for the voice meter. */
+  const getStream = useCallback(() => streamRef.current, [])
 
-  return { supported, listening, transcript, interim, longPauses, heardFillers: NO_FILLERS, heardFillersNow, error, start, stop, abort, reset, setTranscript, getTranscript }
+  return { supported, listening, transcript, interim, longPauses, heardFillers: NO_FILLERS, heardFillersNow, error, start, stop, abort, reset, setTranscript, getTranscript, getStream }
 }

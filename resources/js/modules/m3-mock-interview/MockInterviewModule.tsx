@@ -22,9 +22,6 @@ import {
   createSession,
   pauseSession,
   resumeSession,
-  fetchReviewQuestions,
-  reviewFor,
-  type ReviewQuestion,
   saveAnswer,
   transcribeForFillers,
   type CreatedSession,
@@ -167,7 +164,6 @@ export function MockInterviewModule() {
   const focusParam = searchParams.get("focus")
   const focusFrom = Number(searchParams.get("from"))
   const [lastLoaded, setLastLoaded] = useState(false)
-  const [review, setReview] = useState<ReviewQuestion[]>([])
   const features = (usePage().props as { features?: { fillerTranscription?: boolean; liveTranscription?: boolean } }).features
   const fillerTranscription = Boolean(features?.fillerTranscription)
   const liveTranscription = Boolean(features?.liveTranscription)
@@ -182,9 +178,6 @@ export function MockInterviewModule() {
       .then(([latest]) => !cancelled && setLastSession(latest ?? null))
       .catch(() => {})
       .finally(() => !cancelled && setLastLoaded(true))
-    fetchReviewQuestions()
-      .then((list) => !cancelled && setReview(list))
-      .catch(() => {})
     Promise.all([fetchResumes(userId, 1), syncReadinessCheck(userId)])
       .then(([[latest]]) => {
         if (cancelled) return
@@ -317,18 +310,6 @@ export function MockInterviewModule() {
       resume: config.source === "resume" ? resume : null,
       jobAdText: config.source === "jobAd" ? config.jobAdText : "",
     })
-    // Questions to review replace the last bank questions, so the session keeps its length.
-    const fits = new Set(reviewFor(review, config.type, config.language).map((q) => q.question_text))
-    const reviewTexts = (config.reviewQuestions ?? []).filter((text) => fits.has(text)).slice(0, Math.min(2, sessionQuestions.length))
-    if (reviewTexts.length) {
-      const taken = new Set(reviewTexts.map((t) => t.trim().toLowerCase()))
-      const kept = sessionQuestions.filter((q) => !taken.has(q.text.trim().toLowerCase())).slice(0, Math.max(0, sessionQuestions.length - reviewTexts.length))
-      const merged = [
-        ...kept,
-        ...reviewTexts.map((text) => ({ ...sessionQuestions[0], text, difficulty: "Medium" as const, source: "bank" as const })),
-      ]
-      sessionQuestions.splice(0, sessionQuestions.length, ...merged.map((q, i) => ({ ...q, id: `q_${i + 1}`, number: i + 1 })))
-    }
     try {
       sessionRef.current = await createSession(profile.user_id, config, sessionQuestions)
       savedIds.current = new Set()
@@ -460,7 +441,6 @@ export function MockInterviewModule() {
         onStart={handleStart}
         loading={loading}
         resume={resume}
-        review={reviewFor(review, config.type, config.language)}
         canRepeat={Boolean(lastSession)}
         onRepeat={repeatLastSetup}
       />

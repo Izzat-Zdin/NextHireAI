@@ -29,13 +29,29 @@ function Segments({ questions, answers, index }: Pick<QuestionPanelProps, "quest
   )
 }
 
-function QuestionList({ s, questions, answers, index, seconds, recording }: QuestionPanelProps) {
+/** `across`: questions side by side, so the panel stays about as tall with 5 questions as with 1. */
+function QuestionList({ s, questions, answers, index, seconds, recording, across = false }: QuestionPanelProps & { across?: boolean }) {
+  const columns = !across || questions.length === 1 ? "" : questions.length > 3 ? "@xl:grid-cols-3 @4xl:grid-cols-5" : "@xl:grid-cols-3"
   return (
-    <ol className="flex flex-col gap-2">
+    <ol className={cn("grid gap-2", columns)}>
       {questions.map((q, i) => {
         const answer = answers[q.id]
         const done = Boolean(answer) && i !== index
         const current = i === index
+        // Like a real interview: a question stays hidden until the interviewer asks it
+        if (!done && !current) {
+          return (
+            <li key={q.id} className="flex items-center gap-3 rounded-xl border border-dashed p-3">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
+                <Lock className="size-3.5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1 text-muted-foreground">
+                <p className="text-[13px] leading-snug font-medium">{s.questionNumber(i + 1)}</p>
+                <p className="text-xs">{i === index + 1 ? s.upNext : s.later}</p>
+              </div>
+            </li>
+          )
+        }
         return (
           <li
             key={q.id}
@@ -45,29 +61,27 @@ function QuestionList({ s, questions, answers, index, seconds, recording }: Ques
             <span
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
-                done ? "bg-primary text-primary-foreground" : current ? "bg-card text-primary ring-1 ring-primary/30" : "bg-muted text-muted-foreground",
+                done ? "bg-primary text-primary-foreground" : "bg-card text-primary ring-1 ring-primary/30",
               )}
             >
               {done ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : String(i + 1).padStart(2, "0")}
             </span>
             <div className="min-w-0 flex-1">
-              <p className={cn("text-[13px] leading-snug font-medium [overflow-wrap:anywhere]", !done && !current && "text-muted-foreground")}>{q.text}</p>
+              <p title={columns ? q.text : undefined} className={cn("text-[13px] leading-snug font-medium [overflow-wrap:anywhere]", columns && "line-clamp-2")}>{q.text}</p>
               {done ? (
                 <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                   <Clock className="size-3" aria-hidden="true" />
                   {isSkippedAnswer(answer) ? s.report.skipped : answer.durationSeconds > 0 ? s.answeredAt(formatClock(answer.durationSeconds)) : s.answeredAt()}
                 </p>
-              ) : current ? (
+              ) : (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-card px-2 py-0.5 text-xs font-medium text-primary">
                   <span aria-hidden="true" className={cn("size-1.5 rounded-full", recording ? "bg-[#b42318]" : "bg-primary")} />
                   {s.answeringNow}
-                  {recording && ` · ${formatClock(seconds)}`}
+                  {recording && <span className={cn(columns && "hidden @4xl:inline")}> · {formatClock(seconds)}</span>}
                 </p>
-              ) : (
-                <p className="mt-1 text-xs text-muted-foreground">{s.upNext}</p>
               )}
             </div>
-            {done && (
+            {done && !columns && (
               <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                 <Lock className="size-3" aria-hidden="true" />
                 {s.scoreHidden}
@@ -85,7 +99,7 @@ export function QuestionPanel(props: QuestionPanelProps) {
   const { s, questions, answers } = props
   const answered = questions.filter((q) => answers[q.id]).length
   return (
-    <aside aria-label={s.yourQuestions} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground">
+    <aside aria-label={s.yourQuestions} className="@container flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground">
       <div className="flex flex-col gap-2.5 border-b p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[15px] font-semibold">{s.yourQuestions}</h2>
@@ -93,8 +107,8 @@ export function QuestionPanel(props: QuestionPanelProps) {
         </div>
         <Segments {...props} />
       </div>
-      <div className="p-3">
-        <QuestionList {...props} />
+      <div className="grow p-3">
+        <QuestionList {...props} across />
       </div>
       <p className="flex items-start gap-2 bg-[var(--iv-selected)] px-4 py-3 text-xs leading-relaxed text-primary">
         <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

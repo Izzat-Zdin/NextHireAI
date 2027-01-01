@@ -1,14 +1,12 @@
-import { useId, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from "react"
 import { Link } from "@/lib/router"
-import { Check, ClipboardList, FileText, History, ListRestart, Mic, Plus, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
+import { Check, ClipboardList, FileText, History, Mic, RotateCcw, Target, UserRound, Video, VideoOff, Volume2, X } from "lucide-react"
 import type { Difficulty, InterviewType, Language, Persona, ResumeContext, SetupConfig } from "../../types"
 import { TARGET_ROLES } from "@/lib/skills"
 import { PERSONAS, personaInfo } from "../../services/personas"
 import { FOCUS } from "../../services/focus"
-import type { ReviewQuestion } from "../../services/interviewService"
 import { useMediaPreview } from "../../hooks/useMediaPreview"
 import { useInterviewerVoice } from "../../hooks/useInterviewerVoice"
-import { useVoiceInfo } from "../../hooks/interviewerVoices"
 import { InterviewerAvatar } from "../avatar/InterviewerAvatar"
 import { ChoiceGroup, SegmentedToggle } from "../shared/Choice"
 import { Button } from "@/components/shadcn/button"
@@ -28,8 +26,6 @@ interface SetupPageProps {
   resume: ResumeContext | null | undefined
   canRepeat: boolean
   onRepeat: () => void
-  /** Low-scored questions that fit the chosen type and language. */
-  review?: ReviewQuestion[]
 }
 
 const TYPES: { id: InterviewType; label: string; desc: string }[] = [
@@ -60,25 +56,102 @@ function SectionCard({ step, title, optional, children }: { step: number; title:
   )
 }
 
-export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat, review = [] }: SetupPageProps) {
+const STATUS_TONE: Record<string, string> = {
+  Good: "text-emerald-700 dark:text-emerald-300",
+  Blocked: "text-[var(--iv-warn-fg)]",
+  "Not found": "text-[var(--iv-warn-fg)]",
+}
+
+/** One line of the ready check: what is checked, its state (or a button), and help only when something is wrong. */
+function CheckRow({
+  icon,
+  label,
+  status,
+  meter,
+  action,
+  children,
+}: {
+  icon: ReactNode
+  label: string
+  status?: string
+  meter?: ReactNode
+  action?: ReactNode
+  children?: ReactNode
+}) {
+  const help = Array.isArray(children) ? children.some(Boolean) : Boolean(children)
+  return (
+    <li className="py-2.5 first:pt-0 last:pb-0">
+      <div className="flex min-h-7 items-center gap-2.5">
+        <span className="text-muted-foreground [&>svg]:size-4" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="min-w-0 truncate">{label}</span>
+        <span className="flex min-w-0 flex-1 items-center">{meter}</span>
+        {status && (
+          <span className={cn("flex shrink-0 items-center gap-1 text-xs font-semibold", STATUS_TONE[status] ?? "text-muted-foreground")}>
+            {status === "Good" && <Check className="size-3.5" aria-hidden="true" />}
+            {status}
+          </span>
+        )}
+        {action}
+      </div>
+      {help && (
+        <p className="mt-1 text-xs leading-relaxed text-[var(--iv-warn-fg)]" role="status">
+          {children}
+        </p>
+      )}
+    </li>
+  )
+}
+
+export function SetupPage({ config, onChange, onStart, loading, resume, canRepeat, onRepeat }: SetupPageProps) {
   const ids = useId()
   const media = useMediaPreview()
   const voice = useInterviewerVoice(config.persona, config.language)
+  const [upright, setUpright] = useState(false)
+  const readCameraPicture = (e: SyntheticEvent<HTMLVideoElement>) => {
+    const { videoWidth, videoHeight } = e.currentTarget
+    // Wide pictures fill the 4:3 frame; a phone held upright is shown whole, or too much would be cut off.
+    if (videoWidth && videoHeight) setUpright(videoHeight > videoWidth)
+  }
   const set = (patch: Partial<SetupConfig>) => onChange({ ...config, ...patch })
   const persona = personaInfo(config.persona)
-  const voiceInfo = useVoiceInfo(config.language, persona.voice.prefer)
   const isMalay = config.language === "ms-MY"
   const role = config.role.trim()
   const roleIsChip = TARGET_ROLES.includes(role)
 
-  const strings = getInterviewStrings("en-MY")
-  const added = (config.reviewQuestions ?? []).filter((text) => review.some((q) => q.question_text === text))
-  const toggleReview = () => set({ reviewQuestions: added.length ? [] : review.slice(0, 2).map((q) => q.question_text) })
-
   const toggleSource = (source: "resume" | "jobAd") => set({ source: config.source === source ? "none" : source })
 
   const micStatus = media.micProblem === "denied" ? "Blocked" : media.micProblem ? "Not found" : !media.micOn ? "Off" : media.micLevel > 6 ? "Good" : "Quiet"
+  const testDevices = () => {
+    void media.startMic()
+    void media.setCameraOn(true)
+  }
+  const cameraStatus = media.cameraProblem === "denied" ? "Blocked" : media.cameraProblem ? "Not found" : media.cameraOn ? "Good" : "Off"
   const micReady = media.micOn && !media.micProblem
+  const readyCount = Number(media.cameraOn) + Number(micReady)
+
+  // Next to the steps, the ready check ends level with "Who interviews you?", so its start button lines up with that box.
+  const interviewerRef = useRef<HTMLDivElement>(null)
+  const [checkHeight, setCheckHeight] = useState<number>()
+  useEffect(() => {
+    const box = interviewerRef.current
+    const steps = box?.parentElement
+    if (!box || !steps) return
+    const measure = () => {
+      const height = box.getBoundingClientRect().bottom - steps.getBoundingClientRect().top
+      const beside = window.matchMedia("(min-width: 64rem)").matches
+      // The card sticks below the 80px top bar: never stretch it so far that the button leaves the screen.
+      setCheckHeight(beside && height <= window.innerHeight - 96 ? Math.round(height) : undefined)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(steps)
+    window.addEventListener("resize", measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [])
 
   return (
     <div className="interview-theme flex w-full min-w-0 flex-col">
@@ -126,35 +199,7 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
         </section>
       )}
 
-      {review.length > 0 && (
-        <section aria-label={strings.reviewTitle(review.length)} className="mt-4 flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground sm:mt-6 sm:p-5">
-          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--iv-selected)] text-primary" aria-hidden="true">
-              <ListRestart className="size-4" />
-            </span>
-            <div className="min-w-0 flex-1 basis-64">
-              <h2 className="text-[15px] font-semibold">{strings.reviewTitle(review.length)}</h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">{strings.reviewHint}</p>
-            </div>
-            <Button type="button" variant={added.length ? "default" : "outline"} size="sm" className="min-h-9" onClick={toggleReview} aria-pressed={added.length > 0}>
-              {added.length ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />} {added.length ? strings.reviewAdded : strings.reviewAdd}
-            </Button>
-          </div>
-          <ul className="flex flex-col divide-y rounded-xl border">
-            {review.slice(0, 3).map((q) => (
-              <li key={q.question_text} className="flex items-center gap-3 px-3.5 py-2.5 text-sm">
-                <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere]", added.includes(q.question_text) && "font-medium")}>
-                  {added.includes(q.question_text) && <Check className="mr-1.5 inline size-3.5 text-primary" aria-hidden="true" />}
-                  {q.question_text}
-                </span>
-                <span className="shrink-0 text-xs font-semibold text-[var(--iv-warn-fg)] tabular-nums">{strings.reviewLastScore(q.score)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="mt-4 grid min-w-0 items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+      <div className="mt-4 grid min-w-0 items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
         <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           {/* 1. Job */}
           <SectionCard step={1} title="Which job are you practising for?" optional>
@@ -301,28 +346,30 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
           </SectionCard>
 
           {/* 3. Interviewer */}
-          <SectionCard step={3} title="Who interviews you?">
-            <ChoiceGroup
-              label="Interviewer"
-              value={config.persona}
-              options={PERSONAS.map((p) => p.id) as Persona[]}
-              onChange={(persona) => set({ persona })}
-              className="grid gap-3 sm:grid-cols-3"
-              optionClassName="flex flex-row items-center gap-3 p-4 sm:flex-col sm:text-center"
-              renderOption={(id) => {
-                const info = personaInfo(id)
-                return (
-                  <>
-                    <InterviewerAvatar persona={id} state="idle" size={72} decorative className="shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold">{info.name}</span>
-                      <span className="mt-0.5 block text-sm text-muted-foreground">{info.blurb.en}</span>
-                    </span>
-                  </>
-                )
-              }}
-            />
-          </SectionCard>
+          <div ref={interviewerRef}>
+            <SectionCard step={3} title="Who interviews you?">
+              <ChoiceGroup
+                label="Interviewer"
+                value={config.persona}
+                options={PERSONAS.map((p) => p.id) as Persona[]}
+                onChange={(persona) => set({ persona })}
+                className="grid gap-3 sm:grid-cols-3"
+                optionClassName="flex flex-row items-center gap-3 p-4 sm:flex-col sm:text-center"
+                renderOption={(id) => {
+                  const info = personaInfo(id)
+                  return (
+                    <>
+                      <InterviewerAvatar persona={id} state="idle" size={72} decorative className="shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold">{info.name}</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">{info.blurb.en}</span>
+                      </span>
+                    </>
+                  )
+                }}
+              />
+            </SectionCard>
+          </div>
 
           {/* 4. Settings */}
           <SectionCard step={4} title="Settings">
@@ -347,107 +394,142 @@ export function SetupPage({ config, onChange, onStart, loading, resume, canRepea
 
         {/* Camera check and session summary */}
         <aside className="flex min-w-0 flex-col gap-4 sm:gap-6 lg:sticky lg:top-20">
-          <section aria-labelledby={`${ids}-check`} className="flex flex-col gap-4 rounded-2xl border bg-card p-5 text-card-foreground">
+          <section
+            aria-labelledby={`${ids}-check`}
+            style={{ minHeight: checkHeight }}
+            className="flex flex-col gap-4 rounded-2xl border bg-card p-5 text-card-foreground sm:pb-6"
+          >
             <div className="flex items-center justify-between gap-3">
               <h2 id={`${ids}-check`} className="text-base font-semibold">
-                Camera & mic check
+                Ready check
               </h2>
               <span
                 className={cn(
                   "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
-                  micReady ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-muted text-muted-foreground",
+                  readyCount === 2 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-muted text-muted-foreground",
                 )}
               >
-                <span aria-hidden="true" className={cn("size-1.5 rounded-full", micReady ? "bg-emerald-500" : "bg-muted-foreground")} />
-                {micReady ? "Ready" : "Not tested"}
+                <span aria-hidden="true" className={cn("size-1.5 rounded-full", readyCount === 2 ? "bg-emerald-500" : "bg-muted-foreground")} />
+                {readyCount === 2 ? "Ready" : `${readyCount} of 2 ready`}
               </span>
             </div>
 
-            <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-[var(--iv-panel)]">
+            {/* Always 4:3, so the card keeps its size with the camera on or off and with any camera. */}
+            <div
+              className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[var(--iv-panel)]"
+            >
               <video
                 ref={media.setVideoElement}
                 autoPlay
                 playsInline
                 muted
-                className={cn("size-full -scale-x-100 object-cover", media.cameraOn ? "block" : "hidden")}
+                onResize={readCameraPicture}
+                onLoadedMetadata={readCameraPicture}
+                className={cn("absolute inset-0 size-full -scale-x-100", upright ? "object-contain" : "object-cover", media.cameraOn ? "block" : "hidden")}
               />
-              {!media.cameraOn && <UserRound className="size-10 text-[#8a9099]" aria-hidden="true" />}
-              <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">Preview · never recorded</span>
-              {media.micOn && (
+              {media.cameraOn && (
+                <svg viewBox="0 0 160 90" className="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+                  <ellipse cx="80" cy="45" rx="23" ry="31" fill="none" stroke="white" strokeOpacity="0.85" strokeWidth="2" strokeDasharray="6 6" vectorEffect="non-scaling-stroke" />
+                </svg>
+              )}
+              {!media.cameraOn && (
+                <div className="flex flex-col items-center gap-2.5">
+                  {media.micOn ? (
+                    <UserRound className="size-10 text-[#8a9099]" aria-hidden="true" />
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={testDevices}
+                        className="flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium whitespace-nowrap text-[#16181d] outline-none hover:bg-white/90 focus-visible:ring-[3px] focus-visible:ring-white/60"
+                      >
+                        <Video className="size-4" aria-hidden="true" /> Test camera & mic
+                      </button>
+                      <span className="text-xs text-white/70">Never recorded</span>
+                    </>
+                  )}
+                </div>
+              )}
+              {media.cameraOn && <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white">Never recorded</span>}
+              {(media.micOn || media.cameraOn) && (
                 <button
                   type="button"
                   onClick={() => void media.setCameraOn(!media.cameraOn)}
                   aria-pressed={media.cameraOn}
                   aria-label={media.cameraOn ? "Turn camera off" : "Turn camera on"}
-                  className="absolute bottom-2.5 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-white/15 text-white outline-none hover:bg-white/25 focus-visible:ring-[3px] focus-visible:ring-white/60"
+                  className="absolute right-2.5 bottom-2.5 grid size-10 place-items-center rounded-full bg-black/55 text-white outline-none hover:bg-black/70 focus-visible:ring-[3px] focus-visible:ring-white/60"
                 >
                   {media.cameraOn ? <VideoOff className="size-4" /> : <Video className="size-4" />}
                 </button>
               )}
             </div>
-            {media.cameraProblem && (
-              <p className="text-sm text-[var(--iv-warn-fg)]">
-                {media.cameraProblem === "denied" ? "Camera access was blocked. You can still practise without it." : "No camera found. You can still practise without it."}
-              </p>
-            )}
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Microphone</span>
-                <span className="font-semibold">{micStatus}</span>
-              </div>
-              <div
-                className="h-1.5 overflow-hidden rounded-full bg-muted"
-                role="meter"
-                aria-label="Microphone level"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={media.micLevel}
-              >
-                <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-75" style={{ width: `${media.micLevel}%` }} />
-              </div>
-            </div>
-            {media.micProblem === "denied" && (
-              <p className="text-sm text-[var(--iv-warn-fg)]">The browser blocked the microphone. Allow it from the lock icon in the address bar, or type your answers.</p>
-            )}
-
-            <div className="grid grid-cols-2 gap-2 [&>*:only-child]:col-span-2">
-              {!media.micOn && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-auto min-h-11 min-w-0 whitespace-normal px-2 leading-tight"
-                  onClick={() => {
-                    void media.startMic()
-                    void media.setCameraOn(true)
-                  }}
-                >
-                  <Mic aria-hidden="true" /> Test camera and mic
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                className="h-auto min-h-11 min-w-0 whitespace-normal px-2 leading-tight"
-                onClick={() => (voice.speaking ? voice.cancel() : void voice.speak(isMalay ? persona.greeting.ms : persona.greeting.en))}
-                disabled={!voiceInfo.supported}
-              >
-                <Volume2 aria-hidden="true" /> {voice.speaking ? "Stop" : `Hear ${persona.name}`}
-              </Button>
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground" aria-live="polite">
-              {!voiceInfo.supported
-                ? "This browser cannot read questions aloud. They are shown on screen instead."
-                : !voiceInfo.name
-                  ? voiceInfo.loaded
-                    ? "No voice for this language was found in this browser. Questions are shown on screen; Microsoft Edge can read them aloud."
-                    : "Loading voices…"
-                  : isMalay && !voiceInfo.matchesLanguage
-                    ? `This browser has no Malay voice, so questions are read with ${voiceInfo.name}. Open NextHire in Microsoft Edge for a natural Malay voice.`
-                    : `Questions are read aloud with ${voiceInfo.name}. Headphones help so ${persona.name}'s voice isn't picked up by your mic.`}
+            <p className="min-h-[2lh] text-xs leading-relaxed text-muted-foreground">
+              {media.cameraOn
+                ? "Keep your face inside the outline. Move back a little if it is too close."
+                : "Turn the camera on to check your picture. You can also practise without it."}
             </p>
 
-            <div className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y text-sm">
+              <CheckRow icon={<Video />} label="Camera" status={cameraStatus}>
+                {media.cameraProblem &&
+                  (media.cameraProblem === "denied"
+                    ? "Allow it from the lock icon in the address bar. You can still practise without it."
+                    : "No camera found. You can still practise without it.")}
+              </CheckRow>
+              <CheckRow
+                icon={<Mic />}
+                label="Microphone"
+                status={micStatus}
+                meter={
+                  media.micOn && (
+                    <span
+                      className="h-1.5 w-full max-w-24 overflow-hidden rounded-full bg-muted"
+                      role="meter"
+                      aria-label="Microphone level"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={media.micLevel}
+                    >
+                      <span className="block h-full rounded-full bg-emerald-500 transition-[width] duration-75" style={{ width: `${media.micLevel}%` }} />
+                    </span>
+                  )
+                }
+              >
+                {media.micProblem &&
+                  (media.micProblem === "denied" ? "Allow it from the lock icon in the address bar, or type your answers." : "No microphone found. You can type your answers.")}
+                {/* The test button in the box is gone once the picture shows, so the retry sits here. */}
+                {media.cameraOn && media.micProblem && (
+                  <button type="button" onClick={() => void media.startMic()} className="ml-1 font-semibold text-primary underline underline-offset-2">
+                    Test again
+                  </button>
+                )}
+              </CheckRow>
+              <CheckRow
+                icon={<Volume2 />}
+                label={`${persona.name}'s voice`}
+                action={
+                  voice.supported && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-9 rounded-full px-4 pointer-coarse:min-h-11"
+                      aria-label={voice.speaking ? "Stop" : `Hear ${persona.name}`}
+                      onClick={() => (voice.speaking ? voice.cancel() : void voice.speak(isMalay ? persona.greeting.ms : persona.greeting.en))}
+                    >
+                      {voice.speaking ? "Stop" : "Play"}
+                    </Button>
+                  )
+                }
+              >
+                {!voice.supported && "This browser cannot read questions aloud. They are shown on screen instead."}
+              </CheckRow>
+            </ul>
+
+            <div className="mt-auto flex flex-col gap-2">
+              <p className="text-center text-xs text-muted-foreground">
+                {TYPES.find((t) => t.id === config.type)?.label} · {config.questionCount} {config.questionCount === 1 ? "question" : "questions"} · {isMalay ? "Bahasa Melayu" : "English"}
+              </p>
               <Button
                 type="button"
                 size="lg"

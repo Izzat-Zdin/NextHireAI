@@ -36,7 +36,11 @@ export function useMediaPreview() {
       if (!on) return stopCamera()
       if (!navigator.mediaDevices?.getUserMedia) return setCameraProblem("unavailable")
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+        const stream = await navigator.mediaDevices.getUserMedia({
+          // Ask for the wide HD picture. Many webcams give a closer, cropped one by default. "ideal" never fails on a camera without it.
+          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        })
         videoStream.current = stream
         setCameraProblem(null)
         setCameraOnState(true)

@@ -71,7 +71,10 @@ export function useAnswerRecorder(enabled: boolean) {
     [release],
   )
 
+  /** The open mic, for the voice meter. */
+  const getStream = useCallback(() => stream.current, [])
+
   useEffect(() => abort, [abort])
 
-  return { start, pause, resume, stop, abort }
+  return { start, pause, resume, stop, abort, getStream }
 }

@@ -1,8 +1,7 @@
 // Picks the most natural speechSynthesis voice the browser has for the session language.
 // Free browser voices only: Microsoft Edge ships natural ("Online (Natural)") voices for English and
 // Malay; Chrome has Google English voices but no Malay one, so Malay falls back to Indonesian or the
-// browser default and the setup page suggests Edge.
-import { useEffect, useState } from "react"
+// browser default. Used when the Deepgram voice is off or cannot be reached.
 import type { Language } from "../types"
 
 export type VoiceGender = "female" | "male"
@@ -62,53 +61,4 @@ export function waitForVoices(timeoutMs = 1500): Promise<void> {
     const timer = window.setTimeout(done, timeoutMs)
     synth.addEventListener?.("voiceschanged", done)
   })
-}
-
-export interface VoiceInfo {
-  name: string | null
-  /** The voice is in the session language (Malay for BM; Indonesian does not count). */
-  matchesLanguage: boolean
-  natural: boolean
-}
-
-export function describeVoice(language: Language, gender: VoiceGender): VoiceInfo {
-  const voice = pickVoice(language, gender)
-  if (!voice) return { name: null, matchesLanguage: false, natural: false }
-  const lang = norm(voice.lang)
-  return {
-    // "Microsoft Yasmin Online (Natural) - Malay (Malaysia)" → "Yasmin"
-    name:
-      voice.name
-        .replace(/\s*\(.*?\)\s*/g, " ")
-        .replace(/\s+-\s+.*$/, "")
-        .replace(/^Microsoft\s+/i, "")
-        .replace(/\s+(Online|Desktop)\b/i, "")
-        .trim() || voice.name,
-    matchesLanguage: language === "ms-MY" ? lang.startsWith("ms") : lang.startsWith("en"),
-    natural: /natural|neural|online|^google/i.test(voice.name),
-  }
-}
-
-/** describeVoice that re-renders when the browser finishes loading its voice list. */
-export function useVoiceInfo(language: Language, gender: VoiceGender): VoiceInfo & { supported: boolean; loaded: boolean } {
-  const [, setVersion] = useState(0)
-  const [loaded, setLoaded] = useState(false)
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window
-  useEffect(() => {
-    if (!supported) return
-    const synth = window.speechSynthesis
-    const onChange = () => {
-      setLoaded(true)
-      setVersion((n) => n + 1)
-    }
-    synth.addEventListener?.("voiceschanged", onChange)
-    if (synth.getVoices().length) setLoaded(true)
-    // Some browsers never fire voiceschanged when they have no voices at all.
-    const timer = window.setTimeout(() => setLoaded(true), 2000)
-    return () => {
-      window.clearTimeout(timer)
-      synth.removeEventListener?.("voiceschanged", onChange)
-    }
-  }, [supported])
-  return { ...describeVoice(language, gender), supported, loaded }
 }

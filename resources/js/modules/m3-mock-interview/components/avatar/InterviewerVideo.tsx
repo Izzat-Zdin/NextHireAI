@@ -117,6 +117,8 @@ export function InterviewerVideo({
             refs.current[key] = el
           }}
           src={clips[key]}
+          // Shown while the clip loads, so the tile is never black.
+          poster={`/interviewers/${info.videoDir}/poster.jpg`}
           onError={key === "idle" ? () => setBroken(true) : undefined}
           autoPlay
           loop
@@ -124,7 +126,7 @@ export function InterviewerVideo({
           playsInline
           preload="auto"
           aria-hidden="true"
-          className={cn("absolute inset-0 size-full object-cover transition-opacity duration-300", key === current ? "opacity-100" : "opacity-0")}
+          className={cn("absolute inset-0 size-full origin-bottom scale-[1.05] object-cover transition-opacity duration-300", key === current ? "opacity-100" : "opacity-0")}
         />
       ))}
     </div>

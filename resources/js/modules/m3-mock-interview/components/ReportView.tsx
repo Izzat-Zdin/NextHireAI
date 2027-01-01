@@ -1,5 +1,5 @@
 import React from "react"
-import { ArrowLeft, BookOpen, ChevronRight, Download, FileText, History, House, Minus, Plus, Target } from "lucide-react"
+import { ArrowLeft, BookOpen, ChevronRight, Download, History, House, Minus, Plus, Target } from "lucide-react"
 import type { AnswerRecord, SetupConfig } from "../types"
 import { getInterviewStrings } from "../i18n/interviewStrings"
 import { isSkippedAnswer } from "../services/answerStatus"
@@ -217,19 +217,6 @@ export const ReportView: React.FC<ReportViewProps> = ({ config, answers, overall
             </div>
             <Button asChild variant="outline" className="min-h-10 shrink-0">
               <Link to={learningLink(config.type)}>{r.learnButton}</Link>
-            </Button>
-          </section>
-
-          <section className="no-print flex items-center gap-3 rounded-2xl border border-primary/25 bg-[var(--iv-selected)] p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-card text-primary">
-              <FileText className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-primary">{r.pdfTitle}</p>
-              <p className="text-xs text-primary/80">{r.pdfDesc}</p>
-            </div>
-            <Button type="button" className="min-h-10 shrink-0" onClick={() => window.print()}>
-              <Download aria-hidden="true" /> {r.download}
             </Button>
           </section>
         </div>
