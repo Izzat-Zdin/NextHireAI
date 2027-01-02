@@ -15,7 +15,7 @@ export interface NavItem {
 
 export const HOME_NAV: NavItem = { to: "/", label: "Home", icon: Home, end: true }
 
-/** Progress page link. Kept separate so the dashboard still has its icon while it is hidden from the sidebar. */
+/** Progress page link (Module 6). */
 export const PROGRESS_NAV: NavItem = { to: "/progress", label: "Progress", icon: TrendingUp }
 
 /** Career modules, in sidebar order. Profile is also in the user menu. */
@@ -26,10 +26,7 @@ export const MODULE_NAV: NavItem[] = [
   { to: "/interview/history", match: "/interview", label: "Interview", icon: MessageSquare },
   { to: "/assessment", label: "Readiness", icon: Gauge },
   { to: "/learning", label: "Learning", icon: BookOpen },
-  // Hidden from the sidebar for now; /progress still works. To show it again, uncomment this line
-  // and add MODULE_NAV[5] back to MOBILE_MORE below.
-  // PROGRESS_NAV,
-
+  PROGRESS_NAV,
 ]
 
 /** Admins only, below a second divider. */
@@ -42,7 +39,7 @@ export const ADMIN_NAV: NavItem[] = [
 /** Mobile bottom bar: four tabs plus "More". */
 export const MOBILE_TABS: NavItem[] = [HOME_NAV, MODULE_NAV[1], MODULE_NAV[2], MODULE_NAV[4]]
 /** Items inside the mobile "More" sheet (admin items are added there for admins). */
-export const MOBILE_MORE: NavItem[] = [MODULE_NAV[0], MODULE_NAV[3] /* , MODULE_NAV[5] (Progress, hidden) */]
+export const MOBILE_MORE: NavItem[] = [MODULE_NAV[0], MODULE_NAV[3], PROGRESS_NAV]
 
 export interface ModuleInfo {
   number: number
@@ -58,7 +55,7 @@ export const MODULES: ModuleInfo[] = [
   { number: 3, name: "AI Mock Interview Engine", to: "/interview" },
   { number: 4, name: "Interview & Career Readiness", to: "/assessment" },
   { number: 5, name: "Learning Recommendation", to: "/learning" },
-  // { number: 6, name: "Recommendation & Progress Tracking", to: "/progress" },
+  // Module 6 (Progress) is left out: this list is also the goal cards on Home, and Module 6 has no goal.
 ]
 
 export const moduleForPath = (pathname: string) => MODULES.find((m) => pathname === m.to || pathname.startsWith(`${m.to}/`)) ?? null
@@ -68,7 +65,7 @@ export function pageTitle(pathname: string): string {
   if (pathname === "/") return "Home"
   if (pathname === "/admin" || pathname.startsWith("/admin/users")) return "Admin · Module 1"
   if (pathname.startsWith("/admin/resources")) return "Admin · Module 2"
-  // Module 6 is not in MODULES while it is hidden from the sidebar.
+  // Module 6 is not in MODULES (see above).
   if (pathname === "/progress" || pathname.startsWith("/report")) return "Module 6"
   const module = moduleForPath(pathname)
   return module ? `Module ${module.number}` : "NextHire"
