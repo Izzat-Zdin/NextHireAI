@@ -14,11 +14,11 @@ use Inertia\Response;
  */
 class PageController extends Controller
 {
-    /** "/" takes admins to user management; everyone else gets the dashboard. */
+    /** "/" takes admins to the admin dashboard; everyone else gets the dashboard. */
     public function home(Request $request): Response|RedirectResponse
     {
         if ($request->user()->isAdmin()) {
-            return redirect('/admin/users');
+            return redirect('/admin');
         }
 
         return Inertia::render('dashboard/DashboardPage');
@@ -82,6 +82,11 @@ class PageController extends Controller
     public function report(): Response
     {
         return Inertia::render('m6-recommendation-tracking/pages/ReportPage');
+    }
+
+    public function adminDashboard(): Response
+    {
+        return Inertia::render('admin/a1-user-management/pages/AdminDashboardPage');
     }
 
     public function adminUsers(): Response

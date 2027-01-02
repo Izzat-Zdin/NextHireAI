@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react"
-import { Link } from "@/lib/router"
+import { Link, useSearchParams } from "@/lib/router"
 import { ExternalLink, Layers, Library, LinkIcon, Pencil, Plus, RotateCcw, Search, Target, Trash2 } from "lucide-react"
 import { Alert, Badge, Button, Card, EmptyState, Modal, PageIntro, SelectField, Spinner, StatCard, useFlash } from "@/components/ui"
 import { RowsSkeleton } from "@/components/PageSkeleton"
@@ -16,6 +16,8 @@ import { adminResourceService, type ResourceInput } from "../services/adminResou
 const byTitle = (a: LearningResource, b: LearningResource) => a.title.localeCompare(b.title)
 
 export default function AdminResourcesPage() {
+  // The dashboard links here with ?new=1 to open the "add" form straight away.
+  const [params] = useSearchParams()
   const [resources, setResources] = useState<LearningResource[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +28,7 @@ export default function AdminResourcesPage() {
   const [type, setType] = useState("all")
 
   /** null = closed, "new" = create, resource = edit */
-  const [editing, setEditing] = useState<LearningResource | "new" | null>(null)
+  const [editing, setEditing] = useState<LearningResource | "new" | null>(params.get("new") ? "new" : null)
   const [confirmDelete, setConfirmDelete] = useState<LearningResource | null>(null)
   const [deleting, setDeleting] = useState(false)
 

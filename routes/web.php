@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\ResourceController as AdminResourceController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\InterviewSessionController;
@@ -54,6 +55,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
     // Admin
     Route::middleware('admin')->group(function () {
+        Route::get('/admin', [PageController::class, 'adminDashboard']);
         Route::get('/admin/users', [PageController::class, 'adminUsers']);
         Route::get('/admin/users/{userId}', [PageController::class, 'adminUser']);
         Route::get('/admin/resources', [PageController::class, 'adminResources']);
@@ -109,6 +111,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
         // Admin
         Route::middleware('admin')->prefix('admin')->group(function () {
+            Route::get('/dashboard', [AdminDashboardController::class, 'show']);
             Route::get('/users', [AdminUserController::class, 'index']);
             Route::get('/users/stats', [AdminUserController::class, 'stats']);
             Route::get('/users/{user}', [AdminUserController::class, 'show']);

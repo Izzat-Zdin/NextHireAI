@@ -1,6 +1,6 @@
 // Single source of truth for the app navigation: short nav labels, routes, icons, and the full
 // FYP module names.
-import { BookOpen, FileText, Gauge, Home, Library, MessageSquare, TrendingUp, User, Users, type LucideIcon } from "lucide-react"
+import { BookOpen, FileText, Gauge, Home, LayoutDashboard, Library, MessageSquare, TrendingUp, User, Users, type LucideIcon } from "lucide-react"
 
 export interface NavItem {
   to: string
@@ -34,6 +34,7 @@ export const MODULE_NAV: NavItem[] = [
 
 /** Admins only, below a second divider. */
 export const ADMIN_NAV: NavItem[] = [
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/resources", label: "Resources", icon: Library },
 ]
@@ -65,7 +66,7 @@ export const moduleForPath = (pathname: string) => MODULES.find((m) => pathname 
 /** Top bar text: only the module number. The page itself shows its title and description once (PageIntro). */
 export function pageTitle(pathname: string): string {
   if (pathname === "/") return "Home"
-  if (pathname.startsWith("/admin/users")) return "Admin · Module 1"
+  if (pathname === "/admin" || pathname.startsWith("/admin/users")) return "Admin · Module 1"
   if (pathname.startsWith("/admin/resources")) return "Admin · Module 2"
   // Module 6 is not in MODULES while it is hidden from the sidebar.
   if (pathname === "/progress" || pathname.startsWith("/report")) return "Module 6"
