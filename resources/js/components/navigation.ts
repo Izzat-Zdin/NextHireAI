@@ -55,7 +55,7 @@ export const MODULES: ModuleInfo[] = [
   { number: 3, name: "AI Mock Interview Engine", to: "/interview" },
   { number: 4, name: "Interview & Career Readiness", to: "/assessment" },
   { number: 5, name: "Learning Recommendation", to: "/learning" },
-  // Module 6 (Progress) is left out: this list is also the goal cards on Home, and Module 6 has no goal.
+  // Module 6 (Progress) is left out: this list is also the goal cards on Home, and Module 6 has no goal. Home adds its card itself.
 ]
 
 export const moduleForPath = (pathname: string) => MODULES.find((m) => pathname === m.to || pathname.startsWith(`${m.to}/`)) ?? null
