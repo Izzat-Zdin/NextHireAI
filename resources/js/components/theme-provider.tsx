@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react"
 
 export type Theme = "light" | "dark" | "system"
 
@@ -26,8 +26,11 @@ function systemPrefersDark() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
 }
 
-/** Light / dark / system theme. Applies the `dark` class on <html> (shadcn convention). */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+/**
+ * Light / dark / system theme. Applies the `dark` class on <html> (shadcn convention).
+ * `forced` shows one theme whatever the user chose (the sign-in pages are always dark); the choice itself is kept.
+ */
+export function ThemeProvider({ children, forced }: { children: ReactNode; forced?: "light" | "dark" }) {
   const [theme, setThemeState] = useState<Theme>(readStoredTheme)
   const [systemDark, setSystemDark] = useState(systemPrefersDark)
 
@@ -38,9 +41,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener("change", onChange)
   }, [])
 
-  const resolvedTheme: "light" | "dark" = theme === "system" ? (systemDark ? "dark" : "light") : theme
+  const resolvedTheme: "light" | "dark" = forced ?? (theme === "system" ? (systemDark ? "dark" : "light") : theme)
 
-  useEffect(() => {
+  // Layout effect: runs before the pages draw, so the login picture reads the right colours.
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", resolvedTheme === "dark")
   }, [resolvedTheme])
 

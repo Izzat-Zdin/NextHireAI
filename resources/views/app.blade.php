@@ -10,8 +10,9 @@
     <title inertia>NextHire AI</title>
     <script>
       // Apply the saved or system theme before first paint (avoids a light flash in dark mode).
+      // The sign-in pages are always dark (same rule as BARE_PAGES in app.tsx).
       try {
-        var t = localStorage.getItem("nexthire-theme") || "system"
+        var t = {{ request()->routeIs('login', 'register', 'password.*', 'verification.*') ? 'true' : 'false' }} ? "dark" : localStorage.getItem("nexthire-theme") || "system"
         if (t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
           document.documentElement.classList.add("dark")
         }
