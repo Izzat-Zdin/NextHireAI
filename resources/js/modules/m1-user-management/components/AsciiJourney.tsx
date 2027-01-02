@@ -297,7 +297,7 @@ function AsciiCanvas({ className, cell, scene, stillAt }: { className?: string; 
 }
 
 const LARGE: Cell = { width: 5, height: 8, font: 8.5 }
-const SMALL: Cell = { width: 3.5, height: 5.5, font: 6 }
+const SMALL: Cell = { width: 2.75, height: 4.25, font: 4.75 }
 
 const flock: Scene = (d, seconds, width, height) => {
   drawFlock(d, seconds, width, height)
