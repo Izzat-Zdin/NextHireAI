@@ -86,13 +86,15 @@ export default function ProfilePage() {
   const [activity, setActivity] = useState<ActivityCounts | null>(null)
   const [activityError, setActivityError] = useState(false)
   const userId = profile?.user_id
+  // Admins do not use the resume, interview and learning modules, so they get no activity cards.
+  const showActivity = profile?.role !== "admin"
 
   useEffect(() => {
     if (profile && !editing) setName(profile.full_name)
   }, [profile, editing])
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId || !showActivity) return
     let cancelled = false
     Promise.all([fetchResumes(userId, 500), fetchSessions(userId, 500), fetchLearningProgress(userId)])
       .then(([resumes, sessions, progress]) => {
@@ -109,7 +111,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true
     }
-  }, [userId])
+  }, [userId, showActivity])
 
   if (!profile) return null
 
@@ -223,11 +225,13 @@ export default function ProfilePage() {
       </Card>
 
       {activityError && <p className="mb-3 text-sm text-muted-foreground">Activity could not be loaded right now.</p>}
-      <ul className="mb-4 grid gap-4 lg:grid-cols-3">
-        <StatCard icon={FileText} label="Resumes analysed" value={count(activity?.resumes)} to="/resume/history" linkLabel="History" />
-        <StatCard icon={MessageSquareText} label="Interviews finished" value={count(activity?.interviews)} to="/interview/history" linkLabel="History" />
-        <StatCard icon={BookOpen} label="Learning completed" value={count(activity?.learning)} to="/progress" linkLabel="Progress" />
-      </ul>
+      {showActivity && (
+        <ul className="mb-4 grid gap-4 lg:grid-cols-3">
+          <StatCard icon={FileText} label="Resumes analysed" value={count(activity?.resumes)} to="/resume/history" linkLabel="History" />
+          <StatCard icon={MessageSquareText} label="Interviews finished" value={count(activity?.interviews)} to="/interview/history" linkLabel="History" />
+          <StatCard icon={BookOpen} label="Learning completed" value={count(activity?.learning)} to="/progress" linkLabel="Progress" />
+        </ul>
+      )}
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Card title="Account details">

@@ -175,17 +175,30 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
               N
             </span>
             <span className="truncate font-heading text-base font-semibold group-data-[collapsible=icon]:sr-only">NextHire</span>
+            {isAdmin && (
+              <span className="shrink-0 rounded-full border border-sidebar-foreground/45 px-2 py-px text-[11px] font-medium text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                Admin
+              </span>
+            )}
           </Link>
         </SidebarHeader>
 
         <SidebarContent className="overflow-x-hidden px-3 group-data-[collapsible=icon]:px-0">
           {isAdmin ? (
             // Admins get the admin workspace only: dashboard, user management and learning resources.
-            <SidebarMenu className="gap-1">
-              {ADMIN_NAV.map((item) => (
-                <NavEntry key={item.to} item={item} pathname={shownPath} />
-              ))}
-            </SidebarMenu>
+            <>
+              <SidebarMenu className="gap-1">
+                {ADMIN_NAV.slice(0, 1).map((item) => (
+                  <NavEntry key={item.to} item={item} pathname={shownPath} />
+                ))}
+              </SidebarMenu>
+              <div role="separator" aria-orientation="horizontal" className="mx-2 my-2.5 h-px shrink-0 bg-sidebar-foreground/30 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:w-7" />
+              <SidebarMenu className="gap-1">
+                {ADMIN_NAV.slice(1).map((item) => (
+                  <NavEntry key={item.to} item={item} pathname={shownPath} />
+                ))}
+              </SidebarMenu>
+            </>
           ) : (
             <>
               <SidebarMenu className="gap-1">
