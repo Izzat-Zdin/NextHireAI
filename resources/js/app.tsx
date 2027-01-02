@@ -24,9 +24,9 @@ const BARE_PAGES = new Set([
 type PageModule = { default: React.ComponentType & { layout?: (page: ReactNode) => ReactNode } }
 
 /** Providers must sit inside Inertia's <App> (usePage needs it), so they wrap every page through its layout. */
-function Providers({ children }: { children: ReactNode }) {
+function Providers({ children, forcedTheme }: { children: ReactNode; forcedTheme?: "dark" }) {
   return (
-    <ThemeProvider>
+    <ThemeProvider forced={forcedTheme}>
       <TooltipProvider delayDuration={300}>
         <AuthProvider>{children}</AuthProvider>
       </TooltipProvider>
@@ -43,7 +43,7 @@ createInertiaApp({
     const page = module.default
     if (!page.layout) {
       page.layout = BARE_PAGES.has(name)
-        ? (content: ReactNode) => <Providers>{content}</Providers>
+        ? (content: ReactNode) => <Providers forcedTheme="dark">{content}</Providers>
         : (content: ReactNode) => (
             <Providers>
               <AppShell>{content}</AppShell>

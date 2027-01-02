@@ -88,8 +88,9 @@ function PageView({ page, firstLine, notes, active, onSelect, label }: ViewProps
     return () => task.cancel()
   }, [page, width])
 
+  // shrink-0: the scrolling panel is a flex column, and would squash the page to fit its height.
   return (
-    <div ref={frame} className="relative w-full overflow-hidden rounded-sm bg-white shadow-md" style={{ aspectRatio: `1 / ${page.ratio}` }}>
+    <div ref={frame} className="relative w-full shrink-0 overflow-hidden rounded-sm bg-white shadow-md" style={{ aspectRatio: `1 / ${page.ratio}` }}>
       <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label={label} />
       {page.lines.map((line, index) => {
         const note = notes.get(firstLine + index)

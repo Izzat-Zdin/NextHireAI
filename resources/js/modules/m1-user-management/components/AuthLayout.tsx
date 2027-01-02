@@ -2,7 +2,7 @@ import { useId, useRef, useState, type ComponentProps, type ReactNode } from "re
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/shadcn/input-group"
 import { cn } from "@/lib/utils"
-import { AsciiJourney } from "./AsciiJourney"
+import { AsciiBirds, AsciiJourney } from "./AsciiJourney"
 
 export { AuthDivider } from "@/components/auth-divider"
 export { GoogleIcon } from "@/components/google-icon"
@@ -42,17 +42,20 @@ function JourneyPanel() {
   }
 
   return (
-    <aside className="m-4 mr-0 hidden min-h-0 flex-col rounded-3xl bg-secondary p-9 dark:bg-sidebar lg:flex">
+    <aside className="m-4 mr-0 hidden min-h-0 flex-col overflow-hidden rounded-3xl bg-secondary p-9 dark:bg-sidebar lg:flex">
       <Brand />
-      <AsciiJourney className="my-4 min-h-0 w-full flex-1" onProgress={showProgress} />
+      <AsciiBirds className="-mx-9 my-4 min-h-0 w-[calc(100%+4.5rem)] flex-1" />
       <p className="sr-only">{MESSAGES.join(" ")}</p>
-      <p
-        aria-hidden="true"
-        className="flex min-h-[2.4em] max-w-lg items-end font-heading text-3xl leading-[1.2] font-bold tracking-tight text-balance xl:text-[34px]"
-      >
-        {MESSAGES[step]}
-      </p>
-      <p className="mt-3 text-base text-muted-foreground">NextHire AI helps graduates get ready for a job.</p>
+      {/* The picture sets the height of this row, so the panel does not move when the message changes. */}
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p aria-hidden="true" className="max-w-md font-heading text-2xl leading-[1.2] font-bold tracking-tight text-balance xl:text-[34px]">
+            {MESSAGES[step]}
+          </p>
+          <p className="mt-3 text-base text-balance text-muted-foreground">NextHire AI helps graduates get ready for a job.</p>
+        </div>
+        <AsciiJourney className="h-36 w-44 shrink-0 xl:h-44 xl:w-64" onProgress={showProgress} />
+      </div>
       <div aria-hidden="true" className="mt-6 flex gap-2">
         {MESSAGES.map((message, i) => (
           <span key={message} className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/15">
