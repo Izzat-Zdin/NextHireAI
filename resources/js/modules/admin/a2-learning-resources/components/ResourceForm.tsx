@@ -1,8 +1,9 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react"
 import { Check } from "lucide-react"
-import { Alert, Button, Field, Modal, selectClassName, Spinner } from "@/components/ui"
+import { Alert, Button, Field, Modal, Spinner } from "@/components/ui"
 import { Input } from "@/components/shadcn/input"
 import { Label } from "@/components/shadcn/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shadcn/select"
 import { cn } from "@/lib/utils"
 import { errorMessage } from "@/lib/format"
 import { SKILL_BY_TAG, SKILLS } from "@/lib/skills"
@@ -163,18 +164,18 @@ export function ResourceForm({
             <Label htmlFor={typeId}>
               Resource type <span className="text-destructive">*</span>
             </Label>
-            <select
-              id={typeId}
-              value={state.resource_type}
-              onChange={(event) => set("resource_type", event.target.value as ResourceType)}
-              className={selectClassName}
-            >
-              {RESOURCE_TYPE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <Select value={state.resource_type} onValueChange={(value) => set("resource_type", value as ResourceType)}>
+              <SelectTrigger id={typeId} className="h-10! w-full cursor-pointer pointer-coarse:h-11!">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper" sideOffset={6} className="rounded-xl p-1">
+                {RESOURCE_TYPE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value} className="min-h-9 cursor-pointer rounded-lg pl-3 data-[state=checked]:font-medium">
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Group>
           <Group>
             <Label htmlFor={skillId}>
