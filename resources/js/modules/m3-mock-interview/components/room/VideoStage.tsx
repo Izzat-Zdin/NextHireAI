@@ -123,19 +123,18 @@ export function VideoStage({
       <div className="grid gap-4 @lg:grid-cols-2 @3xl:gap-5">
         {/* Interviewer and question */}
         <div className="flex min-w-0 flex-col gap-4 @lg:order-last @3xl:gap-5">
-          <div className="flex items-center gap-4 rounded-xl bg-white/10 p-3 @3xl:gap-6 @3xl:p-3.5">
+          <div className="relative flex h-[104px] items-stretch gap-4 overflow-hidden rounded-xl bg-white/10 @lg:h-[120px] @3xl:h-[164px] @3xl:gap-6">
             <InterviewerVideo
               persona={persona}
               state={state}
               mouthOpen={mouthOpen}
-              avatarSize={136}
-              avatarClassName="size-full"
-              className={cn(
-                "size-20 shrink-0 rounded-full bg-transparent ring-[3px] transition-shadow @lg:size-24 @3xl:size-[136px]",
-                state === "speaking" ? "ring-[var(--iv-meter)]" : "ring-transparent",
-              )}
+              avatarSize={164}
+              avatarClassName="h-full w-auto shrink-0"
+              plain
+              className="w-[112px] shrink-0 overflow-hidden @lg:w-[132px] @3xl:w-[184px]"
             />
-            <div className="flex min-w-0 flex-col gap-1">
+            {state === "speaking" && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[112px] rounded-l-xl ring-[3px] ring-[var(--iv-meter)] ring-inset @lg:w-[132px] @3xl:w-[184px]" />}
+            <div className="flex min-w-0 flex-col justify-center gap-1 pr-3">
               <p className="truncate text-base font-semibold @3xl:text-xl">{info.name}</p>
               <p className="text-xs text-[var(--iv-panel-muted)] @3xl:text-[15px]" aria-live="polite">
                 {s.aiInterviewer} · {s.status[state]}
