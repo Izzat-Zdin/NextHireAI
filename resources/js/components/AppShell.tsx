@@ -128,7 +128,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
   // Avatar comes from the auth provider (e.g. Google); the ERD users table has no avatar column.
   const avatarUrl = (user?.user_metadata?.avatar_url as string | undefined) ?? null
   const name = profile?.full_name || profile?.email || "User"
-  const homePath = isAdmin ? "/admin/users" : "/"
+  const homePath = isAdmin ? "/admin" : "/"
 
   const logout = async () => {
     await signOut()
@@ -180,7 +180,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
 
         <SidebarContent className="overflow-x-hidden px-3 group-data-[collapsible=icon]:px-0">
           {isAdmin ? (
-            // Admins get the admin workspace only: user management and learning resources.
+            // Admins get the admin workspace only: dashboard, user management and learning resources.
             <SidebarMenu className="gap-1">
               {ADMIN_NAV.map((item) => (
                 <NavEntry key={item.to} item={item} pathname={shownPath} />

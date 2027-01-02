@@ -8,7 +8,7 @@ export type SkeletonKind = "dashboard" | "history" | "report" | "form" | "cards"
 
 /** Which shape a path gets, so the skeleton already looks like the page being opened. */
 export function skeletonKind(pathname: string): SkeletonKind {
-  if (pathname === "/") return "dashboard"
+  if (pathname === "/" || pathname === "/admin") return "dashboard"
   if (pathname === "/admin/users" || pathname === "/admin/resources") return "table"
   if (pathname === "/progress" || pathname.endsWith("/history")) return "history"
   if (pathname === "/learning") return "cards"
