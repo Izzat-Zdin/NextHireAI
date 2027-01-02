@@ -256,7 +256,7 @@ export function ScoreRing({ value, label, color: _color = "blue" }: { value: num
   return (
     <div
       className="relative grid size-32 shrink-0 place-items-center rounded-full"
-      style={{ background: `conic-gradient(var(--primary) ${safe * 3.6}deg, var(--muted) 0)` } as CSSProperties}
+      style={{ background: `conic-gradient(var(--score, var(--primary)) ${safe * 3.6}deg, var(--muted) 0)` } as CSSProperties}
       role="img"
       aria-label={`${label}: ${safe} out of 100`}
     >
@@ -295,7 +295,7 @@ export function TrendChart({ values, labels, details, goal }: { values: number[]
               key={`${labels[index]}-${index}`}
             >
               <div
-                className={cn("relative w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-bar" : "bg-primary dark:bg-primary/35")}
+                className={cn("relative w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-bar" : "bg-[var(--bar-soft)]")}
                 style={{ height: `${Math.min(100, Math.max(2, value))}%` }}
                 onMouseMove={(event) => {
                   if (!details?.[index]) return
@@ -357,7 +357,7 @@ export function StatCard({
       </div>
       <div className="flex min-w-0 flex-col">
         <p className="text-sm text-muted-foreground">{label}</p>
-        <strong className="mt-0.5 font-heading text-2xl font-bold leading-tight tabular-nums">{value}</strong>
+        <strong className="mt-0.5 font-heading text-2xl leading-tight font-semibold tabular-nums sm:text-3xl">{value}</strong>
         <small className="mt-0.5 text-xs text-muted-foreground">{meta}</small>
       </div>
     </UiCard>

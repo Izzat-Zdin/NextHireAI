@@ -20,7 +20,7 @@ const LEVELS: Record<ReviewLevel, { label: string; icon: LucideIcon; text: strin
     text: "text-emerald-700 dark:text-emerald-400",
     mark: "bg-emerald-400/25 hover:bg-emerald-400/40",
     active: "bg-emerald-400/45 ring-2 ring-emerald-600",
-    dot: "bg-emerald-600",
+    dot: "bg-emerald-800",
   },
   ok: {
     label: "Can be better",
@@ -28,7 +28,7 @@ const LEVELS: Record<ReviewLevel, { label: string; icon: LucideIcon; text: strin
     text: "text-amber-700 dark:text-amber-400",
     mark: "bg-amber-400/30 hover:bg-amber-400/45",
     active: "bg-amber-400/50 ring-2 ring-amber-600",
-    dot: "bg-amber-600",
+    dot: "bg-amber-800",
   },
   weak: {
     label: "Weak",
@@ -36,7 +36,7 @@ const LEVELS: Record<ReviewLevel, { label: string; icon: LucideIcon; text: strin
     text: "text-red-700 dark:text-red-400",
     mark: "bg-red-400/25 hover:bg-red-400/40",
     active: "bg-red-400/45 ring-2 ring-red-600",
-    dot: "bg-red-600",
+    dot: "bg-red-800",
   },
 }
 const ORDER: ReviewLevel[] = ["weak", "ok", "good"]

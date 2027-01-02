@@ -46,7 +46,7 @@ const OfficePanel = lazy<ComponentType<{ onFail: () => void }>>(() => import("./
 
 function BirdsPanel() {
   return (
-    <aside className={cn(PANEL_CLASS, "bg-secondary dark:bg-[#272d40]")}>
+    <aside className={cn(PANEL_CLASS, "room-panel bg-[var(--room)]")}>
       <Brand />
       <AsciiBirds className="-mx-9 my-4 min-h-0 w-[calc(100%+4.5rem)] flex-1" />
       <JourneyMessages />
@@ -63,7 +63,7 @@ export function SidePanel({ version }: { version: PanelVersion }) {
   return (
     <Suspense
       fallback={
-        <aside className={cn(PANEL_CLASS, "bg-[#212f62]")}>
+        <aside className={cn(PANEL_CLASS, "room-panel bg-[var(--room)]")}>
           <Brand />
         </aside>
       }

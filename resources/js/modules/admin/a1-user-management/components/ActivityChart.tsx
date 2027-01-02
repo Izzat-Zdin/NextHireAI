@@ -9,7 +9,7 @@ const BOTTOM = 30
 
 const SERIES = [
   { key: "interviews", label: "Interviews finished", short: "Interviews", color: "text-bar", fill: "bg-bar" },
-  { key: "resumes", label: "Resumes analysed", short: "Resumes", color: "text-[#b8860b] dark:text-[#7ea6e6]", fill: "bg-[#b8860b] dark:bg-[#7ea6e6]" },
+  { key: "resumes", label: "Resumes analysed", short: "Resumes", color: "text-[var(--bar-2)]", fill: "bg-[var(--bar-2)]" },
 ] as const
 
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })

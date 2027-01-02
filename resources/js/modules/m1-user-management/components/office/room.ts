@@ -52,8 +52,18 @@ interface RoomOptions {
   onCorners: (corners: Corner[]) => void
 }
 
+/** The theme colours of the room, as hex. */
+export interface RoomColours {
+  room: string
+  wall: string
+  sofa: string
+  window: string
+  lamp: string
+  accent: string
+}
+
 /** Throws when the browser cannot show 3D. */
-export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, onNear, onCorners }: RoomOptions) {
+export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover, onEnter, onLeave, onNear, onCorners }: RoomOptions) {
   const canvas = document.createElement("canvas")
   canvas.className = "absolute inset-0 size-full touch-pan-y"
   canvas.setAttribute("aria-hidden", "true")
@@ -88,6 +98,7 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
     G.add(g)
     return g
   }
+  let accent = first.accent
   const wallM = M(0xe2c3b3, { roughness: 0.95 })
 
   // surfaces
@@ -127,32 +138,34 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
       d.stroke()
     }
   })
-  const posterTex = tex(440, 640, (d, w, h) => {
+  const paintPoster = (d: Ctx, w: number, h: number) => {
     d.fillStyle = "#e9ddd2"
     d.fillRect(0, 0, w, h)
     d.textAlign = "center"
     d.fillStyle = "#1d1a24"
-    d.font = "700 24px Manrope,Segoe UI,sans-serif"
+    d.font = "700 24px DM Sans,Segoe UI,sans-serif"
     d.fillText("PRACTISE  TODAY", w / 2, 84)
     d.fillRect(70, 104, 300, 4)
     d.font = "italic 800 104px Georgia,serif"
     d.fillText("Get", w / 2, 224)
     d.fillText("hired", w / 2, 330)
-    d.font = "800 52px Manrope,Segoe UI,sans-serif"
+    d.font = "800 52px DM Sans,Segoe UI,sans-serif"
     d.fillText("with confidence", w / 2, 408, 330)
     d.fillRect(70, 440, 300, 4)
-    d.fillStyle = "#d5a92e"
+    d.fillStyle = accent
     d.beginPath()
     d.roundRect(184, 474, 72, 72, 16)
     d.fill()
     d.fillStyle = "#1d1a24"
-    d.font = "800 46px Manrope,Segoe UI,sans-serif"
+    d.font = "800 46px DM Sans,Segoe UI,sans-serif"
     d.fillText("N", w / 2, 527)
-  })
-  const screenTex = tex(960, 560, (d, w, h) => {
+  }
+  const posterTex = tex(440, 640, paintPoster)
+  const paintScreen = (d: Ctx, w: number, h: number) => {
+    d.textAlign = "left"
     d.fillStyle = "#14181f"
     d.fillRect(0, 0, w, h)
-    d.fillStyle = "#f2d369"
+    d.fillStyle = accent
     d.beginPath()
     d.roundRect(28, 24, 44, 44, 10)
     d.fill()
@@ -187,7 +200,7 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
     d.beginPath()
     d.arc(771, 220, 70, 0, 7)
     d.stroke()
-    d.strokeStyle = "#f2d369"
+    d.strokeStyle = accent
     d.beginPath()
     d.arc(771, 220, 70, -1.57, 3.7)
     d.stroke()
@@ -198,7 +211,7 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
     ;(
       [
         ["#5fd39a", 230],
-        ["#f2d369", 180],
+        [accent, 180],
         ["#7fb0ff", 205],
       ] as [string, number][]
     ).forEach(([c, L], i) => {
@@ -207,12 +220,13 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
       d.fillStyle = c
       d.fillRect(650, 330 + i * 26, L, 10)
     })
-    d.fillStyle = "#f2d369"
+    d.fillStyle = accent
     for (let i = 0; i < 58; i++) {
       const k = 8 + Math.abs(Math.sin(i * 0.7) * Math.sin(i * 0.23)) * 76
       d.fillRect(32 + i * 15.6, 488 - k / 2, 7, k)
     }
-  })
+  }
+  const screenTex = tex(960, 560, paintScreen)
 
   const wood = M(0xffffff, { map: woodTex, roughness: 0.5 }),
     frame = M(0xb9763a, { roughness: 0.55 }),
@@ -271,7 +285,8 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
   })
 
   // poster with a light behind it
-  const neon = add(new T.BoxGeometry(0.03, 2.16, 1.56), glow(0x17b4ff, 1.9), -3.97, 2.95, 2.1)
+  const neonM = glow(0xffffff, 1.9)
+  const neon = add(new T.BoxGeometry(0.03, 2.16, 1.56), neonM, -3.97, 2.95, 2.1)
   neon.castShadow = false
   box(0.07, 2.06, 1.46, black, -3.92, 1.92, 2.1, 0.01)
   const po = add(new T.PlaneGeometry(1.34, 1.94), M(0xffffff, { map: posterTex, roughness: 0.8 }), -3.88, 2.95, 2.1)
@@ -302,7 +317,8 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
     box(1.65, 0.84, 0.44, navy, 0.02, 0.22, z, 0.17, so)
     for (const x of [-0.6, 0.65]) cyl(0.05, 0.04, 0.22, metal, x, 0, z, so, 12)
   }
-  const cu = box(0.24, 0.74, 0.74, M(0xd5a92e, { roughness: 0.95 }), -0.28, 0.9, 1, 0.11, so)
+  const cushion = M(0xffffff, { roughness: 0.95 })
+  const cu = box(0.24, 0.74, 0.74, cushion, -0.28, 0.9, 1, 0.11, so)
   cu.rotation.z = 0.22
 
   // desk
@@ -330,7 +346,8 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
   const ring = add(new T.TorusGeometry(0.055, 0.015, 8, 18), white, -0.74, 1.735, 0.3, dk)
   cyl(0.17, 0.19, 0.12, white, -1.5, 1.65, -0.25, dk)
   cyl(0.022, 0.022, 0.62, frame, -1.5, 1.72, -0.25, dk, 12)
-  const bulb = ball(0.2, glow(0xffdca8, 3.4), -1.5, 2.48, -0.25, dk)
+  const bulbM = glow(0xffdca8, 3.4)
+  const bulb = ball(0.2, bulbM, -1.5, 2.48, -0.25, dk)
   bulb.castShadow = false
 
   // chair
@@ -388,7 +405,7 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
   box(1, 0.5, 0.12, wood, 0, 0.12, -1.05, 0.02, cs)
   box(1, 0.5, 0.12, wood, 0, 0.12, 1.05, 0.02, cs)
   box(1.05, 0.1, 2.3, wood, 0, 0.06, 0, 0.02, cs)
-  const ne = box(0.04, 0.07, 2.05, glow(0x17b4ff, 1.9), 0.46, 0.17, 0, 0.01, cs)
+  const ne = box(0.04, 0.07, 2.05, neonM, 0.46, 0.17, 0, 0.01, cs)
   ne.castShadow = false
   for (const z of [-1.72, 1.72]) {
     box(0.82, 2, 0.78, black, 0, 0, z, 0.04, cs)
@@ -405,7 +422,8 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
   }
   box(0.82, 0.12, 1.05, M(0xb47a45, { roughness: 0.5 }), 0, 0.82, -0.35, 0.03, cs)
   const disc = cyl(0.35, 0.35, 0.03, M(0x15161b, { roughness: 0.25 }), 0, 0.94, -0.43, cs)
-  const lab = cyl(0.12, 0.12, 0.034, M(0xe7a06a), 0, 0.94, -0.43, cs)
+  const labelM = M(0xe7a06a)
+  const lab = cyl(0.12, 0.12, 0.034, labelM, 0, 0.94, -0.43, cs)
   const dot = box(0.05, 0.038, 0.02, white, 0.07, 0.94, -0.43, 0.005, cs)
   const arm = box(0.03, 0.03, 0.46, white, 0.28, 0.99, -0.02, 0.01, cs)
   arm.rotation.y = -0.35
@@ -468,7 +486,8 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
   pl.add(LI)
 
   // lights: cool evening outside, warm room
-  S.add(new T.HemisphereLight(0x9fb0ff, 0x3a2448, 1.15))
+  const sky = new T.HemisphereLight(0xffffff, 0x3a2448, 1.15)
+  S.add(sky)
   const sun = new T.DirectionalLight(0xc7c9ff, 1.25)
   sun.position.set(3.5, 11, 7)
   sun.castShadow = true
@@ -491,16 +510,14 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
     G.add(l)
     return l
   }
-  P(0xffa763, 26, 11, -1.85, 2.75, -2.9, true)
-  P(0xff9d5c, 22, 10, -0.6, 4.4, -0.6)
-  P(0x27d3ff, 1.5, 4, -3.5, 3, 2.1)
-  P(0x27d3ff, 2.2, 3, 4, 0.35, 2.05)
+  const lamps = [P(0xffa763, 26, 11, -1.85, 2.75, -2.9, true), P(0xffa763, 22, 10, -0.6, 4.4, -0.6)]
+  const neonLights = [P(0xffffff, 1.5, 4, -3.5, 3, 2.1), P(0xffffff, 2.2, 3, 4, 0.35, 2.05)]
   const cd = P(0xffa23a, 2, 3, -0.4, 1.5, 2.1)
   const blob = tex(256, 256, (d) => {
     const g = d.createRadialGradient(128, 128, 30, 128, 128, 128)
-    g.addColorStop(0, "rgba(12,10,44,.85)")
-    g.addColorStop(0.55, "rgba(12,10,44,.5)")
-    g.addColorStop(1, "rgba(12,10,44,0)")
+    g.addColorStop(0, "rgba(255,255,255,.85)")
+    g.addColorStop(0.55, "rgba(255,255,255,.5)")
+    g.addColorStop(1, "rgba(255,255,255,0)")
     d.fillStyle = g
     d.fillRect(0, 0, 256, 256)
   })
@@ -508,6 +525,41 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
   gr.rotation.x = -Math.PI / 2
   gr.position.set(0, -0.5, 0)
   G.add(gr)
+
+  /** Colours everything that follows the theme. Wood, plants and lamps keep their own colours. */
+  const paint = (colours: RoomColours) => {
+    accent = colours.accent
+    const room = new T.Color(colours.room),
+      light = new T.Color(accent),
+      blend = (from: T.ColorRepresentation, to: T.Color, k: number) => new T.Color(from).lerp(to, k)
+    wallM.color.set(colours.wall)
+    navy.color.set(colours.sofa)
+    navy2.color.copy(blend(colours.sofa, white.color, 0.1))
+    seat.color.copy(navy.color)
+    cap.color.copy(blend(0xe6dfda, light, 0.28))
+    cushion.color.copy(light)
+    labelM.color.copy(light)
+    glass.color.set(colours.window)
+    glass.emissive.set(colours.window)
+    for (const l of lamps) l.color.set(colours.lamp)
+    bulbM.emissive.copy(blend(colours.lamp, white.color, 0.5))
+    for (const m of [seat, bezel]) m.emissive.copy(light)
+    neonM.emissive.copy(light)
+    for (const l of neonLights) l.color.copy(light)
+    sky.color.copy(blend(0xe8e4ff, light, 0.25))
+    sky.groundColor.copy(blend(0x1a1210, room, 0.5))
+    sun.color.copy(blend(0xe6e2ff, light, 0.2))
+    gr.material.color.copy(room).multiplyScalar(0.18)
+    for (const [t, draw] of [
+      [posterTex, paintPoster],
+      [screenTex, paintScreen],
+    ] as const) {
+      const d = t.image.getContext("2d")
+      if (d) draw(d, t.image.width, t.image.height)
+      t.needsUpdate = true
+    }
+  }
+  paint(first)
 
   const C = new T.PerspectiveCamera(20, 1, 1, 120),
     O = new OrbitControls(C, canvas),
@@ -669,9 +721,7 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
       cd.intensity = 2 + Math.sin(n * 0.009) * 0.25 + Math.sin(n * 0.023) * 0.2
     }
     lit += ((hot ? 1 : 0) - lit) * Math.min(1, dt * 10)
-    seat.emissive.setHex(0xf2d369)
     seat.emissiveIntensity = lit * 0.42
-    bezel.emissive.setHex(0xf2d369)
     bezel.emissiveIntensity = lit * 0.9
     if (fly) {
       const gap = fly.goal - fly.k,
@@ -725,5 +775,5 @@ export function makeRoom(host: HTMLElement, { area, onHover, onEnter, onLeave, o
     R.forceContextLoss()
     canvas.remove()
   }
-  return { enter: () => enter(), leave, dispose }
+  return { enter: () => enter(), leave, paint, dispose }
 }

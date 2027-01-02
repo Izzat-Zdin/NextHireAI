@@ -19,7 +19,7 @@ export function Brand({ className }: { className?: string }) {
     <div className={cn("flex items-center gap-2.5", className)}>
       <span
         aria-hidden="true"
-        className="grid size-8 place-items-center rounded-lg bg-primary font-heading text-base font-extrabold text-primary-foreground"
+        className="grid size-8 place-items-center rounded-lg bg-[var(--logo,var(--primary))] font-heading text-base font-extrabold text-[var(--logo-fg,var(--primary-foreground))]"
       >
         N
       </span>

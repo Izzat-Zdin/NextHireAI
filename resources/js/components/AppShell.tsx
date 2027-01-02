@@ -70,7 +70,7 @@ function writeSidebarOpen(open: boolean) {
 // ---------------------------------------------------------------- nav rows
 const rowClass =
   // 40px rows, rounded, icon + one-word label; active = subtle grey background + white text (dark) / foreground (light)
-  "h-10 gap-3 rounded-[10px] px-2.5 text-sm text-sidebar-foreground/80 hover:text-sidebar-foreground " +
+  "h-10 gap-3 rounded-[10px] px-2.5 text-sm text-sidebar-foreground/80 hover:text-sidebar-accent-foreground " +
   "data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground " +
   // collapsed: 44px square, centred icon
   "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! " +
@@ -170,22 +170,35 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
           >
             <span
               aria-hidden="true"
-              className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-primary font-heading text-[15px] font-semibold text-primary-foreground"
+              className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-sidebar-primary font-heading text-[15px] font-semibold text-sidebar-primary-foreground"
             >
               N
             </span>
             <span className="truncate font-heading text-base font-semibold group-data-[collapsible=icon]:sr-only">NextHire</span>
+            {isAdmin && (
+              <span className="shrink-0 rounded-full border border-sidebar-foreground/45 px-2 py-px text-[11px] font-medium text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+                Admin
+              </span>
+            )}
           </Link>
         </SidebarHeader>
 
         <SidebarContent className="overflow-x-hidden px-3 group-data-[collapsible=icon]:px-0">
           {isAdmin ? (
             // Admins get the admin workspace only: dashboard, user management and learning resources.
-            <SidebarMenu className="gap-1">
-              {ADMIN_NAV.map((item) => (
-                <NavEntry key={item.to} item={item} pathname={shownPath} />
-              ))}
-            </SidebarMenu>
+            <>
+              <SidebarMenu className="gap-1">
+                {ADMIN_NAV.slice(0, 1).map((item) => (
+                  <NavEntry key={item.to} item={item} pathname={shownPath} />
+                ))}
+              </SidebarMenu>
+              <div role="separator" aria-orientation="horizontal" className="mx-2 my-2.5 h-px shrink-0 bg-sidebar-foreground/30 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:w-7" />
+              <SidebarMenu className="gap-1">
+                {ADMIN_NAV.slice(1).map((item) => (
+                  <NavEntry key={item.to} item={item} pathname={shownPath} />
+                ))}
+              </SidebarMenu>
+            </>
           ) : (
             <>
               <SidebarMenu className="gap-1">
@@ -231,7 +244,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
             className="-ml-1.5 grid size-11 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden"
             aria-label="NextHire home"
           >
-            <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-primary font-heading text-sm font-semibold text-primary-foreground">
+            <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-[var(--logo,var(--primary))] font-heading text-sm font-semibold text-[var(--logo-fg,var(--primary-foreground))]">
               N
             </span>
           </Link>

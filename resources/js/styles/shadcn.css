@@ -46,7 +46,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-heading: "Manrope", sans-serif;
+  --font-heading: "Fraunces", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -91,6 +91,9 @@
   /* Yellow is for fills only. Text, borders and bars use these, so they stay readable. */
   --primary-ink: #26334b;
   --bar: #26334b;
+  /* Earlier bars in a trend, and the second series in a chart. */
+  --bar-soft: #f2d26b;
+  --bar-2: #b8860b;
   color-scheme: light;
 }
 
@@ -130,6 +133,8 @@
   --sidebar-ring: #d6b54f;
   --primary-ink: #f2d369;
   --bar: #f2d369;
+  --bar-soft: color-mix(in oklab, #f2d369 35%, transparent);
+  --bar-2: #7ea6e6;
   color-scheme: dark;
 }
 
@@ -156,4 +161,16 @@
 .dark .auth-theme {
   --ascii-main: 242, 211, 105;
   --ascii-accent: 255, 248, 230;
+}
+
+/* The picture beside the sign-in forms. The 3D office reads the same --login colours. */
+.room-panel {
+  --room: var(--login-room, #4a1712);
+  --room-light: color-mix(in srgb, var(--room) 84%, var(--room-accent));
+  --room-deep: color-mix(in srgb, var(--room) 50%, black);
+  --room-accent: var(--login-accent, #dcad77);
+  --foreground: #fff6ec;
+  --muted-foreground: #dfcfc4;
+  --ring: var(--room-accent);
+  color: var(--foreground);
 }

@@ -71,7 +71,7 @@ function Bar({ share }: { share: number }) {
 
 const DOT: Record<RecentActivity["kind"], string> = {
   interview: "bg-bar",
-  resume: "bg-[#b8860b] dark:bg-[#7ea6e6]",
+  resume: "bg-[var(--bar-2)]",
   course: "bg-emerald-600 dark:bg-emerald-400",
   joined: "border-2 border-muted-foreground bg-card",
 }
