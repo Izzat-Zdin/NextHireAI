@@ -70,7 +70,7 @@ function writeSidebarOpen(open: boolean) {
 // ---------------------------------------------------------------- nav rows
 const rowClass =
   // 40px rows, rounded, icon + one-word label; active = subtle grey background + white text (dark) / foreground (light)
-  "h-10 gap-3 rounded-[10px] px-2.5 text-sm text-sidebar-foreground/80 hover:text-sidebar-foreground " +
+  "h-10 gap-3 rounded-[10px] px-2.5 text-sm text-sidebar-foreground/80 hover:text-sidebar-accent-foreground " +
   "data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground " +
   // collapsed: 44px square, centred icon
   "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! " +
@@ -170,7 +170,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
           >
             <span
               aria-hidden="true"
-              className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-primary font-heading text-[15px] font-semibold text-primary-foreground"
+              className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-sidebar-primary font-heading text-[15px] font-semibold text-sidebar-primary-foreground"
             >
               N
             </span>
@@ -231,7 +231,7 @@ function Shell({ open, onOpenChange, children }: { open: boolean; onOpenChange: 
             className="-ml-1.5 grid size-11 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden"
             aria-label="NextHire home"
           >
-            <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-primary font-heading text-sm font-semibold text-primary-foreground">
+            <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-[var(--logo,var(--primary))] font-heading text-sm font-semibold text-[var(--logo-fg,var(--primary-foreground))]">
               N
             </span>
           </Link>

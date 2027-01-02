@@ -6,7 +6,7 @@ import readyImage from "../../assets/brief-ready.webp"
 import resumeImage from "../../assets/brief-resume.webp"
 import { Brand, JourneyMessages, MessageBars, PANEL_CLASS, PANEL_MESSAGE, type Bars } from "../JourneyMessages"
 import { InterviewPreview } from "./InterviewPreview"
-import { makeRoom, type Corner } from "./room"
+import { makeRoom, type Corner, type RoomColours } from "./room"
 
 /** What the monitor shows, one module at a time. The interview has no picture: it runs live. */
 const BRIEFING: { title: string; text: string; seconds: number; image?: string; focus?: string }[] = [
@@ -51,6 +51,15 @@ function fitToCorners([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]: Corner[]) {
     1,
   ]
   return `matrix3d(${columns.join(",")})`
+}
+
+/** The room's colours come from the theme (`--login-…`); these are used when it sets none. */
+const ROOM: RoomColours = { room: "#4a1712", wall: "#e2c3b3", sofa: "#4c231f", window: "#82473a", lamp: "#ffa763", accent: "#dcad77" }
+const roomColours = () => {
+  const style = getComputedStyle(document.documentElement)
+  const colours = { ...ROOM }
+  for (const part of Object.keys(ROOM) as (keyof RoomColours)[]) colours[part] = style.getPropertyValue(`--login-${part}`).trim() || ROOM[part]
+  return colours
 }
 
 /** Title, one line of text and a progress bar for the module on the monitor. */
@@ -105,7 +114,7 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
   useEffect(() => {
     if (!host.current) return
     try {
-      room.current = makeRoom(host.current, {
+      room.current = makeRoom(host.current, roomColours(), {
         area: () => [free.current?.offsetTop ?? 0, free.current?.offsetHeight ?? 0],
         onHover: (hovering, event) => {
           if (!tip.current || !host.current) return
@@ -125,7 +134,17 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
     } catch {
       fail.current()
     }
+    // Follows the theme when it changes while the page is open.
+    let drawn = JSON.stringify(roomColours())
+    const watch = new MutationObserver(() => {
+      const next = roomColours()
+      if (JSON.stringify(next) === drawn) return
+      drawn = JSON.stringify(next)
+      room.current?.paint(next)
+    })
+    watch.observe(document.documentElement, { attributes: true })
     return () => {
+      watch.disconnect()
       room.current?.dispose()
       room.current = null
     }
@@ -141,12 +160,12 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
   }, [briefing])
 
   return (
-    <aside className={cn(PANEL_CLASS, "relative bg-[radial-gradient(90%_65%_at_55%_36%,#2b4a86_0,#212f62_48%,#171b3c_100%)]")}>
+    <aside className={cn(PANEL_CLASS, "room-panel relative bg-[radial-gradient(90%_65%_at_55%_36%,var(--room-light)_0,var(--room)_48%,var(--room-deep)_100%)]")}>
       <div ref={host} className="absolute inset-0" />
       {/* Darkens the room around the monitor, then the edges where the text sits */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 bg-[radial-gradient(75%_60%_at_52%_42%,#0c0f2430_30%,#0c0f24c8_100%)] transition-opacity duration-700",
+          "pointer-events-none absolute inset-0 bg-[radial-gradient(75%_60%_at_52%_42%,rgb(0_0_0/.2)_30%,rgb(0_0_0/.78)_100%)] transition-opacity duration-700",
           !briefing && "opacity-0",
         )}
       />
@@ -179,7 +198,7 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
       </div>
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 bg-[linear-gradient(#12152fd9,#12152f00_20%,#12152f00_54%,#12152ff2_78%)] transition-opacity duration-700",
+          "pointer-events-none absolute inset-0 bg-[linear-gradient(var(--room-deep),transparent_20%,transparent_54%,var(--room-deep)_78%)] transition-opacity duration-700",
           !briefing && "opacity-0",
         )}
       />
@@ -189,14 +208,14 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
         <button
           type="button"
           onClick={() => (briefing ? room.current?.leave() : room.current?.enter())}
-          className="pointer-events-auto min-h-9 cursor-pointer rounded-full bg-[#101440]/50 px-3.5 text-[13px] text-foreground outline-none hover:bg-[#101440]/80 focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          className="pointer-events-auto min-h-9 cursor-pointer rounded-full bg-black/35 px-3.5 text-[13px] text-foreground outline-none hover:bg-black/55 focus-visible:ring-[3px] focus-visible:ring-ring/60"
         >
           {briefing ? (
             "← Back to the room"
           ) : (
             <>
               <span className="max-xl:hidden">Drag or scroll to look around · </span>
-              <strong className="font-semibold text-primary">Click the chair</strong>
+              <strong className="font-semibold text-[var(--room-accent)]">Click the chair</strong>
             </>
           )}
         </button>

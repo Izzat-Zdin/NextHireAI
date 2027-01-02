@@ -182,8 +182,8 @@ export default function DashboardPage() {
             <Badge tone="slate">
               <Sparkles size={13} /> Your career brief
             </Badge>
-            <h1 className="font-heading text-2xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-3xl">
-              {greeting()}, {firstName}.
+            <h1 className="font-heading text-3xl leading-tight font-semibold [overflow-wrap:anywhere] sm:text-[2.875rem]">
+              {greeting()}, <em className="text-primary">{firstName}</em>.
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{nextAction.text}</p>
             <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap">

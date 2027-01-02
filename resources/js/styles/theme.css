@@ -1,0 +1,212 @@
+/* The NextHire colours: brown, maroon and tan. Light first, then dark, then the sign-in pages. */
+:root:not(.dark) {
+  --foreground:#26180d;
+  --card-foreground:#26180d;
+  --secondary-foreground:#26180d;
+  --accent-foreground:#26180d;
+  --muted-foreground:#6f6259;
+  --muted:#ebe1da;
+  --secondary:#e7ddd6;
+  --accent:#e2d9d1;
+  --border:#dad0c8;
+  --input:#aba097;
+  --primary-ink:#5a1c16;
+  --bar-soft:#ae8c85;
+  --bar-2:#5c4f45;
+  --background:#fcf3ec;
+  --card:#ffffff;
+  --popover:#fefaf7;
+  --popover-foreground:#26180d;
+  --primary:#4d351a;
+  --primary-foreground:#fff8ee;
+  --ring:#5a1c16;
+  --bar:#5a1c16;
+  --score:#5a1c16;
+  --logo:#dcad77;
+  --logo-fg:#1d0f07;
+  --sidebar:#402302;
+  --sidebar-foreground:#fff8ee;
+  --sidebar-primary:#dcad77;
+  --sidebar-primary-foreground:#1d0f07;
+  --sidebar-accent:#c29161;
+  --sidebar-accent-foreground:#1d0f07;
+  --sidebar-border:#5f4528;
+  --sidebar-ring:#fff8ee;
+}
+
+:root:not(.dark) :is(.bg-card,[data-slot="card"]) {
+  --foreground:#26180d;
+  --card-foreground:#26180d;
+  --secondary-foreground:#26180d;
+  --accent-foreground:#26180d;
+  --muted-foreground:#70675f;
+  --muted:#eeedec;
+  --secondary:#e9e8e7;
+  --accent:#e5e3e2;
+  --border:#dcdad8;
+  --input:#ada7a3;
+  --primary-ink:#5a1c16;
+  --bar-soft:#b0928f;
+  --bar-2:#5c524a;
+  --background:#f2f1f0;
+  --color-emerald-600:#047857;
+  --color-amber-600:#b45309;
+  --color-emerald-400:#047857;
+  --color-emerald-300:#065f46;
+  --color-amber-400:#b45309;
+  --color-amber-300:#92400e;
+  --color-red-400:#b91c1c;
+  --color-red-300:#991b1b;
+  --success:#047857;
+  --warning:#b45309;
+  --iv-selected:#e1dfdd;
+}
+
+@layer base{:root:not(.dark) :is(.bg-card,[data-slot="card"]){color:var(--foreground)}
+}
+
+:root:not(.dark) :is([data-slot="sidebar"],nav.bg-sidebar) {
+  --foreground:#fff8ee;
+  --muted-foreground:#beb09e;
+  --muted:#4f3415;
+  --border:#5f4528;
+}
+
+:root:not(.dark) .interview-theme {
+  --iv-step-done:#c29161;
+  --iv-step-done-fg:#1d0f07;
+  --iv-guide:#dcad77;
+  --iv-meter:#b0928f;
+  --iv-panel:#1d1311;
+  --iv-panel-fg:#fff8ee;
+  --iv-panel-muted:#dccdc4;
+  --iv-panel-dim:#a8968c;
+}
+
+:root.dark {
+  --foreground:#f8f3ed;
+  --card-foreground:#f8f3ed;
+  --secondary-foreground:#f8f3ed;
+  --accent-foreground:#f8f3ed;
+  --muted-foreground:#aaa4a1;
+  --muted:#241e1e;
+  --secondary:#292323;
+  --accent:#2e2827;
+  --border:#373130;
+  --input:#696462;
+  --primary-ink:#fce1bb;
+  --bar-soft:#827260;
+  --bar-2:#bfb9b5;
+  --background:#120c0c;
+  --card:#311f16;
+  --popover:#221c1c;
+  --popover-foreground:#f8f3ed;
+  --primary:#f2e5d9;
+  --primary-foreground:#1d0f07;
+  --ring:#fce1bb;
+  --bar:#fce1bb;
+  --score:#fce1bb;
+  --logo:#d59b77;
+  --logo-fg:#1d0f07;
+  --sidebar:#141010;
+  --sidebar-foreground:#f8f3ed;
+  --sidebar-primary:#d59b77;
+  --sidebar-primary-foreground:#1d0f07;
+  --sidebar-accent:#c29161;
+  --sidebar-accent-foreground:#1d0f07;
+  --sidebar-border:#383433;
+  --sidebar-ring:#fce1bb;
+}
+
+:root.dark :is(.bg-card,[data-slot="card"]) {
+  --foreground:#f8f3ed;
+  --card-foreground:#f8f3ed;
+  --secondary-foreground:#f8f3ed;
+  --accent-foreground:#f8f3ed;
+  --muted-foreground:#b4aba4;
+  --muted:#413027;
+  --secondary:#45342c;
+  --accent:#493830;
+  --border:#514138;
+  --input:#7d7068;
+  --primary-ink:#fce1bb;
+  --bar-soft:#927c65;
+  --bar-2:#c6beb7;
+  --background:#3d2c23;
+  --color-emerald-600:#6ee7b7;
+  --color-emerald-700:#6ee7b7;
+  --color-emerald-400:#6ee7b7;
+  --color-amber-600:#fcd34d;
+  --color-amber-700:#fcd34d;
+  --color-amber-400:#fcd34d;
+  --color-red-600:#fca5a5;
+  --color-red-700:#fca5a5;
+  --color-red-400:#fca5a5;
+  --success:#6ee7b7;
+  --warning:#fcd34d;
+  --iv-selected:#4d3d34;
+}
+
+@layer base{:root.dark :is(.bg-card,[data-slot="card"]){color:var(--foreground)}
+}
+
+:root.dark :is([data-slot="sidebar"],nav.bg-sidebar) {
+  --foreground:#f8f3ed;
+  --muted-foreground:#aaa6a2;
+  --muted:#262222;
+  --border:#383433;
+}
+
+:root.dark .interview-theme {
+  --iv-step-done:#c29161;
+  --iv-step-done-fg:#1d0f07;
+  --iv-guide:#fce1bb;
+  --iv-meter:#927c65;
+  --iv-panel:#1d1311;
+  --iv-panel-fg:#fff8ee;
+  --iv-panel-muted:#dccdc4;
+  --iv-panel-dim:#a8968c;
+}
+
+:root {
+  --login-room:#4a1712;
+  --login-wall:#e2c3b3;
+  --login-sofa:#4d2622;
+  --login-window:#854838;
+  --login-lamp:#ffa763;
+  --login-accent:#d59b77;
+}
+
+:root.dark .auth-theme {
+  --foreground:#f8f3ed;
+  --card-foreground:#f8f3ed;
+  --secondary-foreground:#f8f3ed;
+  --accent-foreground:#f8f3ed;
+  --muted-foreground:#aaa4a1;
+  --muted:#241e1e;
+  --secondary:#292323;
+  --accent:#2e2827;
+  --border:#373130;
+  --input:#696462;
+  --primary-ink:#d59b77;
+  --bar-soft:#70513f;
+  --bar-2:#bfb9b5;
+  --background:#120c0c;
+  --primary:#f2e5d9;
+  --primary-foreground:#1d0f07;
+  --ring:#d59b77;
+  --logo:#d59b77;
+  --logo-fg:#1d0f07;
+  --ascii-main:255, 246, 236;
+  --ascii-accent:213, 155, 119;
+}
+
+:root.dark .auth-theme{background:#120c0c;
+  color:#f8f3ed;
+}
+
+:root.dark .auth-theme .room-panel {
+  --foreground:#fff6ec;
+  --muted-foreground:#dfcfc4;
+  --ring:#d59b77;
+}

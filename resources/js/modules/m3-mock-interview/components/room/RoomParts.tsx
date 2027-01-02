@@ -33,7 +33,7 @@ export function FlowBar({ step, s, compact = false }: { step: FlowStep; s: Inter
           return (
             <li key={id} aria-current={active ? "step" : undefined} className="flex items-center gap-2">
               {index > 0 && <span aria-hidden="true" className="h-px w-4 bg-border" />}
-              <span className={cn("flex items-center gap-1", active && "font-semibold text-foreground", done && "text-[var(--iv-step-done-fg)]")}>
+              <span className={cn("flex items-center gap-1", active && "font-semibold text-foreground", done && "text-foreground")}>
                 {done ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : <span className={cn("size-1.5 rounded-full", active ? "bg-bar" : "bg-muted-foreground/40")} aria-hidden="true" />}
                 {s.flow[id]}
                 {done && <span className="sr-only"> ({s.stepDone})</span>}
