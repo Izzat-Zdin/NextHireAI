@@ -93,7 +93,7 @@ function Sparkline({ values, metric, active, onActive, labels }: { values: (numb
         <line x1={0} x2={W} y1={H - PAD_Y} y2={H - PAD_Y} stroke="var(--border)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="var(--border)" strokeWidth={1} strokeDasharray="2 4" vectorEffect="non-scaling-stroke" opacity={0.6} />
         {active !== null && <line x1={x(active)} x2={x(active)} y1={0} y2={H} stroke="var(--muted-foreground)" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.5} />}
-        <path d={d} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke="var(--bar)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {values.map((v, i) =>
           v === null ? null : (
             <circle
@@ -101,7 +101,7 @@ function Sparkline({ values, metric, active, onActive, labels }: { values: (numb
               cx={x(i)}
               cy={y(v)}
               r={i === active || (active === null && i === last) ? 4 : 0}
-              fill="var(--primary)"
+              fill="var(--bar)"
               stroke="var(--card)"
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"

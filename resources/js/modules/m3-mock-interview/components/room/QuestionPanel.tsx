@@ -22,7 +22,7 @@ function Segments({ questions, answers, index }: Pick<QuestionPanelProps, "quest
       {questions.map((q, i) => (
         <span
           key={q.id}
-          className={cn("h-1.5 flex-1 rounded-full", answers[q.id] ? "bg-primary" : i === index ? "bg-[var(--iv-meter)]" : "bg-muted")}
+          className={cn("h-1.5 flex-1 rounded-full", answers[q.id] ? "bg-bar" : i === index ? "bg-[var(--iv-meter)]" : "bg-muted")}
         />
       ))}
     </div>
@@ -75,7 +75,7 @@ function QuestionList({ s, questions, answers, index, seconds, recording, across
                 </p>
               ) : (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-card px-2 py-0.5 text-xs font-medium text-primary">
-                  <span aria-hidden="true" className={cn("size-1.5 rounded-full", recording ? "bg-[#b42318]" : "bg-primary")} />
+                  <span aria-hidden="true" className={cn("size-1.5 rounded-full", recording ? "bg-[#b42318]" : "bg-bar")} />
                   {s.answeringNow}
                   {recording && <span className={cn(columns && "hidden @4xl:inline")}> · {formatClock(seconds)}</span>}
                 </p>

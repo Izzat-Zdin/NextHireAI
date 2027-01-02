@@ -19,7 +19,7 @@ export function improvementPoints(evaluation: EvaluationResult) {
 
 /** Teal for good scores (80+), amber for scores to work on. */
 export const scoreTextClass = (score: number) => (score >= 80 ? "text-primary" : "text-[var(--iv-warn-fg)]")
-export const scoreBarClass = (score: number) => (score >= 80 ? "bg-primary" : "bg-amber-500")
+export const scoreBarClass = (score: number) => (score >= 80 ? "bg-success" : "bg-amber-500")
 
 export function FlowBar({ step, s, compact = false }: { step: FlowStep; s: InterviewStrings; compact?: boolean }) {
   const current = FLOW_STEPS.indexOf(step)
@@ -34,7 +34,7 @@ export function FlowBar({ step, s, compact = false }: { step: FlowStep; s: Inter
             <li key={id} aria-current={active ? "step" : undefined} className="flex items-center gap-2">
               {index > 0 && <span aria-hidden="true" className="h-px w-4 bg-border" />}
               <span className={cn("flex items-center gap-1", active && "font-semibold text-foreground", done && "text-[var(--iv-step-done-fg)]")}>
-                {done ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : <span className={cn("size-1.5 rounded-full", active ? "bg-primary" : "bg-muted-foreground/40")} aria-hidden="true" />}
+                {done ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" /> : <span className={cn("size-1.5 rounded-full", active ? "bg-bar" : "bg-muted-foreground/40")} aria-hidden="true" />}
                 {s.flow[id]}
                 {done && <span className="sr-only"> ({s.stepDone})</span>}
               </span>

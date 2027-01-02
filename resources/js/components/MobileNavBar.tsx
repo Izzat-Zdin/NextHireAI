@@ -107,17 +107,20 @@ export function MobileNavBar({
               )
             })}
             {moreItems.length > 0 && <li className="my-1 border-t" role="presentation" />}
-            <li>
-              <button
-                type="button"
-                aria-current={location.pathname.startsWith("/profile") ? "page" : undefined}
-                onClick={() => go("/profile")}
-                className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                <UserRound className="size-5 text-muted-foreground" aria-hidden="true" />
-                Profile
-              </button>
-            </li>
+            {/* Users already have Profile in the list above; admins do not. */}
+            {!moreItems.some((item) => item.to === "/profile") && (
+              <li>
+                <button
+                  type="button"
+                  aria-current={location.pathname.startsWith("/profile") ? "page" : undefined}
+                  onClick={() => go("/profile")}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <UserRound className="size-5 text-muted-foreground" aria-hidden="true" />
+                  Profile
+                </button>
+              </li>
+            )}
             <li>
               <button
                 type="button"

@@ -179,7 +179,7 @@ export function AnswerCard(props: {
                 className="absolute inset-y-0 bg-[var(--iv-step-done)]"
                 style={{ left: `${(TARGET_MIN / BAR_MAX) * 100}%`, width: `${((TARGET_MAX - TARGET_MIN) / BAR_MAX) * 100}%` }}
               />
-              <div className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${Math.min(100, (props.seconds / BAR_MAX) * 100)}%` }} />
+              <div className="absolute inset-y-0 left-0 rounded-full bg-bar" style={{ width: `${Math.min(100, (props.seconds / BAR_MAX) * 100)}%` }} />
             </div>
           </>
         ))}
@@ -206,7 +206,7 @@ export function AnswerCard(props: {
               }}
             />
             <div
-              className="absolute inset-y-0 left-0 rounded-full bg-primary"
+              className="absolute inset-y-0 left-0 rounded-full bg-bar"
               style={{ width: `${Math.min(100, (countWords(transcript) / LENGTH_BANDS.type.barMax) * 100)}%` }}
             />
           </div>

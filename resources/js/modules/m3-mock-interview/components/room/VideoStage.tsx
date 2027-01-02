@@ -35,7 +35,7 @@ function Subtitle({ text, empty }: { text: string; empty: string }) {
       ref={line}
       aria-hidden="true"
       className={cn(
-        "w-0 min-w-full overflow-hidden text-left text-sm whitespace-nowrap text-[#a3b7b4] [direction:rtl] @3xl:text-[15px]",
+        "w-0 min-w-full overflow-hidden text-left text-sm whitespace-nowrap text-[var(--iv-panel-muted)] [direction:rtl] @3xl:text-[15px]",
         cut && "[mask-image:linear-gradient(to_right,transparent,#000_32px)]",
       )}
     >
@@ -44,7 +44,7 @@ function Subtitle({ text, empty }: { text: string; empty: string }) {
           empty
         ) : (
           <>
-            {older && <span className="text-[#78908c]">{older} </span>}
+            {older && <span className="text-[var(--iv-panel-dim)]">{older} </span>}
             {shown.slice(-NEWEST_WORDS).join(" ")}
           </>
         )}
@@ -147,7 +147,7 @@ export function VideoStage({
             <p className="text-xs font-medium text-[var(--iv-panel-muted)] @3xl:text-sm">{questionLabel}</p>
             <h2 className="font-heading text-lg leading-snug font-semibold [overflow-wrap:anywhere] @3xl:text-[26px] @3xl:leading-tight">{questionText}</h2>
             {tip && <p className="text-xs leading-relaxed text-[var(--iv-panel-muted)] @3xl:text-sm">{tip}</p>}
-            <p aria-live="polite" className={cn("mt-1 flex items-start gap-2 text-sm leading-relaxed font-medium @3xl:text-base", silent ? "text-[#f5c26b]" : "text-[#8fe0cf]")}>
+            <p aria-live="polite" className={cn("mt-1 flex items-start gap-2 text-sm leading-relaxed font-medium @3xl:text-base", silent ? "text-[var(--iv-alert)]" : "text-[var(--iv-guide)]")}>
               {silent ? <MicOff className="mt-1 size-4 shrink-0" aria-hidden="true" /> : <Lightbulb className="mt-1 size-4 shrink-0" aria-hidden="true" />}
               <span>
                 <span className="sr-only">{s.guideLabel}: </span>
@@ -271,11 +271,11 @@ export function QuestionCard({
       </div>
       <div className="min-w-0 flex-1 rounded-xl bg-[var(--iv-bubble)] px-4 py-3 text-[var(--iv-bubble-fg)] sm:px-5 sm:py-4">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#0e5e5a]">{questionLabel}</p>
+          <p className="text-xs font-semibold text-[var(--iv-bubble-fg)]">{questionLabel}</p>
           <button
             type="button"
             onClick={onRepeat}
-            className="flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-[#0e5e5a] outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#0e5e5a]"
+            className="flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-[var(--iv-bubble-fg)] outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[var(--iv-bubble-fg)]"
           >
             <Volume2 className="size-3.5" aria-hidden="true" /> {s.repeatQuestion}
           </button>

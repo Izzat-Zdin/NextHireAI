@@ -2,45 +2,40 @@
    Only the accent tokens change, so cards, text and dark mode keep working as everywhere else.
    Contrast: #0E5E5A on white is about 7.6:1; the dark-mode teal on its dark text about 9:1. */
 .interview-theme {
-  --primary: #0e5e5a;
-  --primary-foreground: #ffffff;
-  --ring: #0e5e5a;
-  --accent: #f1f7f6;
-  --accent-foreground: #0e5e5a;
-  /* Selected cards / chips and the interviewer panel */
-  --iv-selected: #f1f7f6;
-  --iv-step-done: #dceae8;
-  --iv-step-done-fg: #0e5e5a;
-  --iv-panel: #1c2b2a;
-  --iv-panel-fg: #f2f5f4;
-  --iv-panel-muted: #cde6e3;
-  --iv-bubble: #f2f5f4;
-  --iv-bubble-fg: #16181d;
-  --iv-meter: #7fb7b1;
-  --iv-filler: #fbe3b4;
-  --iv-filler-fg: #16181d;
-  --iv-warn-bg: #fdf6e7;
-  --iv-warn-fg: #7a4705;
+  --iv-selected: #fdf6dc;
+  --iv-step-done: #f6e7b0;
+  --iv-step-done-fg: #26334b;
+  --iv-panel: #26334b;
+  --iv-panel-fg: #fffdf1;
+  --iv-panel-muted: #d3d9e5;
+  --iv-panel-dim: #98a3b8;
+  --iv-guide: #f2d26b;
+  --iv-alert: #ffb199;
+  --iv-bubble: #fffdf1;
+  --iv-bubble-fg: #26334b;
+  --iv-meter: #d5b54e;
+  --iv-filler: #fbd9a5;
+  --iv-filler-fg: #26334b;
+  --iv-warn-bg: #fdeedd;
+  --iv-warn-fg: #8a3d06;
 }
 
 .dark .interview-theme,
 .interview-theme.dark {
-  --primary: #7fc4bc;
-  --primary-foreground: #0b1f1e;
-  --ring: #7fc4bc;
-  --accent: #173533;
-  --accent-foreground: #cde6e3;
-  --iv-selected: #173533;
-  --iv-step-done: #173533;
-  --iv-step-done-fg: #a9dcd5;
-  --iv-panel: #13201f;
-  --iv-panel-fg: #f2f5f4;
-  --iv-panel-muted: #cde6e3;
-  --iv-bubble: #e8efee;
-  --iv-bubble-fg: #16181d;
-  --iv-meter: #7fb7b1;
+  --iv-selected: #332f22;
+  --iv-step-done: #3f3820;
+  --iv-step-done-fg: #f6e1a0;
+  --iv-panel: #1f242e;
+  --iv-panel-fg: #fff8e6;
+  --iv-panel-muted: #cfd3dc;
+  --iv-panel-dim: #8d96a8;
+  --iv-guide: #f2d369;
+  --iv-alert: #ffb199;
+  --iv-bubble: #fff8e6;
+  --iv-bubble-fg: #171b1e;
+  --iv-meter: #d6b54f;
   --iv-filler: #6b4a12;
   --iv-filler-fg: #fff6e5;
-  --iv-warn-bg: #3a2a10;
-  --iv-warn-fg: #f6d9a8;
+  --iv-warn-bg: #3d2414;
+  --iv-warn-fg: #ffc9a3;
 }

@@ -50,7 +50,7 @@ function Bar({ icon: Icon, label, value, weight, note }: { icon: LucideIcon; lab
         <strong className="tabular-nums">{value === null ? "—" : `${value}/100`}</strong>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${value ?? 0}%` }} />
+        <div className="h-full rounded-full bg-bar" style={{ width: `${value ?? 0}%` }} />
       </div>
       <span className="text-xs text-muted-foreground">{note}</span>
     </div>

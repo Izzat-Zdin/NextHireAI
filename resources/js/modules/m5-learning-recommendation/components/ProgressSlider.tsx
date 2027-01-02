@@ -45,7 +45,7 @@ export function ProgressSlider({
         )}
       >
         <SliderPrimitive.Track data-slot="slider-track" className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-muted">
-          <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full bg-primary" />
+          <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full bg-bar" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"

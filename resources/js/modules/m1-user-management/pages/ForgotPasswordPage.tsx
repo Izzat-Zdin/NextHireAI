@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react"
 import { Link } from "@/lib/router"
-import { ArrowLeft, AtSign, Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { Button } from "@/components/shadcn/button"
 import { errorMessage } from "@/lib/format"
-import { AuthAlert, AuthField, AuthLayout } from "../components/AuthLayout"
+import { AUTH_BUTTON, AuthAlert, AuthField, AuthLayout } from "../components/AuthLayout"
 import { authService } from "../services/authService"
 
 export default function ForgotPasswordPage() {
@@ -36,17 +36,16 @@ export default function ForgotPasswordPage() {
           where you can choose a new password.
         </AuthAlert>
       ) : (
-        <form className="space-y-3" onSubmit={submit} noValidate>
+        <form className="space-y-5" onSubmit={submit} noValidate>
           <AuthField
-            label="Email address"
-            icon={<AtSign />}
+            label="Email"
             type="email"
             value={email}
             onChange={setEmail}
             autoComplete="email"
-            placeholder="your.email@example.com"
+            placeholder="you@example.com"
           />
-          <Button type="submit" className="h-11 w-full" disabled={submitting}>
+          <Button type="submit" className={AUTH_BUTTON} disabled={submitting}>
             {submitting && <Loader2 className="animate-spin" aria-hidden="true" />}
             {submitting ? "Sending…" : "Send reset link"}
           </Button>

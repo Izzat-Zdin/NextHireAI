@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react"
 import { Link, useSearchParams } from "@/lib/router"
-import { AtSign, Loader2, MailCheck, UserRound } from "lucide-react"
+import { Loader2, MailCheck } from "lucide-react"
 import { Button } from "@/components/shadcn/button"
 import { errorMessage } from "@/lib/format"
-import { AuthAlert, AuthDivider, AuthField, AuthLayout, GoogleIcon, PasswordField } from "../components/AuthLayout"
+import { AUTH_BUTTON, AuthAlert, AuthDivider, AuthField, AuthLayout, GoogleIcon, PasswordField } from "../components/AuthLayout"
 import { adminTestAccount, authService, passwordStrength, testAccount } from "../services/authService"
 
 const STRENGTH_BAR = ["bg-red-500", "bg-red-500", "bg-amber-500", "bg-emerald-500", "bg-emerald-600"]
@@ -17,7 +17,6 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState(prefillTest ? prefill!.name : "")
   const [email, setEmail] = useState(prefillTest ? prefill!.email! : "")
   const [password, setPassword] = useState("")
-  const [confirm, setConfirm] = useState("")
   const [agree, setAgree] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
@@ -31,8 +30,7 @@ export default function RegisterPage() {
     if (fullName.trim().length < 2) return setError("Enter your full name.")
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Enter a valid email address.")
     if (password.length < 8) return setError("Password must be at least 8 characters.")
-    if (password !== confirm) return setError("Passwords do not match.")
-    if (!agree) return setError("Please accept the terms to continue.")
+    if (!agree) return setError("Tick the box to agree before you continue.")
     setSubmitting(true)
     try {
       const result = await authService.signUp(fullName.trim(), email.trim(), password)
@@ -66,7 +64,7 @@ export default function RegisterPage() {
             We sent a confirmation link to <strong className="text-foreground">{confirmationSentTo}</strong>. Click it to
             activate your account, then sign in.
           </p>
-          <Button asChild className="h-11 w-full">
+          <Button asChild className={AUTH_BUTTON}>
             <Link to="/login">Back to sign in</Link>
           </Button>
         </div>
@@ -75,66 +73,57 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Start building interview confidence in minutes. It's free.">
+    <AuthLayout title="Create your account" subtitle="It takes less than a minute.">
       {error && <AuthAlert tone="error">{error}</AuthAlert>}
 
-      <Button className="h-11 w-full" onClick={google} disabled={googleLoading || submitting}>
-        {googleLoading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <GoogleIcon aria-hidden="true" />}
-        Sign up with Google
-      </Button>
-
-      <AuthDivider>OR</AuthDivider>
-
-      <form className="space-y-3" onSubmit={submit} noValidate>
+      <form className="space-y-5" onSubmit={submit} noValidate>
+        <AuthField label="Full name" value={fullName} onChange={setFullName} autoComplete="name" />
         <AuthField
-          label="Full name"
-          icon={<UserRound />}
-          value={fullName}
-          onChange={setFullName}
-          autoComplete="name"
-          placeholder="e.g. Nur Aisyah binti Ahmad"
-        />
-        <AuthField
-          label="Email address"
-          icon={<AtSign />}
+          label="Email"
           type="email"
           value={email}
           onChange={setEmail}
           autoComplete="email"
-          placeholder="your.email@example.com"
+          placeholder="you@example.com"
         />
-        <div className="space-y-1.5">
-          <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="At least 8 characters" />
-          {password && (
-            <>
+        <div className="space-y-2">
+          <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="new-password" />
+          <div className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
+            <p>{password.length < 8 ? "At least 8 characters" : `${strength.label} password`}</p>
+            {password.length >= 8 && (
               <div className="flex gap-1" aria-hidden="true">
-                {[1, 2, 3, 4].map((step) => (
-                  <span key={step} className={`h-1 flex-1 rounded-full ${strength.score >= step ? STRENGTH_BAR[strength.score] : "bg-neutral-200 dark:bg-neutral-700"}`} />
+                {[1, 2, 3, 4].map((bar) => (
+                  <span key={bar} className={`h-1 w-5 rounded-full ${strength.score >= bar ? STRENGTH_BAR[strength.score] : "bg-foreground/15"}`} />
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">Password strength: {strength.label}</p>
-            </>
-          )}
+            )}
+          </div>
         </div>
-        <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" placeholder="Re-enter password" />
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 text-sm leading-relaxed text-muted-foreground">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-normal text-muted-foreground">
           <input
             type="checkbox"
             checked={agree}
             onChange={(event) => setAgree(event.target.checked)}
-            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-neutral-900 dark:accent-neutral-100"
+            className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-(--primary) dark:[color-scheme:dark]"
           />
-          I agree that NextHire may store my profile, resume and interview data to provide personalised feedback.
+          I agree that NextHire may store my profile, resume and interview data to give me feedback.
         </label>
-        <Button type="submit" className="h-11 w-full" disabled={submitting || googleLoading}>
+        <Button type="submit" className={AUTH_BUTTON} disabled={submitting || googleLoading}>
           {submitting && <Loader2 className="animate-spin" aria-hidden="true" />}
           {submitting ? "Creating account…" : "Create account"}
         </Button>
       </form>
 
-      <p className="text-sm text-muted-foreground">
+      <AuthDivider>or</AuthDivider>
+
+      <Button variant="outline" className={AUTH_BUTTON} onClick={google} disabled={googleLoading || submitting}>
+        {googleLoading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <GoogleIcon aria-hidden="true" />}
+        Sign up with Google
+      </Button>
+
+      <p className="text-center text-[15px] text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/login" className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4">
+        <Link to="/login" className="inline-flex min-h-11 items-center font-semibold text-foreground underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

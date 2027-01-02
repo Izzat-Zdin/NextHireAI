@@ -88,13 +88,13 @@ function LearningDonut({ completed, inProgress, notStarted }: { completed: numbe
   const total = completed + inProgress + notStarted
   const a = total ? (completed / total) * 100 : 0
   const b = total ? ((completed + inProgress) / total) * 100 : 0
-  const inProgressColor = "color-mix(in oklab, var(--primary) 40%, transparent)"
+  const inProgressColor = "color-mix(in oklab, var(--bar) 40%, transparent)"
   const background = total
-    ? `conic-gradient(var(--primary) 0 ${a}%, ${inProgressColor} ${a}% ${b}%, var(--border) ${b}% 100%)`
+    ? `conic-gradient(var(--bar) 0 ${a}%, ${inProgressColor} ${a}% ${b}%, var(--border) ${b}% 100%)`
     : "var(--border)"
   const legend: [string, string, number][] = [
-    ["bg-primary", "Completed", completed],
-    ["bg-primary/40", "In progress", inProgress],
+    ["bg-bar", "Completed", completed],
+    ["bg-bar/40", "In progress", inProgress],
     ["bg-border", "Not started", notStarted],
   ]
   return (
