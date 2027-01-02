@@ -33,6 +33,7 @@ import { useAuth } from "@/modules/m1-user-management/context/AuthContext"
 import { typeLabel } from "@/modules/m5-learning-recommendation/resourceMeta"
 import { api } from "@/lib/api"
 import type { TrendPoint } from "@/modules/m3-mock-interview/components/SkillTrend"
+import { LEVEL_META, computeReadiness } from "@/modules/m4-interview-readiness/services/assessmentEngine"
 import { currentTarget, syncReadinessCheck } from "@/modules/m4-interview-readiness/services/readinessCheck"
 import { SkillRadar, skillAxes, strengthsAndFocus } from "@/modules/m6-recommendation-tracking/components/SkillProfile"
 
@@ -86,7 +87,9 @@ export default function DashboardPage() {
   const interviews = scoredInterviews(data.sessions, targetRole)
   const recentScores = interviews.list
   const interviewAvg = interviews.score ?? 0
-  const interviewLevel = !recentScores.length ? "No data" : interviewAvg >= 75 ? "Ready" : interviewAvg >= 60 ? "Almost" : "Practise"
+  // The same score as Readiness and the report. Without a readiness check it is an estimate from the resume, interviews and learning.
+  const readiness =
+    targetRole && (readinessCheck || latestResume || done.length) ? computeReadiness({ role: targetRole, ratings: readinessCheck?.ratings ?? null, ...data }) : null
   const bestScore = done.length ? Math.round(Math.max(...done.map((s) => Number(s.average_score)))) : 0
   const gaps: SkillGap[] = deriveSkillGaps({ targetRole, latestResume, sessions: data.sessions, learning: data.learning, resources: data.resources })
   const openGaps = openSkillGaps(gaps)
@@ -158,6 +161,10 @@ export default function DashboardPage() {
     .slice(0, 5)
 
   const lastInterviewAt = latestSession ? new Date(latestSession.completed_at ?? latestSession.created_at).getTime() : 0
+  // The weakest interview skill below 75, once the skill scores have loaded.
+  const weakSkill = [...skill.known].sort((a, b) => a.value - b.value).find((a) => a.label !== "Resume" && a.value < 75)
+  const standing =
+    readiness && readiness.overall_score >= 65 ? `You are ready for ${targetRole} roles.` : "Your resume and interviews are in good shape."
   // One next step, from the weakest area first.
   const resumeScore = latestResume ? Math.round(latestResume.overall_score) : 0
   const nextAction = !latestResume
@@ -172,7 +179,11 @@ export default function DashboardPage() {
             ? { text: `Your recent interviews average ${interviewAvg}/100. A few more practice sessions will lift it.`, label: "Practise again", to: "/interview" }
             : topPick?.priority === "High"
               ? { text: `${topPick.resource.title} covers a priority skill gap. Finish it, then add the skill to your resume.`, label: "Start learning", to: `/learning/${topPick.resource.resource_id}` }
-              : { text: "Your resume and interviews are in good shape. Take the readiness check to see where you stand.", label: "Check readiness", to: "/assessment" }
+              : readinessCheck
+                ? weakSkill
+                  ? { text: `${standing} ${weakSkill.label} is your lowest interview skill at ${weakSkill.value}/100, so practise it next.`, label: `Practise ${weakSkill.label.toLowerCase()}`, to: weakSkill.to }
+                  : { text: `${standing} Keep your answers sharp with another mock interview.`, label: "Practise again", to: "/interview" }
+                : { text: "Your resume and interviews are in good shape. Take the readiness check to see where you stand.", label: "Check readiness", to: "/assessment" }
 
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
@@ -195,15 +206,36 @@ export default function DashboardPage() {
               </Button>
             </div>
           </div>
-          <div className="flex min-w-0 items-center gap-4 rounded-lg border bg-muted/50 p-4 lg:w-80 lg:shrink-0">
-            <ScoreRing value={interviewAvg} label={interviewLevel} color="violet" />
-            <div className="flex min-w-0 flex-col gap-1">
-              <strong className="font-heading text-base font-semibold">Interview score</strong>
-              <span className="text-sm text-muted-foreground">
-                {recentScores.length
-                  ? `Average of your last ${recentScores.length > 1 ? `${recentScores.length} mock interviews` : "mock interview"}${interviews.forRole && targetRole ? ` for ${targetRole}` : ""}. 75+ is interview-ready.`
-                  : "Complete a mock interview to get a score."}
-              </span>
+          <div className="flex min-w-0 items-center gap-4 rounded-lg border bg-muted/50 p-4 lg:w-[25rem] lg:shrink-0">
+            <ScoreRing value={readiness?.overall_score ?? 0} label={readiness ? LEVEL_META[readiness.readiness_level].label : "No data"} />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Link to="/assessment" className="w-fit rounded-md font-heading text-base font-semibold hover:underline">
+                Career readiness
+              </Link>
+              {readiness ? (
+                <>
+                  {(
+                    [
+                      ["Interview", readiness.component_scores.interview],
+                      ["Resume", readiness.component_scores.resume],
+                      ["Skills", readiness.component_scores.skills],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="flex items-center gap-2 text-xs">
+                      <span className="w-14 shrink-0 text-muted-foreground">{label}</span>
+                      <span aria-hidden="true" className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--bar)]/15">
+                        <span className="block h-full rounded-full bg-[var(--bar)]" style={{ width: `${value}%` }} />
+                      </span>
+                      <strong className="w-6 shrink-0 text-right font-semibold tabular-nums">{value}</strong>
+                    </div>
+                  ))}
+                  <span className="text-xs text-muted-foreground">
+                    {readinessCheck ? `Checked ${timeAgo(readinessCheck.assessed_at)}` : "Estimate. Take the readiness check for your full score."}
+                  </span>
+                </>
+              ) : (
+                <span className="text-sm text-muted-foreground">Analyse a resume or finish a mock interview to get a score.</span>
+              )}
             </div>
           </div>
         </div>
@@ -435,6 +467,24 @@ export default function DashboardPage() {
               </button>
             )
           })}
+          {/* Module 6 has no goal of its own: it shows what the other modules achieved. */}
+          <button
+            type="button"
+            className="group flex min-h-11 min-w-0 items-center gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            onClick={() => navigate(PROGRESS_NAV.to)}
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-md border bg-muted text-foreground">
+              <PROGRESS_NAV.icon size={18} aria-hidden="true" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <small className="truncate text-xs font-medium text-muted-foreground">Module 6 · Progress Tracking</small>
+              <strong className="truncate text-sm font-semibold">See how you improved</strong>
+              <small className="truncate text-xs text-muted-foreground">
+                {improvement === null ? "Your scores over time" : `${signed(improvement)} points since your first interview`}
+              </small>
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          </button>
         </div>
       </Card>
 
