@@ -1,181 +1,188 @@
 {
-  "_ProfilePhotoEditor-DbG9QTNS.js": {
-    "file": "assets/ProfilePhotoEditor-DbG9QTNS.js",
+  "_ProfilePhotoEditor-ICHYbfUM.js": {
+    "file": "assets/ProfilePhotoEditor-ICHYbfUM.js",
     "name": "ProfilePhotoEditor",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_upload-C-D_dypQ.js",
-      "_trash-CLyntmIw.js",
-      "_loader-circle-SaCtHli7.js"
+      "_upload-Cb567TB7.js",
+      "_trash-C5MOgAy5.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
-  "_ResumeReviewPanel-v8RLseVq.js": {
-    "file": "assets/ResumeReviewPanel-v8RLseVq.js",
+  "_ResumeReviewPanel-CsFQGtYw.js": {
+    "file": "assets/ResumeReviewPanel-CsFQGtYw.js",
     "name": "ResumeReviewPanel",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_resumeParser-O3qaZFhQ.js",
-      "_resumeService-BVkctCK5.js",
+      "_ui-4_B8DKFi.js",
+      "_resumeParser-BgbafJbe.js",
+      "_resumeService-Dt2vhDvD.js",
       "_skills-DnTN0TZv.js",
-      "_resumeAnalysis-CjaN9iwE.js",
-      "_circle-check-CevjQKsN.js",
-      "_lightbulb-DCmmp35x.js"
+      "_resumeAnalysis-YxHsQ4Iv.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_lightbulb-DDVJmM_u.js"
     ]
   },
-  "_ResumeUploadZone-BrpJ92oC.js": {
-    "file": "assets/ResumeUploadZone-BrpJ92oC.js",
+  "_ResumeUploadZone-nI4fuaKA.js": {
+    "file": "assets/ResumeUploadZone-nI4fuaKA.js",
     "name": "ResumeUploadZone",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_resumeParser-O3qaZFhQ.js"
+      "_ui-4_B8DKFi.js",
+      "_resumeParser-BgbafJbe.js"
     ]
   },
-  "_adminUserService-afzSS21Z.js": {
-    "file": "assets/adminUserService-afzSS21Z.js",
+  "_adminUserService-BIHSMOxw.js": {
+    "file": "assets/adminUserService-BIHSMOxw.js",
     "name": "adminUserService",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_alert-DEBmLGKw.js": {
-    "file": "assets/alert-DEBmLGKw.js",
+  "_alert-CNmn6yKX.js": {
+    "file": "assets/alert-CNmn6yKX.js",
     "name": "alert",
     "imports": [
       "resources/js/app.tsx"
+    ]
+  },
+  "_answerCoach-C3E7KQIv.js": {
+    "file": "assets/answerCoach-C3E7KQIv.js",
+    "name": "answerCoach",
+    "imports": [
+      "_starCheck-Dr8hGsyU.js"
     ]
   },
   "_answerStatus-aTjwPFW5.js": {
     "file": "assets/answerStatus-aTjwPFW5.js",
     "name": "answerStatus"
   },
-  "_arrow-left-3NW2GaLr.js": {
-    "file": "assets/arrow-left-3NW2GaLr.js",
+  "_arrow-left-DRkqhhq2.js": {
+    "file": "assets/arrow-left-DRkqhhq2.js",
     "name": "arrow-left",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_arrow-right-DWZa8SNH.js": {
-    "file": "assets/arrow-right-DWZa8SNH.js",
+  "_arrow-right-CLvwaCGb.js": {
+    "file": "assets/arrow-right-CLvwaCGb.js",
     "name": "arrow-right",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_assessmentEngine-DBPHTFQW.js": {
-    "file": "assets/assessmentEngine-DBPHTFQW.js",
+  "_assessmentEngine-B7eiN9AG.js": {
+    "file": "assets/assessmentEngine-B7eiN9AG.js",
     "name": "assessmentEngine",
     "imports": [
       "resources/js/app.tsx",
-      "_insights-CKIwqYz4.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js"
     ]
   },
-  "_award-B3oVFRKo.js": {
-    "file": "assets/award-B3oVFRKo.js",
+  "_award-Fll2TMZr.js": {
+    "file": "assets/award-Fll2TMZr.js",
     "name": "award",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_bookmark-dueFiFrT.js": {
-    "file": "assets/bookmark-dueFiFrT.js",
+  "_bookmark-DYOvnbYJ.js": {
+    "file": "assets/bookmark-DYOvnbYJ.js",
     "name": "bookmark",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_chevron-down-dcr65wUO.js": {
-    "file": "assets/chevron-down-dcr65wUO.js",
+  "_chevron-down-CSu8vFVc.js": {
+    "file": "assets/chevron-down-CSu8vFVc.js",
     "name": "chevron-down",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_chevron-right-C8pa-4gS.js": {
-    "file": "assets/chevron-right-C8pa-4gS.js",
+  "_chevron-right-BUzV8JEn.js": {
+    "file": "assets/chevron-right-BUzV8JEn.js",
     "name": "chevron-right",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_circle-ZIEtEc3x.js": {
-    "file": "assets/circle-ZIEtEc3x.js",
+  "_circle-DYFDLeEy.js": {
+    "file": "assets/circle-DYFDLeEy.js",
     "name": "circle",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_circle-check-CevjQKsN.js": {
-    "file": "assets/circle-check-CevjQKsN.js",
+  "_circle-check-BLsfr2Pe.js": {
+    "file": "assets/circle-check-BLsfr2Pe.js",
     "name": "circle-check",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_circle-exclamation-point-Bl_T86-J.js": {
-    "file": "assets/circle-exclamation-point-Bl_T86-J.js",
+  "_circle-exclamation-point-BYhTpQ6V.js": {
+    "file": "assets/circle-exclamation-point-BYhTpQ6V.js",
     "name": "circle-exclamation-point",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_corner-down-right-Bpvs5y41.js": {
-    "file": "assets/corner-down-right-Bpvs5y41.js",
+  "_corner-down-right-BgMW6pXT.js": {
+    "file": "assets/corner-down-right-BgMW6pXT.js",
     "name": "corner-down-right",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_dialog-P6PotIDH.js": {
-    "file": "assets/dialog-P6PotIDH.js",
+  "_dialog-Cg1WPZqU.js": {
+    "file": "assets/dialog-Cg1WPZqU.js",
     "name": "dialog",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_download-BOvXRfLe.js": {
-    "file": "assets/download-BOvXRfLe.js",
+  "_download-jRt5MBjj.js": {
+    "file": "assets/download-jRt5MBjj.js",
     "name": "download",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_external-link-zwxNmx6A.js": {
-    "file": "assets/external-link-zwxNmx6A.js",
+  "_external-link-DKi40oky.js": {
+    "file": "assets/external-link-DKi40oky.js",
     "name": "external-link",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_eye-QDdH0n1F.js": {
-    "file": "assets/eye-QDdH0n1F.js",
+  "_eye-BuoXJHJ9.js": {
+    "file": "assets/eye-BuoXJHJ9.js",
     "name": "eye",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_eye-off-BETbK77e.js": {
-    "file": "assets/eye-off-BETbK77e.js",
+  "_eye-off-3Wtydg37.js": {
+    "file": "assets/eye-off-3Wtydg37.js",
     "name": "eye-off",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_file-question-mark-C_kTv4ug.js": {
-    "file": "assets/file-question-mark-C_kTv4ug.js",
+  "_file-question-mark-BUdLPKPJ.js": {
+    "file": "assets/file-question-mark-BUdLPKPJ.js",
     "name": "file-question-mark",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_file-search-In1fbTwz.js": {
-    "file": "assets/file-search-In1fbTwz.js",
+  "_file-search-BKOj2Zhx.js": {
+    "file": "assets/file-search-BKOj2Zhx.js",
     "name": "file-search",
     "imports": [
       "resources/js/app.tsx"
@@ -192,45 +199,45 @@
       "_starCheck-Dr8hGsyU.js"
     ]
   },
-  "_graduation-cap-DblVyNPy.js": {
-    "file": "assets/graduation-cap-DblVyNPy.js",
+  "_graduation-cap-CRHtsgQO.js": {
+    "file": "assets/graduation-cap-CRHtsgQO.js",
     "name": "graduation-cap",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_info-W3EfguHc.js": {
-    "file": "assets/info-W3EfguHc.js",
+  "_info-CW_msl7a.js": {
+    "file": "assets/info-CW_msl7a.js",
     "name": "info",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_input-CC3D0rlb.js": {
-    "file": "assets/input-CC3D0rlb.js",
+  "_input-DM_HvufQ.js": {
+    "file": "assets/input-DM_HvufQ.js",
     "name": "input",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_input-group-L_cQ_Baw.js": {
-    "file": "assets/input-group-L_cQ_Baw.js",
+  "_input-group-DySFUJCJ.js": {
+    "file": "assets/input-group-DySFUJCJ.js",
     "name": "input-group",
     "imports": [
       "resources/js/app.tsx",
-      "_input-CC3D0rlb.js"
+      "_input-DM_HvufQ.js"
     ]
   },
-  "_insights-CKIwqYz4.js": {
-    "file": "assets/insights-CKIwqYz4.js",
+  "_insights-CueAXBEO.js": {
+    "file": "assets/insights-CueAXBEO.js",
     "name": "insights",
     "imports": [
       "resources/js/app.tsx",
       "_skills-DnTN0TZv.js"
     ]
   },
-  "_interviewService-CRR84gT7.js": {
-    "file": "assets/interviewService-CRR84gT7.js",
+  "_interviewService-BgyKC402.js": {
+    "file": "assets/interviewService-BgyKC402.js",
     "name": "interviewService",
     "imports": [
       "resources/js/app.tsx",
@@ -249,64 +256,64 @@
     "file": "assets/labels-CLEOVZjW.js",
     "name": "labels"
   },
-  "_layers-CZdSWEMD.js": {
-    "file": "assets/layers-CZdSWEMD.js",
+  "_layers-MdL3_cFf.js": {
+    "file": "assets/layers-MdL3_cFf.js",
     "name": "layers",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_lightbulb-DCmmp35x.js": {
-    "file": "assets/lightbulb-DCmmp35x.js",
+  "_lightbulb-DDVJmM_u.js": {
+    "file": "assets/lightbulb-DDVJmM_u.js",
     "name": "lightbulb",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_loader-circle-SaCtHli7.js": {
-    "file": "assets/loader-circle-SaCtHli7.js",
+  "_loader-circle-Ctyvqda5.js": {
+    "file": "assets/loader-circle-Ctyvqda5.js",
     "name": "loader-circle",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_lock-DRdcSdyD.js": {
-    "file": "assets/lock-DRdcSdyD.js",
+  "_lock-C7_Je73K.js": {
+    "file": "assets/lock-C7_Je73K.js",
     "name": "lock",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_mail-check-Bjw_FjGt.js": {
-    "file": "assets/mail-check-Bjw_FjGt.js",
+  "_mail-check-DHSiPlvK.js": {
+    "file": "assets/mail-check-DHSiPlvK.js",
     "name": "mail-check",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_message-square-text-B284vSL-.js": {
-    "file": "assets/message-square-text-B284vSL-.js",
+  "_message-square-text-D_Bbx-Xs.js": {
+    "file": "assets/message-square-text-D_Bbx-Xs.js",
     "name": "message-square-text",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_mic-C_tzX6Vw.js": {
-    "file": "assets/mic-C_tzX6Vw.js",
+  "_mic-B2Eao4t3.js": {
+    "file": "assets/mic-B2Eao4t3.js",
     "name": "mic",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_minus-FXFIrBZc.js": {
-    "file": "assets/minus-FXFIrBZc.js",
+  "_minus-CgFxqZcA.js": {
+    "file": "assets/minus-CgFxqZcA.js",
     "name": "minus",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_pencil--dLN1hte.js": {
-    "file": "assets/pencil--dLN1hte.js",
+  "_pencil-BM2uHIzk.js": {
+    "file": "assets/pencil-BM2uHIzk.js",
     "name": "pencil",
     "imports": [
       "resources/js/app.tsx"
@@ -316,61 +323,61 @@
     "file": "assets/personas-kvX2gm0f.js",
     "name": "personas"
   },
-  "_play-C36uZ6ab.js": {
-    "file": "assets/play-C36uZ6ab.js",
+  "_play-Brow2UXN.js": {
+    "file": "assets/play-Brow2UXN.js",
     "name": "play",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_plus-8NJi_eBZ.js": {
-    "file": "assets/plus-8NJi_eBZ.js",
+  "_plus-BYiBiDDo.js": {
+    "file": "assets/plus-BYiBiDDo.js",
     "name": "plus",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_printer-EgvKCiPe.js": {
-    "file": "assets/printer-EgvKCiPe.js",
+  "_printer-BNLlzBCK.js": {
+    "file": "assets/printer-BNLlzBCK.js",
     "name": "printer",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_readinessCheck-BR2Q-EIw.js": {
-    "file": "assets/readinessCheck-BR2Q-EIw.js",
+  "_readinessCheck-DBtb9Sxx.js": {
+    "file": "assets/readinessCheck-DBtb9Sxx.js",
     "name": "readinessCheck",
     "imports": [
       "resources/js/app.tsx",
-      "_insights-CKIwqYz4.js"
+      "_insights-CueAXBEO.js"
     ]
   },
-  "_refresh-cw-Bb-MVaDO.js": {
-    "file": "assets/refresh-cw-Bb-MVaDO.js",
+  "_refresh-cw-BlXibQDG.js": {
+    "file": "assets/refresh-cw-BlXibQDG.js",
     "name": "refresh-cw",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_resourceMeta-CbKKCB0T.js": {
-    "file": "assets/resourceMeta-CbKKCB0T.js",
+  "_resourceMeta-Cn0jMzaU.js": {
+    "file": "assets/resourceMeta-Cn0jMzaU.js",
     "name": "resourceMeta",
     "imports": [
       "resources/js/app.tsx",
-      "_award-B3oVFRKo.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_award-Fll2TMZr.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
-  "_resumeAnalysis-CjaN9iwE.js": {
-    "file": "assets/resumeAnalysis-CjaN9iwE.js",
+  "_resumeAnalysis-YxHsQ4Iv.js": {
+    "file": "assets/resumeAnalysis-YxHsQ4Iv.js",
     "name": "resumeAnalysis",
     "imports": [
       "_skills-DnTN0TZv.js",
       "resources/js/app.tsx"
     ]
   },
-  "_resumeParser-O3qaZFhQ.js": {
-    "file": "assets/resumeParser-O3qaZFhQ.js",
+  "_resumeParser-BgbafJbe.js": {
+    "file": "assets/resumeParser-BgbafJbe.js",
     "name": "resumeParser",
     "imports": [
       "resources/js/app.tsx"
@@ -379,43 +386,43 @@
       "assets/pdf.worker.min-yatZIOMy.mjs"
     ]
   },
-  "_resumeService-BVkctCK5.js": {
-    "file": "assets/resumeService-BVkctCK5.js",
+  "_resumeService-Dt2vhDvD.js": {
+    "file": "assets/resumeService-Dt2vhDvD.js",
     "name": "resumeService",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_rotate-ccw-CApN9ifZ.js": {
-    "file": "assets/rotate-ccw-CApN9ifZ.js",
+  "_rotate-ccw-DUFa0vam.js": {
+    "file": "assets/rotate-ccw-DUFa0vam.js",
     "name": "rotate-ccw",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_rotate-ccw-clock-CMU3xmPx.js": {
-    "file": "assets/rotate-ccw-clock-CMU3xmPx.js",
+  "_rotate-ccw-clock-B8tbsOQo.js": {
+    "file": "assets/rotate-ccw-clock-B8tbsOQo.js",
     "name": "rotate-ccw-clock",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_search-ImU9KZVi.js": {
-    "file": "assets/search-ImU9KZVi.js",
+  "_search-D9Dm4KVE.js": {
+    "file": "assets/search-D9Dm4KVE.js",
     "name": "search",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_separator-CANyc4qt.js": {
-    "file": "assets/separator-CANyc4qt.js",
+  "_separator-DbrDIfJQ.js": {
+    "file": "assets/separator-DbrDIfJQ.js",
     "name": "separator",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_shield-check-BWpiARTF.js": {
-    "file": "assets/shield-check-BWpiARTF.js",
+  "_shield-check-Dzbm8IHD.js": {
+    "file": "assets/shield-check-Dzbm8IHD.js",
     "name": "shield-check",
     "imports": [
       "resources/js/app.tsx"
@@ -425,8 +432,8 @@
     "file": "assets/skills-DnTN0TZv.js",
     "name": "skills"
   },
-  "_sparkles-tnY4ZVK0.js": {
-    "file": "assets/sparkles-tnY4ZVK0.js",
+  "_sparkles-D2unzU1B.js": {
+    "file": "assets/sparkles-D2unzU1B.js",
     "name": "sparkles",
     "imports": [
       "resources/js/app.tsx"
@@ -440,64 +447,64 @@
     "file": "assets/starCheck-Dr8hGsyU.js",
     "name": "starCheck"
   },
-  "_table-yDwCDxAr.js": {
-    "file": "assets/table-yDwCDxAr.js",
+  "_table-CS2s5FE2.js": {
+    "file": "assets/table-CS2s5FE2.js",
     "name": "table",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_tabs-CBmOnI7H.js": {
-    "file": "assets/tabs-CBmOnI7H.js",
+  "_tabs-CHVBHcvD.js": {
+    "file": "assets/tabs-CHVBHcvD.js",
     "name": "tabs",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_target-C6rQrdi3.js": {
-    "file": "assets/target-C6rQrdi3.js",
+  "_target-B6JYPy9m.js": {
+    "file": "assets/target-B6JYPy9m.js",
     "name": "target",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_textarea-dN80dAzB.js": {
-    "file": "assets/textarea-dN80dAzB.js",
+  "_textarea-DGU3GGg_.js": {
+    "file": "assets/textarea-DGU3GGg_.js",
     "name": "textarea",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_trash-CLyntmIw.js": {
-    "file": "assets/trash-CLyntmIw.js",
+  "_trash-C5MOgAy5.js": {
+    "file": "assets/trash-C5MOgAy5.js",
     "name": "trash",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_ui-DsKaR2gu.js": {
-    "file": "assets/ui-DsKaR2gu.js",
+  "_ui-4_B8DKFi.js": {
+    "file": "assets/ui-4_B8DKFi.js",
     "name": "ui",
     "imports": [
       "resources/js/app.tsx",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
-  "_upload-C-D_dypQ.js": {
-    "file": "assets/upload-C-D_dypQ.js",
+  "_upload-Cb567TB7.js": {
+    "file": "assets/upload-Cb567TB7.js",
     "name": "upload",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_useInterviewerVoice-DNeplM2B.js": {
-    "file": "assets/useInterviewerVoice-DNeplM2B.js",
+  "_useInterviewerVoice-D_d80i-D.js": {
+    "file": "assets/useInterviewerVoice-D_d80i-D.js",
     "name": "useInterviewerVoice",
     "imports": [
       "resources/js/app.tsx",
@@ -506,16 +513,16 @@
       "_interviewerAudio-BioQeP2X.js"
     ]
   },
-  "_useLearningProgress-DYRvX6Uf.js": {
-    "file": "assets/useLearningProgress-DYRvX6Uf.js",
+  "_useLearningProgress-CU1LxxDT.js": {
+    "file": "assets/useLearningProgress-CU1LxxDT.js",
     "name": "useLearningProgress",
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js"
+      "_ui-4_B8DKFi.js"
     ]
   },
-  "_useSpeechRecognition-Beq1ag_O.js": {
-    "file": "assets/useSpeechRecognition-Beq1ag_O.js",
+  "_useSpeechRecognition-NS4FJ86Q.js": {
+    "file": "assets/useSpeechRecognition-NS4FJ86Q.js",
     "name": "useSpeechRecognition",
     "isDynamicEntry": true,
     "imports": [
@@ -526,15 +533,15 @@
       "_interviewerAudio-BioQeP2X.js"
     ]
   },
-  "_user-check-BWj8SgSL.js": {
-    "file": "assets/user-check-BWj8SgSL.js",
+  "_user-check-DTVN5cIa.js": {
+    "file": "assets/user-check-DTVN5cIa.js",
     "name": "user-check",
     "imports": [
       "resources/js/app.tsx"
     ]
   },
-  "_volume-2-Dy4TLkaw.js": {
-    "file": "assets/volume-2-Dy4TLkaw.js",
+  "_volume-2-dF5jnDY1.js": {
+    "file": "assets/volume-2-dF5jnDY1.js",
     "name": "volume-2",
     "imports": [
       "resources/js/app.tsx"
@@ -551,7 +558,7 @@
     "src": "node_modules/.pnpm/pdfjs-dist@4.10.38/node_modules/pdfjs-dist/build/pdf.worker.min.mjs"
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-DLDXqReB.js",
+    "file": "assets/app-em_D4nu7.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -567,8 +574,13 @@
       "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
       "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
       "resources/js/modules/m1-user-management/components/ChangePasswordDialog.tsx",
-      "_ProfilePhotoEditor-DbG9QTNS.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
+      "_ProfilePhotoEditor-ICHYbfUM.js",
       "resources/js/modules/m1-user-management/components/RouteGuards.tsx",
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "resources/js/modules/m1-user-management/components/SignInOptions.tsx",
+      "resources/js/modules/m1-user-management/components/office/InterviewPreview.tsx",
+      "resources/js/modules/m1-user-management/components/office/OfficePanel.tsx",
       "resources/js/modules/m1-user-management/pages/ForgotPasswordPage.tsx",
       "resources/js/modules/m1-user-management/pages/LoginPage.tsx",
       "resources/js/modules/m1-user-management/pages/ProfilePage.tsx",
@@ -577,8 +589,8 @@
       "resources/js/modules/m1-user-management/pages/VerifyEmailPage.tsx",
       "resources/js/modules/m2-ai-resume-analyzer/components/AnalysisProgress.tsx",
       "resources/js/modules/m2-ai-resume-analyzer/components/DeleteResumeModal.tsx",
-      "_ResumeReviewPanel-v8RLseVq.js",
-      "_ResumeUploadZone-BrpJ92oC.js",
+      "_ResumeReviewPanel-CsFQGtYw.js",
+      "_ResumeUploadZone-nI4fuaKA.js",
       "resources/js/modules/m2-ai-resume-analyzer/components/ScoreSummaryCard.tsx",
       "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeAnalyzerPage.tsx",
       "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeHistoryPage.tsx",
@@ -617,11 +629,11 @@
       "resources/js/modules/m6-recommendation-tracking/pages/ReportPage.tsx"
     ],
     "css": [
-      "assets/app-BoqzXRam.css"
+      "assets/app-UQOAKGxS.css"
     ]
   },
   "resources/js/modules/admin/a1-user-management/components/ActivityChart.tsx": {
-    "file": "assets/ActivityChart-CmUYX2vy.js",
+    "file": "assets/ActivityChart-DsPXYQbi.js",
     "name": "ActivityChart",
     "src": "resources/js/modules/admin/a1-user-management/components/ActivityChart.tsx",
     "isDynamicEntry": true,
@@ -630,179 +642,195 @@
     ]
   },
   "resources/js/modules/admin/a1-user-management/components/UserStatusBadge.tsx": {
-    "file": "assets/UserStatusBadge-jWSyfxMI.js",
+    "file": "assets/UserStatusBadge-CZjTTIts.js",
     "name": "UserStatusBadge",
     "src": "resources/js/modules/admin/a1-user-management/components/UserStatusBadge.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_ui-4_B8DKFi.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/admin/a1-user-management/pages/AdminDashboardPage.tsx": {
-    "file": "assets/AdminDashboardPage-Dxr5ncKv.js",
+    "file": "assets/AdminDashboardPage-CX5Doq92.js",
     "name": "AdminDashboardPage",
     "src": "resources/js/modules/admin/a1-user-management/pages/AdminDashboardPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
+      "_ui-4_B8DKFi.js",
       "_skills-DnTN0TZv.js",
       "resources/js/modules/admin/a1-user-management/components/ActivityChart.tsx",
-      "_refresh-cw-Bb-MVaDO.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_refresh-cw-BlXibQDG.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/admin/a1-user-management/pages/AdminUserDetailPage.tsx": {
-    "file": "assets/AdminUserDetailPage-D29GQqdD.js",
+    "file": "assets/AdminUserDetailPage-CEzsnVd3.js",
     "name": "AdminUserDetailPage",
     "src": "resources/js/modules/admin/a1-user-management/pages/AdminUserDetailPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_separator-CANyc4qt.js",
-      "_table-yDwCDxAr.js",
+      "_ui-4_B8DKFi.js",
+      "_separator-DbrDIfJQ.js",
+      "_table-CS2s5FE2.js",
       "resources/js/modules/admin/a1-user-management/components/UserStatusBadge.tsx",
-      "_adminUserService-afzSS21Z.js",
+      "_adminUserService-BIHSMOxw.js",
       "_labels-CLEOVZjW.js",
-      "_refresh-cw-Bb-MVaDO.js",
-      "_user-check-BWj8SgSL.js",
-      "_info-W3EfguHc.js",
-      "_message-square-text-B284vSL-.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_refresh-cw-BlXibQDG.js",
+      "_user-check-DTVN5cIa.js",
+      "_info-CW_msl7a.js",
+      "_message-square-text-D_Bbx-Xs.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/admin/a1-user-management/pages/AdminUsersPage.tsx": {
-    "file": "assets/AdminUsersPage-lqX3e4oT.js",
+    "file": "assets/AdminUsersPage-C4QD5Hbd.js",
     "name": "AdminUsersPage",
     "src": "resources/js/modules/admin/a1-user-management/pages/AdminUsersPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_table-yDwCDxAr.js",
+      "_ui-4_B8DKFi.js",
+      "_table-CS2s5FE2.js",
       "resources/js/modules/admin/a1-user-management/components/UserStatusBadge.tsx",
-      "_adminUserService-afzSS21Z.js",
-      "_user-check-BWj8SgSL.js",
-      "_shield-check-BWpiARTF.js",
-      "_refresh-cw-Bb-MVaDO.js",
-      "_search-ImU9KZVi.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_adminUserService-BIHSMOxw.js",
+      "_user-check-DTVN5cIa.js",
+      "_shield-check-Dzbm8IHD.js",
+      "_refresh-cw-BlXibQDG.js",
+      "_search-D9Dm4KVE.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/admin/a2-learning-resources/components/ResourceForm.tsx": {
-    "file": "assets/ResourceForm-B267F1ZF.js",
+    "file": "assets/ResourceForm-DYZedx_p.js",
     "name": "ResourceForm",
     "src": "resources/js/modules/admin/a2-learning-resources/components/ResourceForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_input-CC3D0rlb.js",
+      "_ui-4_B8DKFi.js",
+      "_input-DM_HvufQ.js",
       "_skills-DnTN0TZv.js",
-      "_resourceMeta-CbKKCB0T.js",
-      "_dialog-P6PotIDH.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_award-B3oVFRKo.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_resourceMeta-Cn0jMzaU.js",
+      "_dialog-Cg1WPZqU.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_award-Fll2TMZr.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
   "resources/js/modules/admin/a2-learning-resources/pages/AdminResourcesPage.tsx": {
-    "file": "assets/AdminResourcesPage-BIqxkPv-.js",
+    "file": "assets/AdminResourcesPage-ztXGnhtk.js",
     "name": "AdminResourcesPage",
     "src": "resources/js/modules/admin/a2-learning-resources/pages/AdminResourcesPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_input-group-L_cQ_Baw.js",
-      "_table-yDwCDxAr.js",
+      "_ui-4_B8DKFi.js",
+      "_input-group-DySFUJCJ.js",
+      "_table-CS2s5FE2.js",
       "_skills-DnTN0TZv.js",
-      "_resourceMeta-CbKKCB0T.js",
+      "_resourceMeta-Cn0jMzaU.js",
       "resources/js/modules/admin/a2-learning-resources/components/ResourceForm.tsx",
-      "_target-C6rQrdi3.js",
-      "_layers-CZdSWEMD.js",
-      "_search-ImU9KZVi.js",
-      "_plus-8NJi_eBZ.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_trash-CLyntmIw.js",
-      "_external-link-zwxNmx6A.js",
-      "_pencil--dLN1hte.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_award-B3oVFRKo.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_target-B6JYPy9m.js",
+      "_layers-MdL3_cFf.js",
+      "_search-D9Dm4KVE.js",
+      "_plus-BYiBiDDo.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_trash-C5MOgAy5.js",
+      "_external-link-DKi40oky.js",
+      "_pencil-BM2uHIzk.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_award-Fll2TMZr.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
   "resources/js/modules/dashboard/DashboardPage.tsx": {
-    "file": "assets/DashboardPage-JVmEsr7W.js",
+    "file": "assets/DashboardPage-BdZfQdJ9.js",
     "name": "DashboardPage",
     "src": "resources/js/modules/dashboard/DashboardPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
+      "_ui-4_B8DKFi.js",
       "_skills-DnTN0TZv.js",
-      "_insights-CKIwqYz4.js",
-      "_resourceMeta-CbKKCB0T.js",
-      "_readinessCheck-BR2Q-EIw.js",
+      "_insights-CueAXBEO.js",
+      "_resourceMeta-Cn0jMzaU.js",
+      "_readinessCheck-DBtb9Sxx.js",
       "resources/js/modules/m6-recommendation-tracking/components/SkillProfile.tsx",
-      "_mic-C_tzX6Vw.js",
-      "_award-B3oVFRKo.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_play-C36uZ6ab.js",
-      "_target-C6rQrdi3.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_circle-check-CevjQKsN.js",
-      "_circle-ZIEtEc3x.js",
-      "_layers-CZdSWEMD.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_mic-B2Eao4t3.js",
+      "_award-Fll2TMZr.js",
+      "_sparkles-D2unzU1B.js",
+      "_play-Brow2UXN.js",
+      "_target-B6JYPy9m.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_circle-DYFDLeEy.js",
+      "_layers-MdL3_cFf.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
+  "resources/js/modules/m1-user-management/assets/brief-learn.webp": {
+    "file": "assets/brief-learn-B0ICjhW1.webp",
+    "src": "resources/js/modules/m1-user-management/assets/brief-learn.webp"
+  },
+  "resources/js/modules/m1-user-management/assets/brief-progress.webp": {
+    "file": "assets/brief-progress-BlShuiOz.webp",
+    "src": "resources/js/modules/m1-user-management/assets/brief-progress.webp"
+  },
+  "resources/js/modules/m1-user-management/assets/brief-ready.webp": {
+    "file": "assets/brief-ready-dVb8JzBZ.webp",
+    "src": "resources/js/modules/m1-user-management/assets/brief-ready.webp"
+  },
+  "resources/js/modules/m1-user-management/assets/brief-resume.webp": {
+    "file": "assets/brief-resume-28EqiFWh.webp",
+    "src": "resources/js/modules/m1-user-management/assets/brief-resume.webp"
+  },
   "resources/js/modules/m1-user-management/components/AsciiJourney.tsx": {
-    "file": "assets/AsciiJourney-CoKW-vSM.js",
+    "file": "assets/AsciiJourney-B3wFY1X3.js",
     "name": "AsciiJourney",
     "src": "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
     "isDynamicEntry": true,
@@ -811,385 +839,495 @@
     ]
   },
   "resources/js/modules/m1-user-management/components/AuthLayout.tsx": {
-    "file": "assets/AuthLayout-a1jeXr6O.js",
+    "file": "assets/AuthLayout-Bp4Kffut.js",
     "name": "AuthLayout",
     "src": "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_input-group-L_cQ_Baw.js",
-      "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_circle-check-CevjQKsN.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js",
-      "_input-CC3D0rlb.js"
+      "_input-group-DySFUJCJ.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js",
+      "_input-DM_HvufQ.js",
+      "resources/js/modules/m1-user-management/components/AsciiJourney.tsx"
     ]
   },
   "resources/js/modules/m1-user-management/components/ChangePasswordDialog.tsx": {
-    "file": "assets/ChangePasswordDialog-tyQbj35N.js",
+    "file": "assets/ChangePasswordDialog-ClFNIcw5.js",
     "name": "ChangePasswordDialog",
     "src": "resources/js/modules/m1-user-management/components/ChangePasswordDialog.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_dialog-P6PotIDH.js",
-      "_input-group-L_cQ_Baw.js",
-      "_ui-DsKaR2gu.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_dialog-Cg1WPZqU.js",
+      "_input-group-DySFUJCJ.js",
+      "_ui-4_B8DKFi.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
+    ]
+  },
+  "resources/js/modules/m1-user-management/components/JourneyMessages.tsx": {
+    "file": "assets/JourneyMessages-CdbPsDO1.js",
+    "name": "JourneyMessages",
+    "src": "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "resources/js/modules/m1-user-management/components/AsciiJourney.tsx"
     ]
   },
   "resources/js/modules/m1-user-management/components/RouteGuards.tsx": {
-    "file": "assets/RouteGuards-BUDI3Y5m.js",
+    "file": "assets/RouteGuards-Ctio44SM.js",
     "name": "RouteGuards",
     "src": "resources/js/modules/m1-user-management/components/RouteGuards.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_ui-4_B8DKFi.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
+    ]
+  },
+  "resources/js/modules/m1-user-management/components/SidePanel.tsx": {
+    "file": "assets/SidePanel-BV7cmvXd.js",
+    "name": "SidePanel",
+    "src": "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx"
+    ],
+    "dynamicImports": [
+      "resources/js/modules/m1-user-management/components/office/OfficePanel.tsx"
+    ]
+  },
+  "resources/js/modules/m1-user-management/components/SignInOptions.tsx": {
+    "file": "assets/SignInOptions-CPO6tqSu.js",
+    "name": "SignInOptions",
+    "src": "resources/js/modules/m1-user-management/components/SignInOptions.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "_loader-circle-Ctyvqda5.js"
+    ]
+  },
+  "resources/js/modules/m1-user-management/components/office/InterviewPreview.tsx": {
+    "file": "assets/InterviewPreview-CU3mY-mW.js",
+    "name": "InterviewPreview",
+    "src": "resources/js/modules/m1-user-management/components/office/InterviewPreview.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
+      "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx",
+      "_interviewStrings-eaWt2jrf.js",
+      "_answerCoach-C3E7KQIv.js",
+      "_personas-kvX2gm0f.js",
+      "_dialog-Cg1WPZqU.js",
+      "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
+      "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
+      "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
+      "_starCheck-Dr8hGsyU.js",
+      "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
+      "_volume-2-dF5jnDY1.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_eye-BuoXJHJ9.js",
+      "_eye-off-3Wtydg37.js",
+      "_play-Brow2UXN.js",
+      "_rotate-ccw-DUFa0vam.js"
+    ]
+  },
+  "resources/js/modules/m1-user-management/components/office/OfficePanel.tsx": {
+    "file": "assets/OfficePanel-DPci8b5B.js",
+    "name": "OfficePanel",
+    "src": "resources/js/modules/m1-user-management/components/office/OfficePanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.tsx",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
+      "resources/js/modules/m1-user-management/components/office/InterviewPreview.tsx",
+      "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
+      "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
+      "_dialog-Cg1WPZqU.js",
+      "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx",
+      "_personas-kvX2gm0f.js",
+      "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
+      "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
+      "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
+      "_starCheck-Dr8hGsyU.js",
+      "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
+      "_volume-2-dF5jnDY1.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_eye-BuoXJHJ9.js",
+      "_eye-off-3Wtydg37.js",
+      "_play-Brow2UXN.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_interviewStrings-eaWt2jrf.js",
+      "_answerCoach-C3E7KQIv.js"
+    ],
+    "assets": [
+      "assets/brief-learn-B0ICjhW1.webp",
+      "assets/brief-progress-BlShuiOz.webp",
+      "assets/brief-ready-dVb8JzBZ.webp",
+      "assets/brief-resume-28EqiFWh.webp"
     ]
   },
   "resources/js/modules/m1-user-management/pages/ForgotPasswordPage.tsx": {
-    "file": "assets/ForgotPasswordPage-YMR8GjGY.js",
+    "file": "assets/ForgotPasswordPage-BTaq3cMn.js",
     "name": "ForgotPasswordPage",
     "src": "resources/js/modules/m1-user-management/pages/ForgotPasswordPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
-      "_loader-circle-SaCtHli7.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_input-group-L_cQ_Baw.js",
-      "_input-CC3D0rlb.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_input-group-DySFUJCJ.js",
+      "_input-DM_HvufQ.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
       "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_circle-check-CevjQKsN.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js"
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js"
     ]
   },
   "resources/js/modules/m1-user-management/pages/LoginPage.tsx": {
-    "file": "assets/LoginPage-DXtfJeiV.js",
+    "file": "assets/LoginPage-3sxvBmYt.js",
     "name": "LoginPage",
     "src": "resources/js/modules/m1-user-management/pages/LoginPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
-      "_loader-circle-SaCtHli7.js",
-      "_input-group-L_cQ_Baw.js",
-      "_input-CC3D0rlb.js",
+      "resources/js/modules/m1-user-management/components/SignInOptions.tsx",
+      "_loader-circle-Ctyvqda5.js",
+      "_input-group-DySFUJCJ.js",
+      "_input-DM_HvufQ.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
       "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_circle-check-CevjQKsN.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js"
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js"
     ]
   },
   "resources/js/modules/m1-user-management/pages/ProfilePage.tsx": {
-    "file": "assets/ProfilePage-CaMdncND.js",
+    "file": "assets/ProfilePage-CEIvsxFj.js",
     "name": "ProfilePage",
     "src": "resources/js/modules/m1-user-management/pages/ProfilePage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_insights-CueAXBEO.js",
       "resources/js/modules/m1-user-management/components/ChangePasswordDialog.tsx",
-      "_ProfilePhotoEditor-DbG9QTNS.js",
-      "_pencil--dLN1hte.js",
-      "_message-square-text-B284vSL-.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
+      "_ProfilePhotoEditor-ICHYbfUM.js",
+      "_pencil-BM2uHIzk.js",
+      "_message-square-text-D_Bbx-Xs.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
       "_skills-DnTN0TZv.js",
-      "_input-group-L_cQ_Baw.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js",
-      "_upload-C-D_dypQ.js",
-      "_trash-CLyntmIw.js"
+      "_input-group-DySFUJCJ.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js",
+      "_upload-Cb567TB7.js",
+      "_trash-C5MOgAy5.js"
     ]
   },
   "resources/js/modules/m1-user-management/pages/RegisterPage.tsx": {
-    "file": "assets/RegisterPage-BkNh-5NR.js",
+    "file": "assets/RegisterPage-CmT4Y9Vu.js",
     "name": "RegisterPage",
     "src": "resources/js/modules/m1-user-management/pages/RegisterPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
-      "_mail-check-Bjw_FjGt.js",
-      "_loader-circle-SaCtHli7.js",
-      "_input-group-L_cQ_Baw.js",
-      "_input-CC3D0rlb.js",
+      "resources/js/modules/m1-user-management/components/SignInOptions.tsx",
+      "_mail-check-DHSiPlvK.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_input-group-DySFUJCJ.js",
+      "_input-DM_HvufQ.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
       "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_circle-check-CevjQKsN.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js"
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js"
     ]
   },
   "resources/js/modules/m1-user-management/pages/ResetPasswordPage.tsx": {
-    "file": "assets/ResetPasswordPage-B8VptYj8.js",
+    "file": "assets/ResetPasswordPage-CB-aYs8o.js",
     "name": "ResetPasswordPage",
     "src": "resources/js/modules/m1-user-management/pages/ResetPasswordPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
-      "_loader-circle-SaCtHli7.js",
-      "_input-group-L_cQ_Baw.js",
-      "_input-CC3D0rlb.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_input-group-DySFUJCJ.js",
+      "_input-DM_HvufQ.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
       "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_circle-check-CevjQKsN.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js"
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js"
     ]
   },
   "resources/js/modules/m1-user-management/pages/VerifyEmailPage.tsx": {
-    "file": "assets/VerifyEmailPage-Dm-d7nyO.js",
+    "file": "assets/VerifyEmailPage-6p20IYmd.js",
     "name": "VerifyEmailPage",
     "src": "resources/js/modules/m1-user-management/pages/VerifyEmailPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "resources/js/modules/m1-user-management/components/AuthLayout.tsx",
-      "_mail-check-Bjw_FjGt.js",
-      "_loader-circle-SaCtHli7.js",
-      "_input-group-L_cQ_Baw.js",
-      "_input-CC3D0rlb.js",
+      "_mail-check-DHSiPlvK.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_input-group-DySFUJCJ.js",
+      "_input-DM_HvufQ.js",
+      "resources/js/modules/m1-user-management/components/JourneyMessages.tsx",
       "resources/js/modules/m1-user-management/components/AsciiJourney.tsx",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_circle-check-CevjQKsN.js",
-      "_eye-off-BETbK77e.js",
-      "_eye-QDdH0n1F.js"
+      "resources/js/modules/m1-user-management/components/SidePanel.tsx",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_eye-off-3Wtydg37.js",
+      "_eye-BuoXJHJ9.js"
     ]
   },
   "resources/js/modules/m2-ai-resume-analyzer/components/AnalysisProgress.tsx": {
-    "file": "assets/AnalysisProgress-CcJeHyMY.js",
+    "file": "assets/AnalysisProgress-dhCHlUU-.js",
     "name": "AnalysisProgress",
     "src": "resources/js/modules/m2-ai-resume-analyzer/components/AnalysisProgress.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_circle-check-CevjQKsN.js",
-      "_loader-circle-SaCtHli7.js",
-      "_circle-ZIEtEc3x.js"
+      "_circle-check-BLsfr2Pe.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_circle-DYFDLeEy.js"
     ]
   },
   "resources/js/modules/m2-ai-resume-analyzer/components/DeleteResumeModal.tsx": {
-    "file": "assets/DeleteResumeModal-CFzxAX5S.js",
+    "file": "assets/DeleteResumeModal-CcVh9QlD.js",
     "name": "DeleteResumeModal",
     "src": "resources/js/modules/m2-ai-resume-analyzer/components/DeleteResumeModal.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_resumeService-BVkctCK5.js",
-      "_trash-CLyntmIw.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_ui-4_B8DKFi.js",
+      "_resumeService-Dt2vhDvD.js",
+      "_trash-C5MOgAy5.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/m2-ai-resume-analyzer/components/ScoreSummaryCard.tsx": {
-    "file": "assets/ScoreSummaryCard-CTPQLo8m.js",
+    "file": "assets/ScoreSummaryCard-BfV4Ea0H.js",
     "name": "ScoreSummaryCard",
     "src": "resources/js/modules/m2-ai-resume-analyzer/components/ScoreSummaryCard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_resumeAnalysis-CjaN9iwE.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
+      "_ui-4_B8DKFi.js",
+      "_resumeAnalysis-YxHsQ4Iv.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
       "_skills-DnTN0TZv.js"
     ]
   },
   "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeAnalyzerPage.tsx": {
-    "file": "assets/ResumeAnalyzerPage-CNj-3cht.js",
+    "file": "assets/ResumeAnalyzerPage-Biy33AzS.js",
     "name": "ResumeAnalyzerPage",
     "src": "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeAnalyzerPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_tabs-CBmOnI7H.js",
+      "_ui-4_B8DKFi.js",
+      "_tabs-CHVBHcvD.js",
       "_skills-DnTN0TZv.js",
       "resources/js/modules/m2-ai-resume-analyzer/components/AnalysisProgress.tsx",
-      "_ResumeUploadZone-BrpJ92oC.js",
-      "_resumeAnalysis-CjaN9iwE.js",
-      "_resumeParser-O3qaZFhQ.js",
-      "_resumeService-BVkctCK5.js",
-      "_rotate-ccw-clock-CMU3xmPx.js",
-      "_shield-check-BWpiARTF.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_file-search-In1fbTwz.js",
-      "_lightbulb-DCmmp35x.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_circle-ZIEtEc3x.js"
+      "_ResumeUploadZone-nI4fuaKA.js",
+      "_resumeAnalysis-YxHsQ4Iv.js",
+      "_resumeParser-BgbafJbe.js",
+      "_resumeService-Dt2vhDvD.js",
+      "_rotate-ccw-clock-B8tbsOQo.js",
+      "_shield-check-Dzbm8IHD.js",
+      "_sparkles-D2unzU1B.js",
+      "_file-search-BKOj2Zhx.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_circle-DYFDLeEy.js"
     ]
   },
   "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeHistoryPage.tsx": {
-    "file": "assets/ResumeHistoryPage-DRsoSlMA.js",
+    "file": "assets/ResumeHistoryPage-DsMKJQ4j.js",
     "name": "ResumeHistoryPage",
     "src": "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeHistoryPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_table-yDwCDxAr.js",
+      "_ui-4_B8DKFi.js",
+      "_table-CS2s5FE2.js",
       "resources/js/modules/m2-ai-resume-analyzer/components/DeleteResumeModal.tsx",
-      "_resumeService-BVkctCK5.js",
-      "_plus-8NJi_eBZ.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_trash-CLyntmIw.js",
-      "_eye-QDdH0n1F.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_resumeService-Dt2vhDvD.js",
+      "_plus-BYiBiDDo.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_trash-C5MOgAy5.js",
+      "_eye-BuoXJHJ9.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeResultPage.tsx": {
-    "file": "assets/ResumeResultPage-Ri-ioN2w.js",
+    "file": "assets/ResumeResultPage-grlGe1Dz.js",
     "name": "ResumeResultPage",
     "src": "resources/js/modules/m2-ai-resume-analyzer/pages/ResumeResultPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_separator-CANyc4qt.js",
+      "_ui-4_B8DKFi.js",
+      "_separator-DbrDIfJQ.js",
       "_skills-DnTN0TZv.js",
       "resources/js/modules/m2-ai-resume-analyzer/components/DeleteResumeModal.tsx",
-      "_ResumeReviewPanel-v8RLseVq.js",
+      "_ResumeReviewPanel-CsFQGtYw.js",
       "resources/js/modules/m2-ai-resume-analyzer/components/ScoreSummaryCard.tsx",
-      "_resumeAnalysis-CjaN9iwE.js",
-      "_resumeParser-O3qaZFhQ.js",
-      "_resumeService-BVkctCK5.js",
-      "_file-question-mark-C_kTv4ug.js",
-      "_download-BOvXRfLe.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_trash-CLyntmIw.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_circle-check-CevjQKsN.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_lightbulb-DCmmp35x.js"
+      "_resumeAnalysis-YxHsQ4Iv.js",
+      "_resumeParser-BgbafJbe.js",
+      "_resumeService-Dt2vhDvD.js",
+      "_file-question-mark-BUdLPKPJ.js",
+      "_download-jRt5MBjj.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_trash-C5MOgAy5.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_lightbulb-DDVJmM_u.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/MockInterviewModule.tsx": {
-    "file": "assets/MockInterviewModule-DVHm8Nwc.js",
+    "file": "assets/MockInterviewModule-xvKYUKtZ.js",
     "name": "MockInterviewModule",
     "src": "resources/js/modules/m3-mock-interview/MockInterviewModule.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js",
-      "_readinessCheck-BR2Q-EIw.js",
+      "_readinessCheck-DBtb9Sxx.js",
       "resources/js/modules/m3-mock-interview/components/setup/SetupPage.tsx",
       "resources/js/modules/m3-mock-interview/components/room/InterviewRoom.tsx",
       "resources/js/modules/m3-mock-interview/components/ReportView.tsx",
       "resources/js/modules/m3-mock-interview/components/FeedbackView.tsx",
-      "_interviewService-CRR84gT7.js",
-      "_useSpeechRecognition-Beq1ag_O.js",
+      "_interviewService-BgyKC402.js",
+      "_useSpeechRecognition-NS4FJ86Q.js",
       "_speechAnalysis-Crl0GMfs.js",
       "_answerStatus-aTjwPFW5.js",
       "_focus-p-wOJ8N_.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
       "_personas-kvX2gm0f.js",
-      "_useInterviewerVoice-DNeplM2B.js",
+      "_useInterviewerVoice-D_d80i-D.js",
       "_interviewStrings-eaWt2jrf.js",
       "_interviewerAudio-BioQeP2X.js",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
       "resources/js/modules/m3-mock-interview/components/shared/Choice.tsx",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_rotate-ccw-clock-CMU3xmPx.js",
-      "_target-C6rQrdi3.js",
-      "_volume-2-Dy4TLkaw.js",
-      "_mic-C_tzX6Vw.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_rotate-ccw-clock-B8tbsOQo.js",
+      "_target-B6JYPy9m.js",
+      "_volume-2-dF5jnDY1.js",
+      "_mic-B2Eao4t3.js",
       "_followUp-yCWiuF5R.js",
       "_starCheck-Dr8hGsyU.js",
+      "_answerCoach-C3E7KQIv.js",
       "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
       "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
       "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
-      "_lightbulb-DCmmp35x.js",
-      "_eye-QDdH0n1F.js",
-      "_eye-off-BETbK77e.js",
-      "_play-C36uZ6ab.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_eye-BuoXJHJ9.js",
+      "_eye-off-3Wtydg37.js",
+      "_play-Brow2UXN.js",
       "resources/js/modules/m3-mock-interview/components/room/AnswerCard.tsx",
       "resources/js/modules/m3-mock-interview/components/room/TranscriptText.tsx",
       "resources/js/modules/m3-mock-interview/components/room/SuggestedAnswer.tsx",
-      "_chevron-down-dcr65wUO.js",
-      "_upload-C-D_dypQ.js",
-      "_arrow-right-DWZa8SNH.js",
+      "_chevron-down-CSu8vFVc.js",
+      "_upload-Cb567TB7.js",
+      "_arrow-right-CLvwaCGb.js",
       "resources/js/modules/m3-mock-interview/components/room/QuestionPanel.tsx",
-      "_lock-DRdcSdyD.js",
-      "_corner-down-right-Bpvs5y41.js",
+      "_lock-C7_Je73K.js",
+      "_corner-down-right-BgMW6pXT.js",
       "resources/js/modules/m3-mock-interview/components/FollowUpNote.tsx",
-      "_download-BOvXRfLe.js",
-      "_plus-8NJi_eBZ.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_minus-FXFIrBZc.js",
+      "_download-jRt5MBjj.js",
+      "_plus-BYiBiDDo.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_minus-CgFxqZcA.js",
       "resources/js/modules/m3-mock-interview/components/RetryPractice.tsx",
-      "_sparkles-tnY4ZVK0.js"
+      "_sparkles-D2unzU1B.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/FeedbackView.tsx": {
-    "file": "assets/FeedbackView-BK_7e1Ty.js",
+    "file": "assets/FeedbackView-rznOKOPL.js",
     "name": "FeedbackView",
     "src": "resources/js/modules/m3-mock-interview/components/FeedbackView.tsx",
     "isDynamicEntry": true,
@@ -1202,35 +1340,35 @@
       "resources/js/modules/m3-mock-interview/components/FollowUpNote.tsx",
       "resources/js/modules/m3-mock-interview/components/RetryPractice.tsx",
       "_followUp-yCWiuF5R.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_eye-off-BETbK77e.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_plus-8NJi_eBZ.js",
-      "_minus-FXFIrBZc.js",
-      "_dialog-P6PotIDH.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_sparkles-D2unzU1B.js",
+      "_eye-off-3Wtydg37.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_plus-BYiBiDDo.js",
+      "_minus-CgFxqZcA.js",
+      "_dialog-Cg1WPZqU.js",
       "_speechAnalysis-Crl0GMfs.js",
-      "_corner-down-right-Bpvs5y41.js",
-      "_useSpeechRecognition-Beq1ag_O.js",
+      "_corner-down-right-BgMW6pXT.js",
+      "_useSpeechRecognition-NS4FJ86Q.js",
       "_starCheck-Dr8hGsyU.js",
       "_interviewerAudio-BioQeP2X.js",
-      "_textarea-dN80dAzB.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_mic-C_tzX6Vw.js"
+      "_textarea-DGU3GGg_.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_mic-B2Eao4t3.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/FollowUpNote.tsx": {
-    "file": "assets/FollowUpNote-D0jRKBId.js",
+    "file": "assets/FollowUpNote-CrfU4dFA.js",
     "name": "FollowUpNote",
     "src": "resources/js/modules/m3-mock-interview/components/FollowUpNote.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_corner-down-right-Bpvs5y41.js"
+      "_corner-down-right-BgMW6pXT.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/ReportView.tsx": {
-    "file": "assets/ReportView-C-gwbBg4.js",
+    "file": "assets/ReportView-CnTqflPR.js",
     "name": "ReportView",
     "src": "resources/js/modules/m3-mock-interview/components/ReportView.tsx",
     "isDynamicEntry": true,
@@ -1244,60 +1382,60 @@
       "_focus-p-wOJ8N_.js",
       "_personas-kvX2gm0f.js",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_rotate-ccw-clock-CMU3xmPx.js",
-      "_download-BOvXRfLe.js",
-      "_plus-8NJi_eBZ.js",
-      "_target-C6rQrdi3.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_minus-FXFIrBZc.js",
-      "_corner-down-right-Bpvs5y41.js",
-      "_dialog-P6PotIDH.js"
+      "_rotate-ccw-clock-B8tbsOQo.js",
+      "_download-jRt5MBjj.js",
+      "_plus-BYiBiDDo.js",
+      "_target-B6JYPy9m.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_minus-CgFxqZcA.js",
+      "_corner-down-right-BgMW6pXT.js",
+      "_dialog-Cg1WPZqU.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/RetryPractice.tsx": {
-    "file": "assets/RetryPractice-a71vXepw.js",
+    "file": "assets/RetryPractice-DWiaZBfr.js",
     "name": "RetryPractice",
     "src": "resources/js/modules/m3-mock-interview/components/RetryPractice.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_useSpeechRecognition-Beq1ag_O.js",
+      "_useSpeechRecognition-NS4FJ86Q.js",
       "_starCheck-Dr8hGsyU.js",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_textarea-dN80dAzB.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_mic-C_tzX6Vw.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_sparkles-tnY4ZVK0.js",
+      "_textarea-DGU3GGg_.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_mic-B2Eao4t3.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_sparkles-D2unzU1B.js",
       "_followUp-yCWiuF5R.js",
       "_speechAnalysis-Crl0GMfs.js",
       "_interviewerAudio-BioQeP2X.js",
-      "_dialog-P6PotIDH.js"
+      "_dialog-Cg1WPZqU.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/SkillTrend.tsx": {
-    "file": "assets/SkillTrend-yrxGyHWY.js",
+    "file": "assets/SkillTrend-t9VeGYPE.js",
     "name": "SkillTrend",
     "src": "resources/js/modules/m3-mock-interview/components/SkillTrend.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
+      "_ui-4_B8DKFi.js",
       "_focus-p-wOJ8N_.js",
-      "_target-C6rQrdi3.js",
-      "_minus-FXFIrBZc.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_target-B6JYPy9m.js",
+      "_minus-CgFxqZcA.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx": {
-    "file": "assets/InterviewerAvatar-B6dnAIvQ.js",
+    "file": "assets/InterviewerAvatar-BpUZ2Ipy.js",
     "name": "InterviewerAvatar",
     "src": "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
     "isDynamicEntry": true,
@@ -1307,7 +1445,7 @@
     ]
   },
   "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx": {
-    "file": "assets/InterviewerVideo-CwCLrdoU.js",
+    "file": "assets/InterviewerVideo-Bzr-xbSx.js",
     "name": "InterviewerVideo",
     "src": "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
     "isDynamicEntry": true,
@@ -1318,7 +1456,7 @@
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/AnswerCard.tsx": {
-    "file": "assets/AnswerCard-C3FfqJ2P.js",
+    "file": "assets/AnswerCard-DyOe38ct.js",
     "name": "AnswerCard",
     "src": "resources/js/modules/m3-mock-interview/components/room/AnswerCard.tsx",
     "isDynamicEntry": true,
@@ -1329,22 +1467,22 @@
       "resources/js/modules/m3-mock-interview/components/room/TranscriptText.tsx",
       "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
       "resources/js/modules/m3-mock-interview/components/room/SuggestedAnswer.tsx",
-      "_textarea-dN80dAzB.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_upload-C-D_dypQ.js",
-      "_info-W3EfguHc.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_loader-circle-SaCtHli7.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_mic-C_tzX6Vw.js",
-      "_dialog-P6PotIDH.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_upload-Cb567TB7.js",
+      "_info-CW_msl7a.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_mic-B2Eao4t3.js",
+      "_dialog-Cg1WPZqU.js",
       "_starCheck-Dr8hGsyU.js",
-      "_lightbulb-DCmmp35x.js",
-      "_chevron-down-dcr65wUO.js"
+      "_lightbulb-DDVJmM_u.js",
+      "_chevron-down-CSu8vFVc.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx": {
-    "file": "assets/AnswerGuide-CNhebJql.js",
+    "file": "assets/AnswerGuide-YGFdXkI2.js",
     "name": "AnswerGuide",
     "src": "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
     "isDynamicEntry": true,
@@ -1354,7 +1492,7 @@
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/InterviewRoom.tsx": {
-    "file": "assets/InterviewRoom-B2UJ2Squ.js",
+    "file": "assets/InterviewRoom-DboFzxMF.js",
     "name": "InterviewRoom",
     "src": "resources/js/modules/m3-mock-interview/components/room/InterviewRoom.tsx",
     "isDynamicEntry": true,
@@ -1365,47 +1503,48 @@
       "_speechAnalysis-Crl0GMfs.js",
       "_followUp-yCWiuF5R.js",
       "_focus-p-wOJ8N_.js",
-      "_starCheck-Dr8hGsyU.js",
-      "_useSpeechRecognition-Beq1ag_O.js",
+      "_answerCoach-C3E7KQIv.js",
+      "_useSpeechRecognition-NS4FJ86Q.js",
       "_answerStatus-aTjwPFW5.js",
-      "_useInterviewerVoice-DNeplM2B.js",
-      "_interviewService-CRR84gT7.js",
+      "_useInterviewerVoice-D_d80i-D.js",
+      "_interviewService-BgyKC402.js",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
       "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx",
       "resources/js/modules/m3-mock-interview/components/room/AnswerCard.tsx",
       "resources/js/modules/m3-mock-interview/components/room/QuestionPanel.tsx",
-      "_corner-down-right-Bpvs5y41.js",
+      "_corner-down-right-BgMW6pXT.js",
+      "_starCheck-Dr8hGsyU.js",
       "_interviewerAudio-BioQeP2X.js",
-      "_dialog-P6PotIDH.js",
+      "_dialog-Cg1WPZqU.js",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
       "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
       "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
-      "_volume-2-Dy4TLkaw.js",
-      "_lightbulb-DCmmp35x.js",
-      "_eye-QDdH0n1F.js",
-      "_eye-off-BETbK77e.js",
-      "_play-C36uZ6ab.js",
-      "_rotate-ccw-CApN9ifZ.js",
+      "_volume-2-dF5jnDY1.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_eye-BuoXJHJ9.js",
+      "_eye-off-3Wtydg37.js",
+      "_play-Brow2UXN.js",
+      "_rotate-ccw-DUFa0vam.js",
       "resources/js/modules/m3-mock-interview/components/room/TranscriptText.tsx",
       "resources/js/modules/m3-mock-interview/components/room/SuggestedAnswer.tsx",
-      "_chevron-down-dcr65wUO.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_upload-C-D_dypQ.js",
-      "_info-W3EfguHc.js",
-      "_loader-circle-SaCtHli7.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_mic-C_tzX6Vw.js",
-      "_lock-DRdcSdyD.js"
+      "_chevron-down-CSu8vFVc.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_upload-Cb567TB7.js",
+      "_info-CW_msl7a.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_mic-B2Eao4t3.js",
+      "_lock-C7_Je73K.js"
     ],
     "dynamicImports": [
       "node_modules/.pnpm/@mediapipe+tasks-vision@1.2.3/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs",
-      "_useSpeechRecognition-Beq1ag_O.js"
+      "_useSpeechRecognition-NS4FJ86Q.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/QuestionPanel.tsx": {
-    "file": "assets/QuestionPanel-CywNQGc7.js",
+    "file": "assets/QuestionPanel-hsAGqP7D.js",
     "name": "QuestionPanel",
     "src": "resources/js/modules/m3-mock-interview/components/room/QuestionPanel.tsx",
     "isDynamicEntry": true,
@@ -1413,34 +1552,34 @@
       "resources/js/app.tsx",
       "_answerStatus-aTjwPFW5.js",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_lock-DRdcSdyD.js",
-      "_chevron-down-dcr65wUO.js",
-      "_dialog-P6PotIDH.js"
+      "_lock-C7_Je73K.js",
+      "_chevron-down-CSu8vFVc.js",
+      "_dialog-Cg1WPZqU.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx": {
-    "file": "assets/RoomParts-RjjAfOO1.js",
+    "file": "assets/RoomParts-AfB0nMj9.js",
     "name": "RoomParts",
     "src": "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_dialog-P6PotIDH.js"
+      "_dialog-Cg1WPZqU.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/SuggestedAnswer.tsx": {
-    "file": "assets/SuggestedAnswer-BVYL-kqS.js",
+    "file": "assets/SuggestedAnswer-C4kpZS9a.js",
     "name": "SuggestedAnswer",
     "src": "resources/js/modules/m3-mock-interview/components/room/SuggestedAnswer.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_lightbulb-DCmmp35x.js",
-      "_chevron-down-dcr65wUO.js"
+      "_lightbulb-DDVJmM_u.js",
+      "_chevron-down-CSu8vFVc.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/TranscriptText.tsx": {
-    "file": "assets/TranscriptText-CctjolmO.js",
+    "file": "assets/TranscriptText-DGADrlQ9.js",
     "name": "TranscriptText",
     "src": "resources/js/modules/m3-mock-interview/components/room/TranscriptText.tsx",
     "isDynamicEntry": true,
@@ -1450,7 +1589,7 @@
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx": {
-    "file": "assets/VideoStage-CdbXJeU4.js",
+    "file": "assets/VideoStage-BSguuZKn.js",
     "name": "VideoStage",
     "src": "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx",
     "isDynamicEntry": true,
@@ -1461,17 +1600,17 @@
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
       "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
       "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
-      "_volume-2-Dy4TLkaw.js",
-      "_lightbulb-DCmmp35x.js",
-      "_eye-QDdH0n1F.js",
-      "_eye-off-BETbK77e.js",
-      "_play-C36uZ6ab.js",
-      "_rotate-ccw-CApN9ifZ.js",
+      "_volume-2-dF5jnDY1.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_eye-BuoXJHJ9.js",
+      "_eye-off-3Wtydg37.js",
+      "_play-Brow2UXN.js",
+      "_rotate-ccw-DUFa0vam.js",
       "_starCheck-Dr8hGsyU.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx": {
-    "file": "assets/VoiceMeter-DGnDnTpl.js",
+    "file": "assets/VoiceMeter-BRiCqZSo.js",
     "name": "VoiceMeter",
     "src": "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
     "isDynamicEntry": true,
@@ -1480,7 +1619,7 @@
     ]
   },
   "resources/js/modules/m3-mock-interview/components/setup/SetupPage.tsx": {
-    "file": "assets/SetupPage-DEczOSCB.js",
+    "file": "assets/SetupPage-nCasmqt0.js",
     "name": "SetupPage",
     "src": "resources/js/modules/m3-mock-interview/components/setup/SetupPage.tsx",
     "isDynamicEntry": true,
@@ -1489,29 +1628,29 @@
       "_skills-DnTN0TZv.js",
       "_personas-kvX2gm0f.js",
       "_focus-p-wOJ8N_.js",
-      "_useInterviewerVoice-DNeplM2B.js",
+      "_useInterviewerVoice-D_d80i-D.js",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
       "resources/js/modules/m3-mock-interview/components/shared/Choice.tsx",
-      "_ui-DsKaR2gu.js",
+      "_ui-4_B8DKFi.js",
       "_interviewStrings-eaWt2jrf.js",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_rotate-ccw-clock-CMU3xmPx.js",
-      "_target-C6rQrdi3.js",
-      "_volume-2-Dy4TLkaw.js",
-      "_mic-C_tzX6Vw.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_rotate-ccw-clock-B8tbsOQo.js",
+      "_target-B6JYPy9m.js",
+      "_volume-2-dF5jnDY1.js",
+      "_mic-B2Eao4t3.js",
       "_interviewerAudio-BioQeP2X.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/components/shared/Choice.tsx": {
-    "file": "assets/Choice-Bw-KWogO.js",
+    "file": "assets/Choice-D3XrfePV.js",
     "name": "Choice",
     "src": "resources/js/modules/m3-mock-interview/components/shared/Choice.tsx",
     "isDynamicEntry": true,
@@ -1520,46 +1659,46 @@
     ]
   },
   "resources/js/modules/m3-mock-interview/pages/InterviewHistoryPage.tsx": {
-    "file": "assets/InterviewHistoryPage-CMWQZhlt.js",
+    "file": "assets/InterviewHistoryPage-BRwOF07I.js",
     "name": "InterviewHistoryPage",
     "src": "resources/js/modules/m3-mock-interview/pages/InterviewHistoryPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_insights-CKIwqYz4.js",
-      "_interviewService-CRR84gT7.js",
+      "_ui-4_B8DKFi.js",
+      "_insights-CueAXBEO.js",
+      "_interviewService-BgyKC402.js",
       "_labels-CLEOVZjW.js",
       "resources/js/modules/m3-mock-interview/components/SkillTrend.tsx",
-      "_table-yDwCDxAr.js",
-      "_play-C36uZ6ab.js",
-      "_mic-C_tzX6Vw.js",
-      "_award-B3oVFRKo.js",
-      "_message-square-text-B284vSL-.js",
-      "_trash-CLyntmIw.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
+      "_table-CS2s5FE2.js",
+      "_play-Brow2UXN.js",
+      "_mic-B2Eao4t3.js",
+      "_award-Fll2TMZr.js",
+      "_message-square-text-D_Bbx-Xs.js",
+      "_trash-C5MOgAy5.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
       "_skills-DnTN0TZv.js",
       "_answerStatus-aTjwPFW5.js",
       "_focus-p-wOJ8N_.js",
-      "_target-C6rQrdi3.js",
-      "_minus-FXFIrBZc.js"
+      "_target-B6JYPy9m.js",
+      "_minus-CgFxqZcA.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/pages/InterviewSessionPage.tsx": {
-    "file": "assets/InterviewSessionPage-C8rcxOjH.js",
+    "file": "assets/InterviewSessionPage-DAtFNiIe.js",
     "name": "InterviewSessionPage",
     "src": "resources/js/modules/m3-mock-interview/pages/InterviewSessionPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_interviewService-CRR84gT7.js",
+      "_ui-4_B8DKFi.js",
+      "_interviewService-BgyKC402.js",
       "_personas-kvX2gm0f.js",
       "_focus-p-wOJ8N_.js",
       "_followUp-yCWiuF5R.js",
@@ -1567,190 +1706,191 @@
       "resources/js/modules/m3-mock-interview/components/FollowUpNote.tsx",
       "resources/js/modules/m3-mock-interview/components/RetryPractice.tsx",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_message-square-text-B284vSL-.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_download-BOvXRfLe.js",
-      "_trash-CLyntmIw.js",
-      "_chevron-down-dcr65wUO.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_plus-8NJi_eBZ.js",
-      "_minus-FXFIrBZc.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
+      "_message-square-text-D_Bbx-Xs.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_download-jRt5MBjj.js",
+      "_trash-C5MOgAy5.js",
+      "_chevron-down-CSu8vFVc.js",
+      "_sparkles-D2unzU1B.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_plus-BYiBiDDo.js",
+      "_minus-CgFxqZcA.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
       "_answerStatus-aTjwPFW5.js",
       "_starCheck-Dr8hGsyU.js",
-      "_corner-down-right-Bpvs5y41.js",
-      "_useSpeechRecognition-Beq1ag_O.js",
+      "_corner-down-right-BgMW6pXT.js",
+      "_useSpeechRecognition-NS4FJ86Q.js",
       "_speechAnalysis-Crl0GMfs.js",
       "_interviewerAudio-BioQeP2X.js",
-      "_mic-C_tzX6Vw.js",
-      "_arrow-right-DWZa8SNH.js"
+      "_mic-B2Eao4t3.js",
+      "_arrow-right-CLvwaCGb.js"
     ]
   },
   "resources/js/modules/m3-mock-interview/pages/MockInterviewPage.tsx": {
-    "file": "assets/MockInterviewPage-DFS7OD4o.js",
+    "file": "assets/MockInterviewPage-B4_uMhf5.js",
     "name": "MockInterviewPage",
     "src": "resources/js/modules/m3-mock-interview/pages/MockInterviewPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "resources/js/modules/m3-mock-interview/MockInterviewModule.tsx",
-      "_ui-DsKaR2gu.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js",
-      "_readinessCheck-BR2Q-EIw.js",
+      "_readinessCheck-DBtb9Sxx.js",
       "resources/js/modules/m3-mock-interview/components/setup/SetupPage.tsx",
       "_personas-kvX2gm0f.js",
       "_focus-p-wOJ8N_.js",
-      "_useInterviewerVoice-DNeplM2B.js",
+      "_useInterviewerVoice-D_d80i-D.js",
       "_interviewStrings-eaWt2jrf.js",
       "_interviewerAudio-BioQeP2X.js",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerAvatar.tsx",
       "resources/js/modules/m3-mock-interview/components/shared/Choice.tsx",
       "resources/js/modules/m3-mock-interview/components/room/RoomParts.tsx",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_rotate-ccw-clock-CMU3xmPx.js",
-      "_target-C6rQrdi3.js",
-      "_volume-2-Dy4TLkaw.js",
-      "_mic-C_tzX6Vw.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_rotate-ccw-clock-B8tbsOQo.js",
+      "_target-B6JYPy9m.js",
+      "_volume-2-dF5jnDY1.js",
+      "_mic-B2Eao4t3.js",
       "resources/js/modules/m3-mock-interview/components/room/InterviewRoom.tsx",
       "_speechAnalysis-Crl0GMfs.js",
       "_followUp-yCWiuF5R.js",
       "_starCheck-Dr8hGsyU.js",
-      "_useSpeechRecognition-Beq1ag_O.js",
+      "_answerCoach-C3E7KQIv.js",
+      "_useSpeechRecognition-NS4FJ86Q.js",
       "_answerStatus-aTjwPFW5.js",
-      "_interviewService-CRR84gT7.js",
+      "_interviewService-BgyKC402.js",
       "resources/js/modules/m3-mock-interview/components/room/VideoStage.tsx",
       "resources/js/modules/m3-mock-interview/components/avatar/InterviewerVideo.tsx",
       "resources/js/modules/m3-mock-interview/components/room/AnswerGuide.tsx",
       "resources/js/modules/m3-mock-interview/components/room/VoiceMeter.tsx",
-      "_lightbulb-DCmmp35x.js",
-      "_eye-QDdH0n1F.js",
-      "_eye-off-BETbK77e.js",
-      "_play-C36uZ6ab.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_eye-BuoXJHJ9.js",
+      "_eye-off-3Wtydg37.js",
+      "_play-Brow2UXN.js",
       "resources/js/modules/m3-mock-interview/components/room/AnswerCard.tsx",
       "resources/js/modules/m3-mock-interview/components/room/TranscriptText.tsx",
       "resources/js/modules/m3-mock-interview/components/room/SuggestedAnswer.tsx",
-      "_chevron-down-dcr65wUO.js",
-      "_upload-C-D_dypQ.js",
-      "_arrow-right-DWZa8SNH.js",
+      "_chevron-down-CSu8vFVc.js",
+      "_upload-Cb567TB7.js",
+      "_arrow-right-CLvwaCGb.js",
       "resources/js/modules/m3-mock-interview/components/room/QuestionPanel.tsx",
-      "_lock-DRdcSdyD.js",
-      "_corner-down-right-Bpvs5y41.js",
+      "_lock-C7_Je73K.js",
+      "_corner-down-right-BgMW6pXT.js",
       "resources/js/modules/m3-mock-interview/components/ReportView.tsx",
       "resources/js/modules/m3-mock-interview/components/FollowUpNote.tsx",
-      "_download-BOvXRfLe.js",
-      "_plus-8NJi_eBZ.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_minus-FXFIrBZc.js",
+      "_download-jRt5MBjj.js",
+      "_plus-BYiBiDDo.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_minus-CgFxqZcA.js",
       "resources/js/modules/m3-mock-interview/components/FeedbackView.tsx",
       "resources/js/modules/m3-mock-interview/components/RetryPractice.tsx",
-      "_sparkles-tnY4ZVK0.js"
+      "_sparkles-D2unzU1B.js"
     ]
   },
   "resources/js/modules/m4-interview-readiness/components/AssessmentResultView.tsx": {
-    "file": "assets/AssessmentResultView-DLG9kVQD.js",
+    "file": "assets/AssessmentResultView-DIxVGyPf.js",
     "name": "AssessmentResultView",
     "src": "resources/js/modules/m4-interview-readiness/components/AssessmentResultView.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_alert-DEBmLGKw.js",
-      "_separator-CANyc4qt.js",
-      "_tabs-CBmOnI7H.js",
-      "_assessmentEngine-DBPHTFQW.js",
-      "_lightbulb-DCmmp35x.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_circle-check-CevjQKsN.js",
-      "_target-C6rQrdi3.js",
-      "_printer-EgvKCiPe.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_info-W3EfguHc.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_alert-CNmn6yKX.js",
+      "_separator-DbrDIfJQ.js",
+      "_tabs-CHVBHcvD.js",
+      "_assessmentEngine-B7eiN9AG.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_target-B6JYPy9m.js",
+      "_printer-BNLlzBCK.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_info-CW_msl7a.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js"
     ]
   },
   "resources/js/modules/m4-interview-readiness/components/AssessmentWizard.tsx": {
-    "file": "assets/AssessmentWizard-DpwaPNKc.js",
+    "file": "assets/AssessmentWizard-1e6wXzxe.js",
     "name": "AssessmentWizard",
     "src": "resources/js/modules/m4-interview-readiness/components/AssessmentWizard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_separator-CANyc4qt.js",
+      "_ui-4_B8DKFi.js",
+      "_separator-DbrDIfJQ.js",
       "_skills-DnTN0TZv.js",
-      "_assessmentEngine-DBPHTFQW.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_circle-check-CevjQKsN.js",
-      "_circle-ZIEtEc3x.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_insights-CKIwqYz4.js"
+      "_assessmentEngine-B7eiN9AG.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_sparkles-D2unzU1B.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_circle-DYFDLeEy.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_insights-CueAXBEO.js"
     ]
   },
   "resources/js/modules/m4-interview-readiness/pages/ReadinessPage.tsx": {
-    "file": "assets/ReadinessPage-q754ikWF.js",
+    "file": "assets/ReadinessPage-Dk8bnLlI.js",
     "name": "ReadinessPage",
     "src": "resources/js/modules/m4-interview-readiness/pages/ReadinessPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js",
       "resources/js/modules/m4-interview-readiness/components/AssessmentResultView.tsx",
       "resources/js/modules/m4-interview-readiness/components/AssessmentWizard.tsx",
-      "_assessmentEngine-DBPHTFQW.js",
-      "_readinessCheck-BR2Q-EIw.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_alert-DEBmLGKw.js",
-      "_separator-CANyc4qt.js",
-      "_tabs-CBmOnI7H.js",
-      "_lightbulb-DCmmp35x.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_target-C6rQrdi3.js",
-      "_printer-EgvKCiPe.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_circle-ZIEtEc3x.js"
+      "_assessmentEngine-B7eiN9AG.js",
+      "_readinessCheck-DBtb9Sxx.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_alert-CNmn6yKX.js",
+      "_separator-DbrDIfJQ.js",
+      "_tabs-CHVBHcvD.js",
+      "_lightbulb-DDVJmM_u.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_target-B6JYPy9m.js",
+      "_printer-BNLlzBCK.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_sparkles-D2unzU1B.js",
+      "_circle-DYFDLeEy.js"
     ]
   },
   "resources/js/modules/m5-learning-recommendation/components/ProgressSlider.tsx": {
-    "file": "assets/ProgressSlider-Drpr_6ed.js",
+    "file": "assets/ProgressSlider-CZSlx_F5.js",
     "name": "ProgressSlider",
     "src": "resources/js/modules/m5-learning-recommendation/components/ProgressSlider.tsx",
     "isDynamicEntry": true,
@@ -1759,97 +1899,97 @@
     ]
   },
   "resources/js/modules/m5-learning-recommendation/components/ResourceCard.tsx": {
-    "file": "assets/ResourceCard-CLE1A5U3.js",
+    "file": "assets/ResourceCard-Bs6Gjcvs.js",
     "name": "ResourceCard",
     "src": "resources/js/modules/m5-learning-recommendation/components/ResourceCard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
+      "_ui-4_B8DKFi.js",
       "_skills-DnTN0TZv.js",
-      "_resourceMeta-CbKKCB0T.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_bookmark-dueFiFrT.js",
-      "_external-link-zwxNmx6A.js",
-      "_circle-check-CevjQKsN.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_award-B3oVFRKo.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_resourceMeta-Cn0jMzaU.js",
+      "_sparkles-D2unzU1B.js",
+      "_bookmark-DYOvnbYJ.js",
+      "_external-link-DKi40oky.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_award-Fll2TMZr.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
   "resources/js/modules/m5-learning-recommendation/pages/LearningPage.tsx": {
-    "file": "assets/LearningPage-DUGMB38k.js",
+    "file": "assets/LearningPage-C_5KMh6o.js",
     "name": "LearningPage",
     "src": "resources/js/modules/m5-learning-recommendation/pages/LearningPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_alert-DEBmLGKw.js",
-      "_input-group-L_cQ_Baw.js",
-      "_tabs-CBmOnI7H.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_alert-CNmn6yKX.js",
+      "_input-group-DySFUJCJ.js",
+      "_tabs-CHVBHcvD.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js",
-      "_readinessCheck-BR2Q-EIw.js",
+      "_readinessCheck-DBtb9Sxx.js",
       "resources/js/modules/m5-learning-recommendation/components/ResourceCard.tsx",
-      "_useLearningProgress-DYRvX6Uf.js",
-      "_resourceMeta-CbKKCB0T.js",
-      "_target-C6rQrdi3.js",
-      "_bookmark-dueFiFrT.js",
-      "_info-W3EfguHc.js",
-      "_search-ImU9KZVi.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_external-link-zwxNmx6A.js",
-      "_award-B3oVFRKo.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_useLearningProgress-CU1LxxDT.js",
+      "_resourceMeta-Cn0jMzaU.js",
+      "_target-B6JYPy9m.js",
+      "_bookmark-DYOvnbYJ.js",
+      "_info-CW_msl7a.js",
+      "_search-D9Dm4KVE.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_sparkles-D2unzU1B.js",
+      "_external-link-DKi40oky.js",
+      "_award-Fll2TMZr.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
   "resources/js/modules/m5-learning-recommendation/pages/ResourceDetailPage.tsx": {
-    "file": "assets/ResourceDetailPage-XAWX97Hi.js",
+    "file": "assets/ResourceDetailPage-X6kBlrJR.js",
     "name": "ResourceDetailPage",
     "src": "resources/js/modules/m5-learning-recommendation/pages/ResourceDetailPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_separator-CANyc4qt.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_separator-DbrDIfJQ.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js",
       "resources/js/modules/m5-learning-recommendation/components/ProgressSlider.tsx",
-      "_useLearningProgress-DYRvX6Uf.js",
-      "_resourceMeta-CbKKCB0T.js",
-      "_file-question-mark-C_kTv4ug.js",
-      "_rotate-ccw-CApN9ifZ.js",
-      "_arrow-left-3NW2GaLr.js",
-      "_external-link-zwxNmx6A.js",
-      "_bookmark-dueFiFrT.js",
-      "_play-C36uZ6ab.js",
-      "_circle-check-CevjQKsN.js",
-      "_trash-CLyntmIw.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js",
-      "_award-B3oVFRKo.js",
-      "_graduation-cap-DblVyNPy.js"
+      "_useLearningProgress-CU1LxxDT.js",
+      "_resourceMeta-Cn0jMzaU.js",
+      "_file-question-mark-BUdLPKPJ.js",
+      "_rotate-ccw-DUFa0vam.js",
+      "_arrow-left-DRkqhhq2.js",
+      "_external-link-DKi40oky.js",
+      "_bookmark-DYOvnbYJ.js",
+      "_play-Brow2UXN.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_trash-C5MOgAy5.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js",
+      "_award-Fll2TMZr.js",
+      "_graduation-cap-CRHtsgQO.js"
     ]
   },
   "resources/js/modules/m6-recommendation-tracking/components/SkillProfile.tsx": {
-    "file": "assets/SkillProfile-CtBM_RRQ.js",
+    "file": "assets/SkillProfile-xyrOzpef.js",
     "name": "SkillProfile",
     "src": "resources/js/modules/m6-recommendation-tracking/components/SkillProfile.tsx",
     "isDynamicEntry": true,
@@ -1858,63 +1998,63 @@
     ]
   },
   "resources/js/modules/m6-recommendation-tracking/pages/ProgressPage.tsx": {
-    "file": "assets/ProgressPage-YUiOXggy.js",
+    "file": "assets/ProgressPage-CU3j3Cxv.js",
     "name": "ProgressPage",
     "src": "resources/js/modules/m6-recommendation-tracking/pages/ProgressPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_insights-CKIwqYz4.js",
-      "_readinessCheck-BR2Q-EIw.js",
-      "_assessmentEngine-DBPHTFQW.js",
+      "_ui-4_B8DKFi.js",
+      "_insights-CueAXBEO.js",
+      "_readinessCheck-DBtb9Sxx.js",
+      "_assessmentEngine-B7eiN9AG.js",
       "_skills-DnTN0TZv.js",
-      "_refresh-cw-Bb-MVaDO.js",
-      "_mic-C_tzX6Vw.js",
-      "_message-square-text-B284vSL-.js",
-      "_target-C6rQrdi3.js",
-      "_file-search-In1fbTwz.js",
-      "_chevron-right-C8pa-4gS.js",
-      "_award-B3oVFRKo.js",
-      "_sparkles-tnY4ZVK0.js",
-      "_graduation-cap-DblVyNPy.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_refresh-cw-BlXibQDG.js",
+      "_mic-B2Eao4t3.js",
+      "_message-square-text-D_Bbx-Xs.js",
+      "_target-B6JYPy9m.js",
+      "_file-search-BKOj2Zhx.js",
+      "_chevron-right-BUzV8JEn.js",
+      "_award-Fll2TMZr.js",
+      "_sparkles-D2unzU1B.js",
+      "_graduation-cap-CRHtsgQO.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   },
   "resources/js/modules/m6-recommendation-tracking/pages/ReportPage.tsx": {
-    "file": "assets/ReportPage-DO5h5wbP.js",
+    "file": "assets/ReportPage-Yf4lklqM.js",
     "name": "ReportPage",
     "src": "resources/js/modules/m6-recommendation-tracking/pages/ReportPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
-      "_ui-DsKaR2gu.js",
-      "_insights-CKIwqYz4.js",
+      "_ui-4_B8DKFi.js",
+      "_insights-CueAXBEO.js",
       "_skills-DnTN0TZv.js",
-      "_assessmentEngine-DBPHTFQW.js",
-      "_readinessCheck-BR2Q-EIw.js",
+      "_assessmentEngine-B7eiN9AG.js",
+      "_readinessCheck-DBtb9Sxx.js",
       "resources/js/modules/m6-recommendation-tracking/components/SkillProfile.tsx",
-      "_mic-C_tzX6Vw.js",
-      "_layers-CZdSWEMD.js",
-      "_user-check-BWj8SgSL.js",
-      "_arrow-right-DWZa8SNH.js",
-      "_award-B3oVFRKo.js",
-      "_lock-DRdcSdyD.js",
-      "_target-C6rQrdi3.js",
-      "_printer-EgvKCiPe.js",
-      "_dialog-P6PotIDH.js",
-      "_input-CC3D0rlb.js",
-      "_textarea-dN80dAzB.js",
-      "_circle-check-CevjQKsN.js",
-      "_info-W3EfguHc.js",
-      "_circle-exclamation-point-Bl_T86-J.js",
-      "_loader-circle-SaCtHli7.js"
+      "_mic-B2Eao4t3.js",
+      "_layers-MdL3_cFf.js",
+      "_user-check-DTVN5cIa.js",
+      "_arrow-right-CLvwaCGb.js",
+      "_award-Fll2TMZr.js",
+      "_lock-C7_Je73K.js",
+      "_target-B6JYPy9m.js",
+      "_printer-BNLlzBCK.js",
+      "_dialog-Cg1WPZqU.js",
+      "_input-DM_HvufQ.js",
+      "_textarea-DGU3GGg_.js",
+      "_circle-check-BLsfr2Pe.js",
+      "_info-CW_msl7a.js",
+      "_circle-exclamation-point-BYhTpQ6V.js",
+      "_loader-circle-Ctyvqda5.js"
     ]
   }
 }
