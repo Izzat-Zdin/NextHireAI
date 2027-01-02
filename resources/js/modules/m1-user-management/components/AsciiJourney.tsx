@@ -258,7 +258,8 @@ function AsciiCanvas({ className, cell, scene, stillAt }: { className?: string; 
     const loop = (now: number) => {
       if (now - last >= FRAME_MS) {
         last = now
-        draw((now - started) / 1000)
+        // The first frame can carry a time just before `started`.
+        draw(Math.max(0, now - started) / 1000)
       }
       frame = requestAnimationFrame(loop)
     }

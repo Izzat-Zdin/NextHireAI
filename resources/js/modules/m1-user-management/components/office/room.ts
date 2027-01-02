@@ -41,16 +41,35 @@ const glow = (color: number, k = 1) => new T.MeshStandardMaterial({ color: 0, em
 interface RoomOptions {
   /** Top and height (px) of the free part of the panel; the room is centred in it. */
   area: () => [number, number]
-  /** The mouse is on the chair or the monitor. */
-  onHover: (hovering: boolean, event: PointerEvent) => void
-  /** The view is moving in to the monitor, or back out to the room. */
-  onEnter: () => void
+  /** The markers on the objects, in the order of SPOTS. The room keeps them in place while it turns. */
+  markers: () => (HTMLElement | null)[]
+  /** The mouse is on one of the objects (its place in SPOTS), or on none of them. */
+  onHover: (spot: number | null) => void
+  /** The view is moving in to an object, or back out to the room. */
+  onEnter: (spot: number) => void
   onLeave: () => void
   /** The monitor is close enough to show a page on it, or not any more. */
   onNear: (near: boolean) => void
   /** Where the corners of the monitor's screen are on the panel, in pixels. */
   onCorners: (corners: Corner[]) => void
 }
+
+interface Spot {
+  /** Where the marker sits. */
+  at: [number, number, number]
+  /** For a close-up: the point to look at, the direction to look from and the distance. */
+  look: [number, number, number]
+  from: [number, number, number]
+  distance: number
+}
+/** The objects that open a module: monitor, poster, sofa, bookshelf and plant. The monitor has its own close-up. */
+const SPOTS: Spot[] = [
+  { at: [-0.1, 3, -3.1], look: [0, 0, 0], from: [0, 0, 1], distance: 0 },
+  { at: [-3.88, 3, 2.1], look: [-3.88, 2.85, 2.1], from: [1, 0.1, -0.22], distance: 9.5 },
+  { at: [-3, 1.95, 1.8], look: [-3, 1, 1.85], from: [1, 0.38, -0.12], distance: 13.5 },
+  { at: [-3.3, 3.2, -2.3], look: [-3.5, 3.3, -2.35], from: [1, 0.12, 0.3], distance: 11 },
+  { at: [3.1, 2.9, -2.75], look: [3, 2, -2.75], from: [-0.5, 0.25, 1], distance: 13.5 },
+]
 
 /** The theme colours of the room, as hex. */
 export interface RoomColours {
@@ -63,7 +82,7 @@ export interface RoomColours {
 }
 
 /** Throws when the browser cannot show 3D. */
-export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover, onEnter, onLeave, onNear, onCorners }: RoomOptions) {
+export function makeRoom(host: HTMLElement, first: RoomColours, { area, markers, onHover, onEnter, onLeave, onNear, onCorners }: RoomOptions) {
   const canvas = document.createElement("canvas")
   canvas.className = "absolute inset-0 size-full touch-pan-y"
   canvas.setAttribute("aria-hidden", "true")
@@ -285,12 +304,20 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
   })
 
   // poster with a light behind it
+  let count = G.children.length
+  const added = () => {
+    const list = G.children.slice(count)
+    count = G.children.length
+    return list
+  }
   const neonM = glow(0xffffff, 1.9)
   const neon = add(new T.BoxGeometry(0.03, 2.16, 1.56), neonM, -3.97, 2.95, 2.1)
   neon.castShadow = false
   box(0.07, 2.06, 1.46, black, -3.92, 1.92, 2.1, 0.01)
   const po = add(new T.PlaneGeometry(1.34, 1.94), M(0xffffff, { map: posterTex, roughness: 0.8 }), -3.88, 2.95, 2.1)
   po.rotation.y = Math.PI / 2
+
+  const posterParts = added()
 
   // shelves
   const shelf = (y: number, z: number, L: number) => box(0.95, 0.13, L, wood, -3.5, y, z, 0.02)
@@ -307,6 +334,8 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
   const f2 = add(new T.PlaneGeometry(0.5, 0.62), M(0x4a3b42), 0, 0.375, 0.032, fr)
   f2.rotation.x = -0.18
   cyl(0.28, 0.22, 0.5, white, -3.5, 3.78, -3.2)
+
+  const shelfParts = added()
 
   // sofa
   const so = grp(-3, 0, 1.85)
@@ -485,6 +514,36 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
   LI.castShadow = LI.receiveShadow = true
   pl.add(LI)
 
+  // The objects of SPOTS. Under the mouse they get a bright edge: a slightly bigger copy, seen from the inside.
+  const spotParts: T.Object3D[][] = [[ch, mo], posterParts, [so], shelfParts, [pl]],
+    edgeM = new T.MeshBasicMaterial({ color: 0xffe3c2, side: T.BackSide, toneMapped: false }),
+    edges = spotParts.map((parts) => {
+      const solid: T.Mesh[] = []
+      for (const o of parts)
+        o.traverse((m) => {
+          if (m instanceof T.Mesh && !(m instanceof T.InstancedMesh) && m.geometry.type !== "PlaneGeometry") solid.push(m)
+        })
+      return solid.map((m) => {
+        const geo = m.geometry.clone(),
+          p = geo.attributes.position,
+          n = geo.attributes.normal
+        for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * 0.04, p.getY(i) + n.getY(i) * 0.04, p.getZ(i) + n.getZ(i) * 0.04)
+        const edge = new T.Mesh(geo, edgeM)
+        edge.visible = false
+        edge.raycast = () => {}
+        m.add(edge)
+        return edge
+      })
+    }),
+    // what lights up a little with the edge, and how much
+    warm: [number, T.MeshStandardMaterial, number][] = [
+      [0, seat, 0.16],
+      [0, bezel, 0.45],
+      [2, navy, 0.16],
+      [2, navy2, 0.16],
+      [4, leafM, 0.14],
+    ]
+
   // lights: cool evening outside, warm room
   const sky = new T.HemisphereLight(0xffffff, 0x3a2448, 1.15)
   S.add(sky)
@@ -543,7 +602,7 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
     glass.emissive.set(colours.window)
     for (const l of lamps) l.color.set(colours.lamp)
     bulbM.emissive.copy(blend(colours.lamp, white.color, 0.5))
-    for (const m of [seat, bezel]) m.emissive.copy(light)
+    for (const [, m] of warm) m.emissive.copy(light)
     neonM.emissive.copy(light)
     for (const l of neonLights) l.color.copy(light)
     sky.color.copy(blend(0xe8e4ff, light, 0.25))
@@ -575,6 +634,7 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
   O.maxPolarAngle = 1.38
   C.position.copy(home).multiplyScalar(36).add(O.target)
   interface Flight {
+    spot: number
     k: number
     goal: number
     on: boolean
@@ -604,32 +664,35 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
   observer.observe(canvas)
   size()
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches
-  // hover and click: the chair and the screen both open the interview
+  // hover and click
   const ray = new T.Raycaster(),
     pt = new T.Vector2(),
     V = new T.Vector3(),
+    /** The place in SPOTS of the object that `o` is part of, or -1. */
     part = (o: T.Object3D | null) => {
-      for (; o; o = o.parent) if (o === ch || o === mo) return o
-      return null
+      for (; o; o = o.parent) for (let i = 0; i < spotParts.length; i++) if (spotParts[i].includes(o)) return i
+      return -1
     }
   const hit = (e: PointerEvent) => {
     const b = canvas.getBoundingClientRect()
     pt.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2)
     ray.setFromCamera(pt, C)
     const h = ray.intersectObjects(G.children, true)[0]
-    return h ? part(h.object) : null
+    return h ? part(h.object) : -1
   }
   let held = false,
-    hot = false,
-    lit = 0,
+    hot = -1,
     down: Corner | null = null,
     sway = 0,
     mix = 1,
     last = 0
-  const setHot = (v: boolean, e?: PointerEvent) => {
-    hot = v
-    canvas.style.cursor = held ? "grabbing" : v ? "pointer" : "grab"
-    if (e) onHover(v, e)
+  const setHot = (spot: number) => {
+    canvas.style.cursor = held ? "grabbing" : spot < 0 ? "grab" : "pointer"
+    if (spot === hot) return
+    edges[hot]?.forEach((edge) => (edge.visible = false))
+    edges[spot]?.forEach((edge) => (edge.visible = true))
+    hot = spot
+    onHover(spot < 0 ? null : spot)
   }
   O.addEventListener("start", () => {
     held = true
@@ -644,39 +707,51 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
   canvas.addEventListener("pointermove", (e) => {
     if (fly) return
     const dragged = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6
-    setHot(!dragged && !!hit(e), e)
+    setHot(dragged ? -1 : hit(e))
   })
-  canvas.addEventListener("pointerleave", (e) => setHot(false, e))
+  canvas.addEventListener("pointerleave", (e) => {
+    // A marker reports its own hover, and does so before this event.
+    if (!markers().some((marker) => marker && marker.contains(e.relatedTarget as Node | null))) setHot(-1)
+  })
   canvas.addEventListener("pointerup", (e) => {
     const d = down
     down = null
     if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6) return
     if (fly && fly.goal > 0.5) leave()
-    else if (hit(e)) enter()
+    else {
+      const spot = hit(e)
+      if (spot >= 0) enter(spot)
+    }
   })
   const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2)
-  // goal: 0 = the whole room, 1 = the monitor, up to MAX = closer to the monitor
+  // goal: 0 = the whole room, 1 = the object, up to MAX = closer to it
   const MAX = 1.42,
-    enter = (goal = 1) => {
+    enter = (spot: number, goal = 1) => {
       if (fly) {
-        fly.goal = goal
+        // On the way back from another object: finish that first.
+        if (fly.spot === spot) fly.goal = goal
         return
       }
-      setHot(false, new PointerEvent("pointerleave"))
+      setHot(-1)
       O.enabled = false
       O.enableDamping = false
       G.updateMatrixWorld(true)
-      const to = sc.getWorldPosition(new T.Vector3()),
-        n = new T.Vector3(-0.1, 0.2, 1).normalize().transformDirection(sc.matrixWorld)
+      const { look, from, distance } = SPOTS[spot],
+        to = spot ? G.localToWorld(new T.Vector3(...look)) : sc.getWorldPosition(new T.Vector3()),
+        n = spot
+          ? new T.Vector3(...from).transformDirection(G.matrixWorld)
+          : new T.Vector3(-0.1, 0.2, 1).normalize().transformDirection(sc.matrixWorld),
+        away = spot ? distance * Math.max(1, 1.15 / C.aspect) : Math.max(3.05 / 0.3527 / C.aspect, 2.15 / 0.3527)
       fly = {
+        spot,
         k: 0,
         goal,
         on: false,
         near: false,
         from: C.position.clone(),
         look0: O.target.clone(),
-        pos: to.clone().addScaledVector(n, Math.max(3.05 / 0.3527 / C.aspect, 2.15 / 0.3527)),
-        look1: to.clone().add(new T.Vector3(0, -0.12, 0)),
+        pos: to.clone().addScaledVector(n, away),
+        look1: to.clone().add(new T.Vector3(0, spot ? 0 : -0.12, 0)),
       }
     }
   const leave = () => {
@@ -690,7 +765,7 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
         to = Math.max(0, Math.min(MAX, now - e.deltaY * (e.deltaMode ? 33 : 1) * 0.0022))
       if (to === now) return
       e.preventDefault()
-      enter(to < 0.03 ? 0 : to)
+      enter(fly ? fly.spot : 0, to < 0.03 ? 0 : to)
     },
     { passive: false },
   )
@@ -706,13 +781,23 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
       return [((V.x + 1) / 2) * b.width, ((1 - V.y) / 2) * b.height] as Corner
     })
   }
+  /** Keeps the markers on their objects. */
+  const placeMarkers = () => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    markers().forEach((marker, i) => {
+      if (!marker) return
+      G.localToWorld(V.set(...SPOTS[i].at)).project(C)
+      marker.style.transform = `translate(${((V.x + 1) / 2) * w}px, ${((1 - V.y) / 2) * h}px)`
+    })
+  }
   let request = 0
   const frameFn = (n: number) => {
     const dt = Math.min(0.05, (n - last) / 1000 || 0)
     last = n
     if (!calm) {
       if (!fly) {
-        mix += ((held || hot ? 0 : 1) - mix) * dt * 2
+        mix += ((held || hot >= 0 ? 0 : 1) - mix) * dt * 2
         sway += dt * mix
         G.rotation.y = Math.sin(sway * 0.42) * 0.11
       }
@@ -720,9 +805,7 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
       dot.position.set(Math.cos(-disc.rotation.y) * 0.07, dot.position.y, -0.43 + Math.sin(-disc.rotation.y) * 0.07)
       cd.intensity = 2 + Math.sin(n * 0.009) * 0.25 + Math.sin(n * 0.023) * 0.2
     }
-    lit += ((hot ? 1 : 0) - lit) * Math.min(1, dt * 10)
-    seat.emissiveIntensity = lit * 0.42
-    bezel.emissiveIntensity = lit * 0.9
+    for (const [spot, m, k] of warm) m.emissiveIntensity += ((hot === spot ? k : 0) - m.emissiveIntensity) * Math.min(1, dt * 10)
     if (fly) {
       const gap = fly.goal - fly.k,
         step = calm ? 9 : dt / 1.5
@@ -733,28 +816,36 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
       V.lerpVectors(fly.look0, fly.look1, e)
       if (more) C.position.lerp(fly.look1, more * 0.9)
       C.lookAt(V)
-      R.toneMappingExposure = EXP - e * 0.77
-      ch.position.set(-0.35 - e * 1.75, 0, -0.85 + e * 0.5)
-      ch.rotation.y = 2.65 - e * 1.1
       C.updateMatrixWorld()
-      if (fly.k > 0.8) onCorners(cor())
+      if (!fly.spot) {
+        // The room gets darker around the monitor and the chair moves out of the way.
+        R.toneMappingExposure = EXP - e * 0.77
+        ch.position.set(-0.35 - e * 1.75, 0, -0.85 + e * 0.5)
+        ch.rotation.y = 2.65 - e * 1.1
+        if (fly.k > 0.8) onCorners(cor())
+      }
       const on = fly.k > (fly.on ? 0.5 : 0.6),
         near = fly.k > 0.95
       if (on !== fly.on) {
         fly.on = on
-        if (on) onEnter()
+        if (on) onEnter(fly.spot)
         else onLeave()
       }
       if (near !== fly.near) {
         fly.near = near
-        onNear(near)
+        onNear(near && !fly.spot)
       }
       if (fly.k <= 0 && fly.goal === 0) {
         fly = null
         R.toneMappingExposure = EXP
         O.enabled = O.enableDamping = true
       }
-    } else O.update()
+    } else {
+      O.update()
+      G.updateMatrixWorld()
+      C.updateMatrixWorld()
+      placeMarkers()
+    }
     R.render(S, C)
     request = requestAnimationFrame(frameFn)
   }
@@ -775,5 +866,5 @@ export function makeRoom(host: HTMLElement, first: RoomColours, { area, onHover,
     R.forceContextLoss()
     canvas.remove()
   }
-  return { enter: () => enter(), leave, paint, dispose }
+  return { enter: (spot: number) => enter(spot), hover: (spot: number) => !fly && setHot(spot), leave, paint, dispose }
 }
