@@ -8,7 +8,10 @@ import { Brand, JourneyMessages, MessageBars, PANEL_CLASS, PANEL_MESSAGE, type B
 import { InterviewPreview } from "./InterviewPreview"
 import { makeRoom, type Corner, type RoomColours } from "./room"
 
-/** What the monitor shows, one module at a time. The interview has no picture: it runs live. */
+/**
+ * The modules, in the order of the objects in the room: monitor, poster, sofa, bookshelf and plant.
+ * The monitor shows all of them, one at a time. The interview has no picture: it runs live.
+ */
 const BRIEFING: { title: string; text: string; seconds: number; image?: string; focus?: string }[] = [
   { title: "Mock interview", text: "Answer out loud and get live tips from your interviewer.", seconds: 13 },
   { title: "Resume check", text: "See your resume score and what to fix first.", seconds: 6, image: resumeImage, focus: "78% 34%" },
@@ -62,7 +65,17 @@ const roomColours = () => {
   return colours
 }
 
-/** Title, one line of text and a progress bar for the module on the monitor. */
+/** Title and one line of text for a module. */
+function ModuleText({ step }: { step: number }) {
+  return (
+    <div className="flex min-h-[134px] flex-col justify-end xl:min-h-[159px] 2xl:min-h-[118px]">
+      <p className={PANEL_MESSAGE}>{BRIEFING[step].title}</p>
+      <p className="mt-3 text-base text-balance text-muted-foreground">{BRIEFING[step].text}</p>
+    </div>
+  )
+}
+
+/** The module on the monitor, with progress bars. */
 function BriefingText({ step, onDone }: { step: number; onDone: () => void }) {
   const bars: Bars = useRef([])
   const done = useRef(onDone)
@@ -85,47 +98,46 @@ function BriefingText({ step, onDone }: { step: number; onDone: () => void }) {
 
   return (
     <>
-      <div className="flex min-h-[134px] flex-col justify-end xl:min-h-[159px] 2xl:min-h-[118px]">
-        <p className={PANEL_MESSAGE}>{BRIEFING[step].title}</p>
-        <p className="mt-3 text-base text-balance text-muted-foreground">{BRIEFING[step].text}</p>
-      </div>
+      <ModuleText step={step} />
       <MessageBars bars={bars} count={BRIEFING.length} />
     </>
   )
 }
 
 /**
- * The 3D office beside the sign-in forms. Drag to turn it, scroll to zoom, and click the chair (or the monitor)
- * to see the main modules on the monitor.
+ * The 3D office beside the sign-in forms. Drag to turn it, scroll to zoom, and click an object to see its module.
+ * The monitor (or the chair) shows all the modules, one after another.
  */
 export default function OfficePanel({ onFail }: { onFail: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const free = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
-  const tip = useRef<HTMLDivElement>(null)
+  const markers = useRef<(HTMLButtonElement | null)[]>([])
   const room = useRef<ReturnType<typeof makeRoom> | null>(null)
   const fail = useRef(onFail)
   fail.current = onFail
-  /** Module on the monitor; null while the whole room is shown. */
-  const [step, setStep] = useState<number | null>(null)
+  /** The object in close-up (0 is the monitor); null while the whole room is shown. */
+  const [spot, setSpot] = useState<number | null>(null)
+  /** The object under the mouse or with keyboard focus. */
+  const [hovered, setHovered] = useState<number | null>(null)
+  /** Module on the monitor. */
+  const [step, setStep] = useState(0)
   const [near, setNear] = useState(false)
-  const briefing = step !== null
+  const briefing = spot !== null
+  const onMonitor = spot === 0
 
   useEffect(() => {
     if (!host.current) return
     try {
       room.current = makeRoom(host.current, roomColours(), {
         area: () => [free.current?.offsetTop ?? 0, free.current?.offsetHeight ?? 0],
-        onHover: (hovering, event) => {
-          if (!tip.current || !host.current) return
-          const panel = host.current.getBoundingClientRect()
-          tip.current.style.opacity = hovering ? "1" : "0"
-          if (!hovering) return
-          tip.current.style.left = `${event.clientX - panel.left}px`
-          tip.current.style.top = `${event.clientY - panel.top}px`
+        markers: () => markers.current,
+        onHover: setHovered,
+        onEnter: (next) => {
+          setStep(0)
+          setSpot(next)
         },
-        onEnter: () => setStep(0),
-        onLeave: () => setStep(null),
+        onLeave: () => setSpot(null),
         onNear: setNear,
         onCorners: (corners) => {
           if (page.current) page.current.style.transform = fitToCorners(corners)
@@ -166,7 +178,7 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
       <div
         className={cn(
           "pointer-events-none absolute inset-0 bg-[radial-gradient(75%_60%_at_52%_42%,rgb(0_0_0/.2)_30%,rgb(0_0_0/.78)_100%)] transition-opacity duration-700",
-          !briefing && "opacity-0",
+          !onMonitor && "opacity-0",
         )}
       />
       <div
@@ -179,7 +191,7 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
         )}
         style={PAGE}
       >
-        {step === 0 && <InterviewPreview />}
+        {onMonitor && step === 0 && <InterviewPreview />}
         {BRIEFING.map(({ title, image, focus }, i) =>
           image ? (
             <img
@@ -189,7 +201,7 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
               className={cn(
                 "absolute inset-0 size-full transition-[opacity,scale] motion-reduce:scale-100",
                 // The new page fades in over the old one; the old one goes away underneath.
-                i === step ? "z-10 scale-[1.16] opacity-100 duration-[500ms,6000ms]" : "opacity-0 delay-500 duration-0",
+                onMonitor && i === step ? "z-10 scale-[1.16] opacity-100 duration-[500ms,6000ms]" : "opacity-0 delay-500 duration-0",
               )}
               style={{ transformOrigin: focus }}
             />
@@ -203,11 +215,47 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
         )}
       />
 
+      {BRIEFING.map(({ title }, i) => (
+        <button
+          key={title}
+          ref={(element) => {
+            markers.current[i] = element
+          }}
+          type="button"
+          tabIndex={briefing ? -1 : 0}
+          aria-label={`Show ${title}`}
+          onClick={() => room.current?.enter(i)}
+          onPointerEnter={() => room.current?.hover(i)}
+          onPointerLeave={() => room.current?.hover(-1)}
+          onFocus={() => room.current?.hover(i)}
+          onBlur={() => room.current?.hover(-1)}
+          className={cn(
+            "absolute top-0 left-0 -mt-3.5 -ml-3.5 grid size-7 cursor-pointer place-items-center rounded-full outline-none transition-opacity duration-300 focus-visible:ring-[3px] focus-visible:ring-ring/60",
+            briefing && "pointer-events-none opacity-0",
+            hovered === i && "z-10",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn("size-2.5 rounded-full bg-foreground ring-4 ring-foreground/20 transition-opacity", hovered === i && "opacity-0")}
+          />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 rounded-[10px] bg-primary px-3 py-2 text-sm font-semibold whitespace-nowrap text-primary-foreground shadow-lg transition-opacity",
+              hovered !== i && "opacity-0",
+            )}
+          >
+            {title}
+          </span>
+        </button>
+      ))}
+
       <div className="pointer-events-none relative flex items-center justify-between gap-3">
         <Brand />
         <button
           type="button"
-          onClick={() => (briefing ? room.current?.leave() : room.current?.enter())}
+          onClick={() => (briefing ? room.current?.leave() : room.current?.enter(0))}
           className="pointer-events-auto min-h-9 cursor-pointer rounded-full bg-black/35 px-3.5 text-[13px] text-foreground outline-none hover:bg-black/55 focus-visible:ring-[3px] focus-visible:ring-ring/60"
         >
           {briefing ? (
@@ -215,21 +263,20 @@ export default function OfficePanel({ onFail }: { onFail: () => void }) {
           ) : (
             <>
               <span className="max-xl:hidden">Drag or scroll to look around · </span>
-              <strong className="font-semibold text-[var(--room-accent)]">Click the chair</strong>
+              <strong className="font-semibold text-[var(--room-accent)]">Click an object</strong>
             </>
           )}
         </button>
       </div>
       <div ref={free} className="pointer-events-none -mt-8 min-h-0 flex-1" />
       <div className="pointer-events-none relative">
-        {step === null ? <JourneyMessages /> : <BriefingText step={step} onDone={() => setStep((step + 1) % BRIEFING.length)} />}
-      </div>
-      <div
-        ref={tip}
-        aria-hidden="true"
-        className="pointer-events-none absolute -translate-x-1/2 -translate-y-[calc(100%+16px)] rounded-lg bg-primary px-3 py-2 text-[13px] font-bold whitespace-nowrap text-primary-foreground opacity-0 transition-opacity"
-      >
-        See what NextHire AI can do
+        {spot === null ? (
+          <JourneyMessages />
+        ) : onMonitor ? (
+          <BriefingText step={step} onDone={() => setStep((step + 1) % BRIEFING.length)} />
+        ) : (
+          <ModuleText step={spot} />
+        )}
       </div>
     </aside>
   )
