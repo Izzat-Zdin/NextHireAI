@@ -111,14 +111,14 @@ export function Progress({ value, tone: _tone = "blue", label }: { value: number
   const safe = Math.max(0, Math.min(100, Math.round(value)))
   return (
     <div
-      className="relative h-2 w-full overflow-hidden rounded-full bg-primary/15"
+      className="relative h-2 w-full overflow-hidden rounded-full bg-bar/15"
       role="progressbar"
       aria-label={label}
       aria-valuenow={safe}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${safe}%` }} />
+      <div className="h-full rounded-full bg-bar transition-[width] duration-500" style={{ width: `${safe}%` }} />
     </div>
   )
 }
@@ -295,7 +295,7 @@ export function TrendChart({ values, labels, details, goal }: { values: number[]
               key={`${labels[index]}-${index}`}
             >
               <div
-                className={cn("relative w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-primary" : "bg-[color-mix(in_oklab,var(--primary)_35%,var(--card))]")}
+                className={cn("relative w-[min(36px,70%)] rounded-t-md", index === values.length - 1 ? "bg-bar" : "bg-primary dark:bg-primary/35")}
                 style={{ height: `${Math.min(100, Math.max(2, value))}%` }}
                 onMouseMove={(event) => {
                   if (!details?.[index]) return

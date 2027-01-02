@@ -157,7 +157,6 @@ export function ResourceCard({
             <UiButton
               type="button"
               variant={status === "In Progress" ? "default" : "outline"}
-              className={status === "In Progress" ? "bg-blue-600 text-white hover:bg-blue-700" : undefined}
               disabled={pending}
               onClick={handleOpenLearning}
             >
@@ -169,7 +168,7 @@ export function ResourceCard({
           {status === "In Progress" && (
             <UiButton
               type="button"
-              className="ml-auto bg-green-700 text-white hover:bg-green-800"
+              className="ml-auto bg-foreground text-background hover:bg-foreground/90"
               disabled={pending}
               onClick={handleCompleteLearning}
             >

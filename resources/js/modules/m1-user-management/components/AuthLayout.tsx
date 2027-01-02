@@ -1,8 +1,8 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react"
-import { AlertCircle, CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react"
-import { FloatingPaths } from "@/components/floating-paths"
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/shadcn/input-group"
 import { cn } from "@/lib/utils"
+import { AsciiJourney } from "./AsciiJourney"
 
 export { AuthDivider } from "@/components/auth-divider"
 export { GoogleIcon } from "@/components/google-icon"
@@ -22,54 +22,66 @@ function Brand({ className }: { className?: string }) {
   )
 }
 
-const FEATURES = [
-  "Check your resume against the role you are applying for.",
-  "Practise mock interviews by voice or text and get a score for every answer.",
-  "See your career readiness score and the skills holding it back.",
-  "Follow a learning plan built from those gaps.",
+/** One message per picture in AsciiJourney, in the same order. */
+const MESSAGES = [
+  "See how well your resume fits the job.",
+  "Practise out loud with an AI interviewer.",
+  "Know your weak skills and what to learn next.",
 ]
 
-/**
- * Auth page layout based on the efferd auth-5 block: a decorative side panel with
- * flowing lines on large screens, and a centred form column on every screen.
- */
+/** Side panel on large screens: shows what NextHire AI does, one step at a time. */
+function JourneyPanel() {
+  const [step, setStep] = useState(0)
+  const bars = useRef<(HTMLSpanElement | null)[]>([])
+
+  const showProgress = (current: number, progress: number) => {
+    setStep(current)
+    bars.current.forEach((bar, i) => {
+      if (bar) bar.style.scale = `${i < current ? 1 : i === current ? progress : 0} 1`
+    })
+  }
+
+  return (
+    <aside className="m-4 mr-0 hidden min-h-0 flex-col rounded-3xl bg-secondary p-9 dark:bg-sidebar lg:flex">
+      <Brand />
+      <AsciiJourney className="my-4 min-h-0 w-full flex-1" onProgress={showProgress} />
+      <p className="sr-only">{MESSAGES.join(" ")}</p>
+      <p
+        aria-hidden="true"
+        className="flex min-h-[2.4em] max-w-lg items-end font-heading text-3xl leading-[1.2] font-bold tracking-tight text-balance xl:text-[34px]"
+      >
+        {MESSAGES[step]}
+      </p>
+      <p className="mt-3 text-base text-muted-foreground">NextHire AI helps graduates get ready for a job.</p>
+      <div aria-hidden="true" className="mt-6 flex gap-2">
+        {MESSAGES.map((message, i) => (
+          <span key={message} className="h-1 flex-1 overflow-hidden rounded-full bg-foreground/15">
+            <span
+              ref={(element) => {
+                bars.current[i] = element
+              }}
+              className="block h-full origin-left scale-x-0 rounded-full bg-ring"
+            />
+          </span>
+        ))}
+      </div>
+    </aside>
+  )
+}
+
+/** Auth page layout: the journey panel on large screens, and a centred form on every screen. */
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <div className="auth-theme relative min-h-screen lg:grid lg:h-screen lg:grid-cols-2 lg:overflow-hidden">
-      <aside className="relative hidden h-full flex-col border-r bg-secondary p-10 lg:flex">
-        <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-background" />
-        <Brand className="relative z-10 mr-auto" />
-        <div className="relative z-10 -mx-6 mt-auto max-w-md space-y-5 rounded-2xl bg-secondary/90 p-6 backdrop-blur-[2px]">
-          <h2 className="font-heading text-2xl font-bold leading-snug tracking-tight">
-            Practise your interview answers before the real one.
-          </h2>
-          <ul className="space-y-3 text-[15px] leading-relaxed text-muted-foreground">
-            {FEATURES.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground/60" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} NextHire AI</p>
-        </div>
-        <div className="absolute inset-0 opacity-70" aria-hidden="true">
-          <FloatingPaths position={1} />
-          <FloatingPaths position={-1} />
-        </div>
-      </aside>
-
-      <main className="relative flex min-h-screen flex-col justify-center px-5 py-10 sm:px-8 lg:overflow-y-auto">
-        {/* Soft top shading from the auth-5 block (decorative). */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 isolate -z-0 overflow-hidden opacity-60">
-          <div className="absolute top-0 right-0 h-320 w-140 -translate-y-87.5 rounded-full bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,--theme(--color-foreground/.06)_0,hsla(0,0%,55%,.02)_50%,--theme(--color-foreground/.01)_80%)]" />
-          <div className="absolute top-0 right-0 h-320 w-60 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)] [translate:5%_-50%]" />
-        </div>
-
-        <div className="relative mx-auto w-full max-w-sm space-y-5">
-          <Brand className="lg:hidden" />
-          <div className="flex flex-col space-y-1.5">
-            <h1 className="font-heading text-2xl font-bold tracking-tight">{title}</h1>
+    <div className="auth-theme min-h-screen lg:grid lg:h-screen lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]">
+      <JourneyPanel />
+      <main className="flex min-h-screen flex-col px-6 py-10 sm:px-8 lg:min-h-0 lg:overflow-y-auto">
+        <div className="mx-auto w-full max-w-sm space-y-6 lg:my-auto">
+          <div className="space-y-3 pb-2 lg:hidden">
+            <Brand />
+            <p className="text-sm text-balance text-muted-foreground">Check your resume, practise interviews and track your progress.</p>
+          </div>
+          <div className="space-y-2">
+            <h1 className="font-heading text-[28px] leading-tight font-bold tracking-tight">{title}</h1>
             <p className="text-base text-muted-foreground">{subtitle}</p>
           </div>
           {children}
@@ -79,6 +91,10 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
   )
 }
 
+/** Shared sizes so every auth form looks the same. */
+export const AUTH_BUTTON = "h-12 w-full rounded-xl text-[15px] font-semibold"
+const AUTH_INPUT = "h-12 rounded-xl bg-card"
+
 /** Inline status message for the auth forms. */
 export function AuthAlert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
   const Icon = tone === "error" ? AlertCircle : CheckCircle2
@@ -86,7 +102,7 @@ export function AuthAlert({ tone, children }: { tone: "error" | "success"; child
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-md border px-3.5 py-3 text-sm leading-relaxed",
+        "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-relaxed",
         tone === "error"
           ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
           : "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200",
@@ -98,32 +114,27 @@ export function AuthAlert({ tone, children }: { tone: "error" | "success"; child
   )
 }
 
-/** Labelled input with an icon, built on the shadcn InputGroup used by auth-5. */
+/** Labelled input, built on the shadcn InputGroup. */
 export function AuthField({
   label,
-  icon,
   value,
   onChange,
   hint,
   ...inputProps
 }: Omit<ComponentProps<"input">, "onChange" | "value"> & {
   label: string
-  icon: ReactNode
   value: string
   onChange: (value: string) => void
   hint?: string
 }) {
   const id = useId()
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
-      <InputGroup className="h-11 bg-background">
-        <InputGroupInput id={id} className="h-full" value={value} onChange={(event) => onChange(event.target.value)} {...inputProps} />
-        <InputGroupAddon align="inline-start" aria-hidden="true">
-          {icon}
-        </InputGroupAddon>
+      <InputGroup className={AUTH_INPUT}>
+        <InputGroupInput id={id} className="h-full px-3.5 text-base md:text-base" value={value} onChange={(event) => onChange(event.target.value)} {...inputProps} />
       </InputGroup>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
@@ -136,24 +147,30 @@ export function PasswordField({
   onChange,
   autoComplete,
   placeholder,
+  action,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
   autoComplete: string
   placeholder?: string
+  /** Shown on the right of the label, e.g. the "Forgot password?" link. */
+  action?: ReactNode
 }) {
   const [visible, setVisible] = useState(false)
   const id = useId()
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <InputGroup className="h-11 bg-background">
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+        {action}
+      </div>
+      <InputGroup className={AUTH_INPUT}>
         <InputGroupInput
           id={id}
-          className="h-full"
+          className="h-full px-3.5 text-base md:text-base"
           type={visible ? "text" : "password"}
           value={value}
           required
@@ -161,13 +178,10 @@ export function PasswordField({
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
         />
-        <InputGroupAddon align="inline-start" aria-hidden="true">
-          <LockKeyhole />
-        </InputGroupAddon>
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-sm"
-            className="h-11 w-11 rounded-none rounded-r-md"
+            className="h-11 w-11 rounded-xl"
             onClick={() => setVisible(!visible)}
             aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
             aria-pressed={visible}

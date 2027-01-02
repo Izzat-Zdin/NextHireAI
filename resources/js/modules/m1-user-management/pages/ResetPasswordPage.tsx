@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@/lib/router"
 import { Loader2 } from "lucide-react"
 import { Button } from "@/components/shadcn/button"
 import { errorMessage } from "@/lib/format"
-import { AuthAlert, AuthLayout, PasswordField } from "../components/AuthLayout"
+import { AUTH_BUTTON, AuthAlert, AuthLayout, PasswordField } from "../components/AuthLayout"
 import { authService, passwordStrength } from "../services/authService"
 
 /**
@@ -41,7 +41,7 @@ export default function ResetPasswordPage({ token, email }: { token?: string; em
       {ready === "invalid" && (
         <>
           <AuthAlert tone="error">This reset link is invalid or has expired. Please request a new one.</AuthAlert>
-          <Button asChild className="h-11 w-full">
+          <Button asChild className={AUTH_BUTTON}>
             <Link to="/forgot-password">Request a new link</Link>
           </Button>
         </>
@@ -52,11 +52,11 @@ export default function ResetPasswordPage({ token, email }: { token?: string; em
           {done ? (
             <AuthAlert tone="success">Password updated. Taking you to sign in…</AuthAlert>
           ) : (
-            <form className="space-y-3" onSubmit={submit} noValidate>
+            <form className="space-y-5" onSubmit={submit} noValidate>
               <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" />
               {password && <p className="text-xs text-muted-foreground">Strength: {passwordStrength(password).label}</p>}
               <PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
-              <Button type="submit" className="h-11 w-full" disabled={submitting}>
+              <Button type="submit" className={AUTH_BUTTON} disabled={submitting}>
                 {submitting && <Loader2 className="animate-spin" aria-hidden="true" />}
                 {submitting ? "Saving…" : "Update password"}
               </Button>
