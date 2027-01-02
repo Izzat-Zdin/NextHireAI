@@ -69,6 +69,9 @@ class GoogleController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        // Always start on Home, not on the page that was open before signing in.
+        $request->session()->forget('url.intended');
+
+        return redirect('/');
     }
 }

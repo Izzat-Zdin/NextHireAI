@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { Persona } from "../../types"
 import { personaInfo } from "../../services/personas"
-import { InterviewerAvatar, type AvatarState } from "./InterviewerAvatar"
+import { avatarBackground, InterviewerAvatar, type AvatarState } from "./InterviewerAvatar"
 import { cn } from "@/lib/utils"
 
 /**
@@ -75,6 +75,7 @@ export function InterviewerVideo({
   avatarSize,
   avatarClassName,
   className,
+  plain,
 }: {
   persona: Persona
   state: AvatarState
@@ -83,6 +84,8 @@ export function InterviewerVideo({
   avatarSize: number
   avatarClassName?: string
   className?: string
+  /** Show the drawn avatar without its round frame, standing on the lower edge of the box. */
+  plain?: boolean
 }) {
   const clips = useInterviewerClips(persona)
   const refs = useRef<Partial<Record<ClipState, HTMLVideoElement | null>>>({})
@@ -101,8 +104,8 @@ export function InterviewerVideo({
 
   if (!clips || broken) {
     return (
-      <div className={cn("flex items-center justify-center", className)}>
-        <InterviewerAvatar persona={persona} state={state} mouthOpen={mouthOpen} size={avatarSize} className={avatarClassName} />
+      <div className={cn("flex items-center justify-center", className)} style={plain ? { background: avatarBackground(persona) } : undefined}>
+        <InterviewerAvatar persona={persona} state={state} mouthOpen={mouthOpen} size={avatarSize} className={avatarClassName} plain={plain} />
       </div>
     )
   }

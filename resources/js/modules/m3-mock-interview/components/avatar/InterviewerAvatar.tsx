@@ -1,6 +1,9 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 import type { Persona } from "../../types"
 import { personaInfo } from "../../services/personas"
+import aisyahImage from "../../assets/interviewer-aisyah.webp?inline"
+import faizImage from "../../assets/interviewer-faiz.webp?inline"
+import meiLingImage from "../../assets/interviewer-meiling.webp?inline"
 
 export type AvatarState = "idle" | "speaking" | "listening" | "thinking"
 
@@ -34,81 +37,44 @@ const STATE_LABEL: Record<AvatarState, string> = {
 
 /** Smallest mouth opening (fraction of full) when driven by audio, so the mouth never vanishes. */
 const MIN_MOUTH_OPEN = 0.2
-const MOUTH_RX = 8
-const MOUTH_RY = 6
+/** Face positions on the pictures, in the 200 x 200 viewBox. */
+const MIDDLE = 100.4
+const EYE = { left: 83.8, right: 117.2, y: 64.4, rx: 5.1, ry: 6.9 }
+const MOUTH_Y = 94
 
+/** The picture has the head and clothes, without a face; the eyes, brows and mouth are drawn on it so they can move. */
 interface Look {
+  image: string
   background: string
-  suit: string
-  /** Drawn behind the face (hijab, long hair, neck). */
-  back: ReactNode
-  skin: string
-  face: { cx: number; cy: number; rx: number; ry: number }
-  /** Drawn over the face (hijab front, fringe). */
-  front: ReactNode
-  brow: { color: string; width: number; kind: "curve" | "straight"; y: number }
-  eye: { color: string; lx: number; rx: number; cy: number; rX: number; rY: number }
-  cheeks: boolean
-  /** y is the mouth centre; rest = idle mouth path, smile = listening mouth path. */
-  mouth: { color: string; y: number; rest: string; smile: string }
+  brow: { color: string; stern?: boolean }
+  mouth: { rest: string; smile: string }
 }
+
+const SMILE = "M89.5 92 Q100.4 100.5 111.3 92"
 
 const LOOKS: Record<Persona, Look> = {
   friendly: {
-    background: "#2F4A48",
-    suit: "#3E7A74",
-    back: (
-      <path
-        d="M52 112 C48 60 72 36 100 36 C128 36 152 60 148 112 C146 138 128 154 100 158 C72 154 54 138 52 112 Z"
-        fill="#D9B8A3"
-      />
-    ),
-    skin: "#E7B48C",
-    face: { cx: 100, cy: 99, rx: 31, ry: 37 },
-    front: <path d="M66 88 C70 58 130 58 134 88 C124 70 76 70 66 88 Z" fill="#D9B8A3" />,
-    brow: { color: "#4A3328", width: 2.5, kind: "curve", y: 85 },
-    eye: { color: "#2A2420", lx: 88, rx: 112, cy: 95, rX: 3.5, rY: 4.5 },
-    cheeks: true,
-    mouth: { color: "#8A3E36", y: 119, rest: "M90 117 Q100 124 110 117", smile: "M90 117 Q100 124 110 117" },
+    image: aisyahImage,
+    background: "radial-gradient(circle at 50% 30%, #3d6b66, #1d3836)",
+    brow: { color: "#4f3529" },
+    mouth: { rest: SMILE, smile: SMILE },
   },
   strict: {
-    background: "#3A3F4A",
-    suit: "#2B3A55",
-    back: <rect x="88" y="128" width="24" height="18" fill="#C98F66" />,
-    skin: "#C98F66",
-    face: { cx: 100, cy: 100, rx: 32, ry: 38 },
-    front: (
-      <path
-        d="M68 92 C66 60 86 52 100 52 C116 52 136 60 132 92 C128 74 116 68 100 68 C84 68 72 74 68 92 Z"
-        fill="#1F1A17"
-      />
-    ),
-    brow: { color: "#1F1A17", width: 3, kind: "straight", y: 85 },
-    eye: { color: "#1F1A17", lx: 88, rx: 112, cy: 96, rX: 3.5, rY: 4 },
-    cheeks: false,
-    mouth: { color: "#6E3A2E", y: 120, rest: "M91 120 L109 120", smile: "M91 119 Q100 123 109 119" },
+    image: faizImage,
+    background: "radial-gradient(circle at 50% 30%, #56617a, #262c3a)",
+    brow: { color: "#2a1d19", stern: true },
+    mouth: { rest: "M91.5 94.5 Q100.4 97 109.3 94.5", smile: "M91 93.5 Q100.4 98.5 109.8 93.5" },
   },
   neutral: {
-    background: "#4A3F36",
-    suit: "#8C5A3C",
-    back: (
-      <>
-        <path
-          d="M62 120 C56 70 76 48 100 48 C124 48 144 70 138 120 L128 120 L128 90 L72 90 L72 120 Z"
-          fill="#2A211C"
-        />
-        <rect x="90" y="126" width="20" height="18" fill="#F0C9A4" />
-      </>
-    ),
-    skin: "#F0C9A4",
-    face: { cx: 100, cy: 100, rx: 30, ry: 36 },
-    front: <path d="M70 92 C72 66 128 66 130 92 C118 76 82 76 70 92 Z" fill="#2A211C" />,
-    brow: { color: "#2A211C", width: 2.5, kind: "curve", y: 87 },
-    eye: { color: "#2A211C", lx: 89, rx: 111, cy: 96, rX: 3.5, rY: 3 },
-    cheeks: false,
-    mouth: { color: "#9A4A40", y: 119, rest: "M92 117 Q100 121 108 117", smile: "M91 117 Q100 122 109 117" },
+    image: meiLingImage,
+    background: "radial-gradient(circle at 50% 30%, #8a6a50, #3e2d22)",
+    brow: { color: "#4a2e24" },
+    mouth: { rest: "M90.5 92.5 Q100.4 99 110.3 92.5", smile: SMILE },
   },
 }
+
+/** Backdrop for a tile that shows the interviewer without the round frame. */
+export const avatarBackground = (persona: Persona) => (LOOKS[persona] ?? LOOKS.friendly).background
 
 /** Vertical brow offsets (left, right) per state; negative = raised. */
 const BROW_LIFT: Record<AvatarState, [number, number]> = {
@@ -119,27 +85,37 @@ const BROW_LIFT: Record<AvatarState, [number, number]> = {
 }
 
 function browPath(look: Look, side: "l" | "r", lift: number): string {
-  const y = look.brow.y + lift
-  const [x1, x2] = side === "l" ? [80, 95] : [105, 120]
-  if (look.brow.kind === "straight") {
-    // Stern brows: inner ends slightly higher, as in the mockup.
-    return side === "l" ? `M${x1} ${y + 1} L${x2} ${y - 1}` : `M${x1} ${y - 1} L${x2} ${y + 1}`
-  }
-  const apex = (x1 + x2) / 2
-  return `M${x1} ${y} Q${apex} ${y - 4 + Math.min(lift, 0)} ${x2} ${y}`
+  // Left brow from the outer end to the inner end; the right one is its mirror image.
+  const [outer, middle, inner] = look.brow.stern ? [49.5, 46.5, 51.5] : [51.5, 46, 50]
+  const x = (value: number) => (side === "l" ? value : 2 * MIDDLE - value)
+  return `M${x(76)} ${outer + lift} Q${x(83.5)} ${middle + lift} ${x(91)} ${inner + lift}`
+}
+
+function Eye({ x, dx, dy, blink }: { x: number; dx: number; dy: number; blink: boolean }) {
+  return (
+    <g className={blink ? "iv-eye" : undefined}>
+      <ellipse cx={x + dx} cy={EYE.y + dy} rx={EYE.rx} ry={EYE.ry} fill="#2b1b16" />
+      <ellipse cx={x + dx - 1.6} cy={EYE.y + dy - 2.6} rx="1.4" ry="2" fill="#fff" />
+    </g>
+  )
 }
 
 function Mouth({ look, state, mouthOpen }: { look: Look; state: AvatarState; mouthOpen?: number | null }) {
-  const { color, y } = look.mouth
   if (state === "speaking") {
-    if (typeof mouthOpen === "number" && Number.isFinite(mouthOpen)) {
-      const open = Math.min(1, Math.max(MIN_MOUTH_OPEN, mouthOpen))
-      return <ellipse cx="100" cy={y} rx={MOUTH_RX} ry={MOUTH_RY * open} fill={color} />
-    }
-    return <ellipse className="iv-talk" cx="100" cy={y} rx={MOUTH_RX} ry={MOUTH_RY} fill={color} />
+    const driven = typeof mouthOpen === "number" && Number.isFinite(mouthOpen)
+    const open = driven ? Math.min(1, Math.max(MIN_MOUTH_OPEN, mouthOpen)) : 1
+    return (
+      <g transform={`translate(${MIDDLE} ${MOUTH_Y}) scale(1 ${open})`}>
+        <g className={driven ? undefined : "iv-talk"}>
+          <path d="M-9.5 -4.5 Q0 -2 9.5 -4.5 Q8.5 7.5 0 7.5 Q-8.5 7.5 -9.5 -4.5 Z" fill="#7a1a17" />
+          <path d="M-8 -3.8 Q0 -1.8 8 -3.8 L7.2 -1.2 Q0 0.6 -7.2 -1.2 Z" fill="#f4ece6" />
+          <ellipse cx="0" cy="4.9" rx="4.6" ry="2.1" fill="#d9706a" />
+        </g>
+      </g>
+    )
   }
-  const d = state === "thinking" ? `M93 ${y} L108 ${y - 2}` : state === "listening" ? look.mouth.smile : look.mouth.rest
-  return <path d={d} stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" />
+  const d = state === "thinking" ? `M94 ${MOUTH_Y + 1} L107 ${MOUTH_Y - 1}` : state === "listening" ? look.mouth.smile : look.mouth.rest
+  return <path d={d} stroke="#c4564d" strokeWidth="2.4" fill="none" strokeLinecap="round" />
 }
 
 export function InterviewerAvatar({
@@ -150,6 +126,7 @@ export function InterviewerAvatar({
   className,
   label,
   decorative = false,
+  plain = false,
 }: {
   persona: Persona
   state: AvatarState
@@ -161,13 +138,12 @@ export function InterviewerAvatar({
   /** Accessible label. Default: `${name}, ${state label}` e.g. "Aisyah, speaking". Pass decorative to hide from screen readers. */
   label?: string
   decorative?: boolean
+  /** No round frame or backdrop: the tile around it has its own (see avatarBackground). */
+  plain?: boolean
 }): JSX.Element {
   const look = LOOKS[persona] ?? LOOKS.friendly
   const [liftL, liftR] = BROW_LIFT[state]
   const thinking = state === "thinking"
-  const eyeDx = thinking ? 3 : 0
-  const eyeDy = thinking ? -3 : 0
-  const eyeClass = thinking ? undefined : "iv-eye"
   const figureClass = state === "listening" ? "iv-nod" : state === "speaking" ? undefined : "iv-breathe"
   const a11y = decorative
     ? { "aria-hidden": true as const }
@@ -180,53 +156,28 @@ export function InterviewerAvatar({
       viewBox="0 0 200 200"
       className={className}
       focusable="false"
+      style={plain ? undefined : { background: look.background, borderRadius: "50%" }}
       {...a11y}
     >
       <style>{AVATAR_CSS}</style>
-      <circle cx="100" cy="100" r="100" fill={look.background} />
       <g className={figureClass}>
-        <path d="M34 200 C38 160 62 142 100 142 C138 142 162 160 166 200 Z" fill={look.suit} />
-        <path d="M86 142 L100 166 L114 142 Z" fill="#F2F5F4" />
-        {look.back}
-        <ellipse cx={look.face.cx} cy={look.face.cy} rx={look.face.rx} ry={look.face.ry} fill={look.skin} />
-        {look.front}
-        <path
-          d={browPath(look, "l", liftL)}
-          stroke={look.brow.color}
-          strokeWidth={look.brow.width}
-          fill="none"
-          strokeLinecap="round"
-        />
-        <path
-          d={browPath(look, "r", liftR)}
-          stroke={look.brow.color}
-          strokeWidth={look.brow.width}
-          fill="none"
-          strokeLinecap="round"
-        />
-        <ellipse
-          className={eyeClass}
-          cx={look.eye.lx + eyeDx}
-          cy={look.eye.cy + eyeDy}
-          rx={look.eye.rX}
-          ry={look.eye.rY}
-          fill={look.eye.color}
-        />
-        <ellipse
-          className={eyeClass}
-          cx={look.eye.rx + eyeDx}
-          cy={look.eye.cy + eyeDy}
-          rx={look.eye.rX}
-          ry={look.eye.rY}
-          fill={look.eye.color}
-        />
-        {look.cheeks && (
-          <>
-            <circle cx="80" cy="109" r="6" fill="#E59A86" opacity={thinking ? 0.35 : 0.45} />
-            <circle cx="120" cy="109" r="6" fill="#E59A86" opacity={thinking ? 0.35 : 0.45} />
-          </>
-        )}
-        <Mouth look={look} state={state} mouthOpen={mouthOpen} />
+        {/* Slightly larger than the frame, so a nod never shows the lower edge of the picture. */}
+        <g transform="translate(-3 2) scale(1.03)">
+          <image href={look.image} width="200" height="200" />
+          {(["l", "r"] as const).map((side) => (
+            <path
+              key={side}
+              d={browPath(look, side, side === "l" ? liftL : liftR)}
+              stroke={look.brow.color}
+              strokeWidth="3"
+              fill="none"
+              strokeLinecap="round"
+            />
+          ))}
+          <Eye x={EYE.left} dx={thinking ? 1.5 : 0} dy={thinking ? -2 : 0} blink={!thinking} />
+          <Eye x={EYE.right} dx={thinking ? 1.5 : 0} dy={thinking ? -2 : 0} blink={!thinking} />
+          <Mouth look={look} state={state} mouthOpen={mouthOpen} />
+        </g>
       </g>
     </svg>
   )

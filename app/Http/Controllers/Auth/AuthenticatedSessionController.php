@@ -28,7 +28,10 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        // Always start on Home, not on the page that was open before signing in.
+        $request->session()->forget('url.intended');
+
+        return redirect('/');
     }
 
     /** "Continue as Ali Test" / "Continue as Admin Test": credentials come from the server .env. */
@@ -64,7 +67,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        // Always start on Home, not on the page that was open before signing in.
+        $request->session()->forget('url.intended');
+
+        return redirect('/');
     }
 
     public function destroy(Request $request): RedirectResponse
